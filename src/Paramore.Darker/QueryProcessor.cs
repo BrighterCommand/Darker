@@ -191,8 +191,51 @@ namespace Paramore.Darker
                 }
                 try
                 {
-                    await foreach (var item in entryPoint(query, cancellationToken).WithCancellation(cancellationToken).ConfigureAwait(false))
-                        yield return item;
+                    IAsyncEnumerator<TResult> enumerator;
+                    try
+                    {
+                        enumerator = entryPoint(query, cancellationToken).GetAsyncEnumerator(cancellationToken);
+                    }
+                    catch (Exception ex)
+                    {
+                        _tracer?.AddExceptionToSpan(span, ex);
+                        throw;
+                    }
+
+                    try
+                    {
+                        while (true)
+                        {
+                            bool moved;
+                            TResult item = default;
+                            try
+                            {
+                                moved = await enumerator.MoveNextAsync().ConfigureAwait(false);
+                                if (moved) item = enumerator.Current;
+                            }
+                            catch (Exception ex)
+                            {
+                                _tracer?.AddExceptionToSpan(span, ex);
+                                throw;
+                            }
+
+                            if (!moved) break;
+                            // C# forbids yield return inside a try block that has a catch.
+                            yield return item;
+                        }
+                    }
+                    finally
+                    {
+                        try
+                        {
+                            await enumerator.DisposeAsync().ConfigureAwait(false);
+                        }
+                        catch (Exception ex)
+                        {
+                            _tracer?.AddExceptionToSpan(span, ex);
+                            throw;
+                        }
+                    }
                 }
                 finally { _tracer?.EndSpan(span); }
             }
