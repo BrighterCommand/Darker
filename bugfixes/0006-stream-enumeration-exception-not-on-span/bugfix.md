@@ -237,7 +237,7 @@ before returning its stream now has its `TargetInvocationException` unwrapped at
   - Each step that can fault goes through a private helper that calls `RecordStreamFault` (`AddExceptionToSpan` +
     `LogInformation`) and then `throw;`:
     - `GetStreamEnumerator` covers `entryPoint(...)` and `GetAsyncEnumerator(cancellationToken)`;
-    - `MoveNextStreamAsync`;
+    - `ReadNextStreamItemAsync`, which covers `MoveNextAsync` and the read of `Current`;
     - `DisposeStreamAsync`.
   - The ordering is unchanged: dispose the enumerator, then `EndSpan`, then dispose the pipeline. `ConfigureAwait(false)` is kept.
   - None of the catches has a filter, so `OperationCanceledException` is recorded too, as on sync and async.
@@ -257,3 +257,29 @@ No `ConfigurationException` was added or changed, so `ValidatePipelines` is unaf
 
 **Targeted result:** all six regression tests pass on net8.0, net9.0, net10.0 and net11.0. `src/Paramore.Darker` also builds for
 `netstandard2.0`.
+
+### Follow-up from #422
+#422 was a parallel PR for #420 by an outside contributor (Irakli Gabisonia). We kept our PR, #423, and took four things from
+#422. Each commit credits them with `Co-authored-by`.
+
+1. **A fault from `Current` (fix, `24ca3c7`).** Our loop read `enumerator.Current` at the `yield`, outside every recorded step. A
+   hand-written enumerator whose `Current` threw therefore still ended the span `Ok`.
+   - `MoveNextStreamAsync` became `ReadNextStreamItemAsync`, which returns `(Moved, Item)` and reads `Current` inside the catch.
+   - New test: `When_reading_the_current_stream_item_throws_should_end_the_span_with_error`. It was RED (`Ok`) before the change.
+   - New doubles: `CurrentFaultingStreamQuery`, `CurrentFaultingStreamHandler`, `CurrentFaultingAsyncEnumerable`.
+2. **A dispose fault on early consumer exit (test, `4fe7bf5`).** Test:
+   `When_a_stream_faults_while_its_enumerator_is_disposed_on_early_exit_should_end_the_span_with_error`. It passed on arrival, and
+   removing the recording from `DisposeStreamAsync` turned it RED.
+3. **Stricter assertions (test, `947ca8e`).** Tests 1, 2, 4 and 5 now require exactly one `exception` event, and that the handler
+   is released once (`RecordingHandlerFactory`). Each check turned RED under a mutation:
+   - recording each fault twice gave "should have single item but had 2";
+   - skipping the pipeline's `DisposeAsync` gave "ReleaseCount should be 1".
+4. **A stream decorator faulting mid-stream (test, `736c109`).** Test:
+   `When_a_stream_decorator_throws_during_enumeration_should_end_the_span_with_error`. It passed on arrival, and removing the
+   recording from `ReadNextStreamItemAsync` turned it RED.
+   - New doubles: `FaultingStreamAttribute`, `FaultingStreamDecorator<,>`, `HandlerWithFaultingStreamDecorator`.
+
+We did not take #422's `StreamFaultStage` theory, because the repo keeps one behaviour per test file. We also did not take its
+`OperationCanceledException.CancellationToken` assertion, which tests token flow and is outside this fix.
+
+**Final result:** full suite 2,760 passed, 0 failed (36 runs across net8.0–net11.0).
