@@ -381,13 +381,22 @@ namespace Paramore.Darker
 
             var span = queryContext.Span;
 
-            // Sink: no TargetInvocationException unwrap — iterator body runs on MoveNextAsync, not Invoke.
+            // Sink: an iterator body runs on MoveNextAsync, not Invoke, so its faults arrive unwrapped. Only a handler
+            // that throws before returning its stream faults inside Invoke, and that TargetInvocationException is unwrapped.
             var pipeline = new List<Func<IStreamQuery<TResult>, CancellationToken, IAsyncEnumerable<TResult>>>
             {
                 (r, ct) =>
                 {
                     DarkerTracer.WriteQueryEvent(span, handlerType.Name, isAsync: true, instrumentationOptions, isSink: true);
-                    return (IAsyncEnumerable<TResult>)executeMethodInfo.Invoke(_handler, new object[] { r, ct });
+                    try
+                    {
+                        return (IAsyncEnumerable<TResult>)executeMethodInfo.Invoke(_handler, new object[] { r, ct });
+                    }
+                    catch (TargetInvocationException ex) when (ex.InnerException != null)
+                    {
+                        ExceptionDispatchInfo.Capture(ex.InnerException).Throw();
+                        throw; // never reached
+                    }
                 }
             };
 
