@@ -189,14 +189,69 @@ namespace Paramore.Darker
                     _tracer?.EndSpan(span);
                     throw;
                 }
+                // A yield cannot sit in a try that has a catch, so each step that can fault records itself on the span
                 try
                 {
-                    await foreach (var item in entryPoint(query, cancellationToken).WithCancellation(cancellationToken).ConfigureAwait(false))
-                        yield return item;
+                    var enumerator = GetStreamEnumerator(entryPoint, query, span, cancellationToken);
+                    try
+                    {
+                        while (await MoveNextStreamAsync(enumerator, span).ConfigureAwait(false))
+                            yield return enumerator.Current;
+                    }
+                    finally { await DisposeStreamAsync(enumerator, span).ConfigureAwait(false); }
                 }
                 finally { _tracer?.EndSpan(span); }
             }
             finally { await pipelineBuilder.DisposeAsync().ConfigureAwait(false); }
+        }
+
+        private IAsyncEnumerator<TResult> GetStreamEnumerator<TResult>(
+            Func<IStreamQuery<TResult>, CancellationToken, IAsyncEnumerable<TResult>> entryPoint,
+            IStreamQuery<TResult> query,
+            Activity span,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                return entryPoint(query, cancellationToken).GetAsyncEnumerator(cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                RecordStreamFault(span, ex);
+                throw;
+            }
+        }
+
+        private async ValueTask<bool> MoveNextStreamAsync<TResult>(IAsyncEnumerator<TResult> enumerator, Activity span)
+        {
+            try
+            {
+                return await enumerator.MoveNextAsync().ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                RecordStreamFault(span, ex);
+                throw;
+            }
+        }
+
+        private async ValueTask DisposeStreamAsync<TResult>(IAsyncEnumerator<TResult> enumerator, Activity span)
+        {
+            try
+            {
+                await enumerator.DisposeAsync().ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                RecordStreamFault(span, ex);
+                throw;
+            }
+        }
+
+        private void RecordStreamFault(Activity span, Exception ex)
+        {
+            _tracer?.AddExceptionToSpan(span, ex);
+            _logger.LogInformation(ex, "An exception was thrown during stream pipeline execution");
         }
 
         private void InitQueryContext(IQueryContext queryContext)
