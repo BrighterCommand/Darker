@@ -30,7 +30,8 @@ namespace Paramore.Darker.Core.Tests
             using var tracer = new DarkerTracer();
             var streamRegistry = new StreamQueryHandlerRegistry();
             streamRegistry.Register<MultiItemStreamQuery, string, MultiItemStreamHandler>();
-            var handlerFactory = new SimpleHandlerFactory(_ => new MultiItemStreamHandler());
+            var handler = new MultiItemStreamHandler();
+            var handlerFactory = new RecordingHandlerFactory(_ => handler);
             var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => throw new InvalidOperationException("should not be called"));
             var config = new HandlerConfiguration(
                 new QueryHandlerRegistry(), handlerFactory, new InMemoryDecoratorRegistry(), decoratorFactory,
@@ -53,10 +54,11 @@ namespace Paramore.Darker.Core.Tests
                         cts.Cancel();
                 });
 
-                // Assert — the query span is stopped once, with the cancellation recorded as an error, as sync and async do
+                // Assert — the query span is stopped once, the pipeline released once, with the cancellation recorded as an error exactly once, as sync and async do
+                handlerFactory.ReleaseCount(handler).ShouldBe(1);
                 var span = completed.ShouldHaveSingleItem();
                 span.Status.ShouldBe(ActivityStatusCode.Error);
-                span.Events.Any(e => e.Name == "exception").ShouldBeTrue();
+                span.Events.Where(e => e.Name == "exception").ShouldHaveSingleItem();
                 span.GetTagItem(DarkerSemanticConventions.ErrorType).ShouldBe(nameof(OperationCanceledException));
             }
             finally

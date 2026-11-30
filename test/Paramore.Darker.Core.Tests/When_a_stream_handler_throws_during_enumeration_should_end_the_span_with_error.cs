@@ -29,7 +29,8 @@ namespace Paramore.Darker.Core.Tests
             using var tracer = new DarkerTracer();
             var streamRegistry = new StreamQueryHandlerRegistry();
             streamRegistry.Register<FaultingStreamQuery, string, FaultingStreamHandler>();
-            var handlerFactory = new SimpleHandlerFactory(_ => new FaultingStreamHandler());
+            var handler = new FaultingStreamHandler();
+            var handlerFactory = new RecordingHandlerFactory(_ => handler);
             var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => throw new InvalidOperationException("should not be called"));
             var config = new HandlerConfiguration(
                 new QueryHandlerRegistry(), handlerFactory, new InMemoryDecoratorRegistry(), decoratorFactory,
@@ -53,10 +54,11 @@ namespace Paramore.Darker.Core.Tests
                 // Assert — the consumer still receives the handler's exception unchanged
                 thrown.Message.ShouldBe(FaultingStreamHandler.ExceptionMessage);
 
-                // Assert — the query span is stopped once, with the enumeration failure recorded on it
+                // Assert — the query span is stopped once, the pipeline released once, with the enumeration failure recorded on it exactly once
+                handlerFactory.ReleaseCount(handler).ShouldBe(1);
                 var span = completed.ShouldHaveSingleItem();
                 span.Status.ShouldBe(ActivityStatusCode.Error);
-                span.Events.Any(e => e.Name == "exception").ShouldBeTrue();
+                span.Events.Where(e => e.Name == "exception").ShouldHaveSingleItem();
                 span.GetTagItem(DarkerSemanticConventions.ErrorType).ShouldBe(nameof(InvalidOperationException));
             }
             finally

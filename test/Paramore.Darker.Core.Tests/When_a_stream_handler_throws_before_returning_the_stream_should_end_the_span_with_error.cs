@@ -29,7 +29,8 @@ namespace Paramore.Darker.Core.Tests
             using var tracer = new DarkerTracer();
             var streamRegistry = new StreamQueryHandlerRegistry();
             streamRegistry.Register<EagerlyFaultingStreamQuery, string, EagerlyFaultingStreamHandler>();
-            var handlerFactory = new SimpleHandlerFactory(_ => new EagerlyFaultingStreamHandler());
+            var handler = new EagerlyFaultingStreamHandler();
+            var handlerFactory = new RecordingHandlerFactory(_ => handler);
             var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => throw new InvalidOperationException("should not be called"));
             var config = new HandlerConfiguration(
                 new QueryHandlerRegistry(), handlerFactory, new InMemoryDecoratorRegistry(), decoratorFactory,
@@ -55,11 +56,12 @@ namespace Paramore.Darker.Core.Tests
                     thrown = ex;
                 }
 
-                // Assert — the query span is stopped once, with the handler's own exception recorded on it, as sync and async do
+                // Assert — the query span is stopped once, the pipeline released once, with the handler's own exception recorded on it exactly once, as sync and async do
                 thrown.ShouldNotBeNull();
+                handlerFactory.ReleaseCount(handler).ShouldBe(1);
                 var span = completed.ShouldHaveSingleItem();
                 span.Status.ShouldBe(ActivityStatusCode.Error);
-                span.Events.Any(e => e.Name == "exception").ShouldBeTrue();
+                span.Events.Where(e => e.Name == "exception").ShouldHaveSingleItem();
                 span.GetTagItem(DarkerSemanticConventions.ErrorType).ShouldBe(nameof(ArgumentException));
             }
             finally
