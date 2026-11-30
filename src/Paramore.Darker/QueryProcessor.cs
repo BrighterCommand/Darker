@@ -195,8 +195,12 @@ namespace Paramore.Darker
                     var enumerator = GetStreamEnumerator(entryPoint, query, span, cancellationToken);
                     try
                     {
-                        while (await MoveNextStreamAsync(enumerator, span).ConfigureAwait(false))
-                            yield return enumerator.Current;
+                        while (true)
+                        {
+                            var (moved, item) = await ReadNextStreamItemAsync(enumerator, span).ConfigureAwait(false);
+                            if (!moved) break;
+                            yield return item;
+                        }
                     }
                     finally { await DisposeStreamAsync(enumerator, span).ConfigureAwait(false); }
                 }
@@ -222,11 +226,12 @@ namespace Paramore.Darker
             }
         }
 
-        private async ValueTask<bool> MoveNextStreamAsync<TResult>(IAsyncEnumerator<TResult> enumerator, Activity span)
+        private async ValueTask<(bool Moved, TResult Item)> ReadNextStreamItemAsync<TResult>(IAsyncEnumerator<TResult> enumerator, Activity span)
         {
             try
             {
-                return await enumerator.MoveNextAsync().ConfigureAwait(false);
+                if (!await enumerator.MoveNextAsync().ConfigureAwait(false)) return (false, default);
+                return (true, enumerator.Current);
             }
             catch (Exception ex)
             {
