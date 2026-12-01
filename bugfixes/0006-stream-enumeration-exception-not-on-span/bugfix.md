@@ -186,7 +186,11 @@ shape.
    handler `finally` that throws, or the resilience decorator's `await using` (`UseResiliencePipelineStreamHandler.cs:113`). The span
    says `Ok` in those cases. This is the same class of defect.
    - Wrapping the dispose in a catch that calls `AddExceptionToSpan` and rethrows is legal and cheap.
-   - After a `MoveNextAsync` fault, a compiler-generated iterator's dispose does nothing, so the exception would not be recorded twice.
+   - After a `MoveNextAsync` fault, a compiler-generated iterator's dispose does nothing, so the exception is not recorded twice.
+   - **This holds only for compiler-generated iterators** (correction from the #423 review). If a hand-written enumerator faults
+     in `MoveNextAsync` and then also throws from `DisposeAsync`, both exceptions are recorded on the span. The dispose exception
+     replaces the original for the caller, which is ordinary C# `finally` behaviour and was also true of the old `await foreach`.
+     This is accepted as an edge case and not changed.
 5. No stream DB-span decorator exists, and no other stream site ends a span. `FakeQueryProcessor.ExecuteStream` has no tracer.
 
 ### Scope decisions (user, at the Confirm gate, 2026-11-26)
@@ -237,7 +241,7 @@ before returning its stream now has its `TargetInvocationException` unwrapped at
   - Each step that can fault goes through a private helper that calls `RecordStreamFault` (`AddExceptionToSpan` +
     `LogInformation`) and then `throw;`:
     - `GetStreamEnumerator` covers `entryPoint(...)` and `GetAsyncEnumerator(cancellationToken)`;
-    - `ReadNextStreamItemAsync`, which covers `MoveNextAsync` and the read of `Current`;
+    - the read step (`MoveNextAsync` and the read of `Current`). It sits inline in the loop, not in a helper (see *Review of #423*);
     - `DisposeStreamAsync`.
   - The ordering is unchanged: dispose the enumerator, then `EndSpan`, then dispose the pipeline. `ConfigureAwait(false)` is kept.
   - None of the catches has a filter, so `OperationCanceledException` is recorded too, as on sync and async.
@@ -264,7 +268,7 @@ No `ConfigurationException` was added or changed, so `ValidatePipelines` is unaf
 
 1. **A fault from `Current` (fix, `24ca3c7`).** Our loop read `enumerator.Current` at the `yield`, outside every recorded step. A
    hand-written enumerator whose `Current` threw therefore still ended the span `Ok`.
-   - `MoveNextStreamAsync` became `ReadNextStreamItemAsync`, which returns `(Moved, Item)` and reads `Current` inside the catch.
+   - `MoveNextStreamAsync` became `ReadNextStreamItemAsync`, which returns `(Moved, Item)` and reads `Current` inside the catch. It was later inlined by `8dbc9b0`.
    - New test: `When_reading_the_current_stream_item_throws_should_end_the_span_with_error`. It was RED (`Ok`) before the change.
    - New doubles: `CurrentFaultingStreamQuery`, `CurrentFaultingStreamHandler`, `CurrentFaultingAsyncEnumerable`.
 2. **A dispose fault on early consumer exit (test, `4fe7bf5`).** Test:
@@ -283,3 +287,21 @@ We did not take #422's `StreamFaultStage` theory, because the repo keeps one beh
 `OperationCanceledException.CancellationToken` assertion, which tests token flow and is outside this fix.
 
 **Final result:** full suite 2,760 passed, 0 failed (36 runs across net8.0–net11.0).
+
+### Review of #423
+A high-effort code review of #423 found no blocking bug. What we did with its findings:
+- **Refactor (`8dbc9b0`).** `ReadNextStreamItemAsync` allocated a state machine for every item whose `MoveNextAsync` completed
+  asynchronously. The read step now sits inline in the `ExecuteStream` loop: a `try`/`catch` around only the `await` and the `Current`
+  read, with the `yield` outside it. `GetStreamEnumerator` and `DisposeStreamAsync` run once per stream, so they stay as helpers.
+- **PR text.** The description now says two more things:
+  - unwrapping at the stream sink means a resilience pipeline now retries a matching exception from a handler that throws before
+    returning its stream, where it used to fail fast on `TargetInvocationException`;
+  - build failures are recorded on the span but not logged, as on sync and async (#415).
+- **Double recording.** Corrected above under Scope Notes item 4.
+- **Cancellation.** Recording a cancelled stream as `Error` stays as decided at the Confirm gate. Revisiting `OperationCanceledException`
+  across all three paths is filed as #425.
+- **Not acted on:**
+  - Stream faults are logged twice when `[StreamQueryLogging]` is present: at Error by the decorator and at Information by
+    `QueryProcessor`.
+  - The licence-header finding was wrong. The rule covers src files, and Core.Tests has no `#region Licence` headers.
+  - Merging the faulting-enumerator doubles goes against the repo's one-scenario-per-double style.
