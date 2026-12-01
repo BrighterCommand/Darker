@@ -197,7 +197,20 @@ namespace Paramore.Darker
                     {
                         while (true)
                         {
-                            var (moved, item) = await ReadNextStreamItemAsync(enumerator, span).ConfigureAwait(false);
+                            // Inline rather than a helper: an async helper would allocate a state machine per item
+                            bool moved;
+                            TResult item = default;
+                            try
+                            {
+                                moved = await enumerator.MoveNextAsync().ConfigureAwait(false);
+                                if (moved) item = enumerator.Current;
+                            }
+                            catch (Exception ex)
+                            {
+                                RecordStreamFault(span, ex);
+                                throw;
+                            }
+
                             if (!moved) break;
                             yield return item;
                         }
@@ -218,20 +231,6 @@ namespace Paramore.Darker
             try
             {
                 return entryPoint(query, cancellationToken).GetAsyncEnumerator(cancellationToken);
-            }
-            catch (Exception ex)
-            {
-                RecordStreamFault(span, ex);
-                throw;
-            }
-        }
-
-        private async ValueTask<(bool Moved, TResult Item)> ReadNextStreamItemAsync<TResult>(IAsyncEnumerator<TResult> enumerator, Activity span)
-        {
-            try
-            {
-                if (!await enumerator.MoveNextAsync().ConfigureAwait(false)) return (false, default);
-                return (true, enumerator.Current);
             }
             catch (Exception ex)
             {
