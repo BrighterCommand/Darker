@@ -227,7 +227,7 @@ namespace Paramore.Darker
                             yield return item;
                         }
                     }
-                    finally { await DisposeStreamAsync(enumerator, span).ConfigureAwait(false); }
+                    finally { await DisposeStreamAsync(enumerator, span, cancellationToken).ConfigureAwait(false); }
                 }
                 finally { _tracer?.EndSpan(span); }
             }
@@ -256,11 +256,19 @@ namespace Paramore.Darker
             }
         }
 
-        private async ValueTask DisposeStreamAsync<TResult>(IAsyncEnumerator<TResult> enumerator, Activity span)
+        private async ValueTask DisposeStreamAsync<TResult>(
+            IAsyncEnumerator<TResult> enumerator,
+            Activity span,
+            CancellationToken cancellationToken)
         {
             try
             {
                 await enumerator.DisposeAsync().ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                _tracer?.AddCancellationToSpan(span);
+                throw;
             }
             catch (Exception ex)
             {
