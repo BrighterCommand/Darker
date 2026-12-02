@@ -1,7 +1,7 @@
 # Bugfix: Caller-requested cancellation is recorded as an error on query and DB spans
 
 **Linked Issue**: #425
-**Status**: Tested
+**Status**: Verified
 
 ## Symptom
 
@@ -227,4 +227,21 @@ All tests are in `test/Paramore.Darker.Core.Tests/`. Each was written through `/
 Suite after the last commit: 2,804 passed, 0 failed.
 
 ## Fix
-_(left blank — filled by /bugfix:fix)_
+
+Each fix landed with its regression test (see the table above). In summary:
+- `QueryProcessor`: a `catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)` before the
+  general catch on `ExecuteAsync` and at the four stream sites (`MoveNextAsync`/`Current`, `GetStreamEnumerator`,
+  `DisposeStreamAsync`, which now takes the token). Each calls `AddCancellationToSpan` and rethrows, without logging.
+  `ExecuteAsync` and `ExecuteStream` set `queryContext.CallerCancellationToken` before building the pipeline.
+- `IAmADarkerTracer` / `DarkerTracer`: `AddCancellationToSpan` adds the `paramore.darker.cancelled` event
+  (`DarkerSemanticConventions.CancelledEvent`) and sets a `darker.cancelled` custom property. `EndSpan` does not
+  promote a span carrying it to `Ok`.
+- `IQueryContext` / `QueryContext`: `CallerCancellationToken`.
+- `QueryDbSpanDecoratorAsync`: the same catch, testing `Context.CallerCancellationToken`.
+- `StreamQueryLoggingDecorator`: a caller's cancellation logs "cancelled after {ItemCount} items in {Elapsed}ms" in place
+  of "completed". The fault catch no longer filters by type, so any other OCE is logged at Error.
+
+## Verification (2026-12-02)
+
+Clean build (`--no-incremental`) succeeded. All 12 regression tests pass on net8.0, net9.0, net10.0 and net11.0. The full
+suite (`Darker.Filter.slnf`) passes: 2,804 passed, 0 failed.
