@@ -244,6 +244,11 @@ namespace Paramore.Darker
             {
                 return entryPoint(query, cancellationToken).GetAsyncEnumerator(cancellationToken);
             }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                _tracer?.AddCancellationToSpan(span);
+                throw;
+            }
             catch (Exception ex)
             {
                 RecordStreamFault(span, ex);
