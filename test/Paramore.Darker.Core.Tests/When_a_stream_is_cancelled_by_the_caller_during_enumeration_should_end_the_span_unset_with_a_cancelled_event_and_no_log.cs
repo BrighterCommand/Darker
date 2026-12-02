@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Paramore.Darker.Core.Tests.Logging;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Observability;
 using Shouldly;
@@ -14,8 +15,15 @@ namespace Paramore.Darker.Core.Tests
     [Collection("DarkerActivitySource")]
     public class StreamCancellationTracingTests
     {
+        private readonly LoggerCaptureFixture _logs;
+
+        public StreamCancellationTracingTests(LoggerCaptureFixture logs)
+        {
+            _logs = logs;
+        }
+
         [Fact]
-        public async Task When_a_stream_is_cancelled_during_enumeration_should_end_the_span_with_error()
+        public async Task When_a_stream_is_cancelled_by_the_caller_during_enumeration_should_end_the_span_unset_with_a_cancelled_event_and_no_log()
         {
             // Arrange — MultiItemStreamHandler checks ThrowIfCancellationRequested before each item
             var completed = new List<Activity>();
@@ -48,18 +56,22 @@ namespace Paramore.Darker.Core.Tests
             try
             {
                 // Act — cancel after the first item, so the handler throws on the next MoveNextAsync
-                await Should.ThrowAsync<OperationCanceledException>(async () =>
+                var thrown = await Should.ThrowAsync<OperationCanceledException>(async () =>
                 {
                     await foreach (var _ in processor.ExecuteStream(new MultiItemStreamQuery(), cancellationToken: cts.Token))
                         cts.Cancel();
                 });
 
-                // Assert — the query span is stopped once, the pipeline released once, with the cancellation recorded as an error exactly once, as sync and async do
+                // Assert — the query span is stopped once and the pipeline released once. A cancellation the caller asked for is
+                // not an error (ADR 0017 §6): the status stays unset, there is no exception event or error.type, a cancelled
+                // event marks it, and the processor does not log it, as on the async path
                 handlerFactory.ReleaseCount(handler).ShouldBe(1);
                 var span = completed.ShouldHaveSingleItem();
-                span.Status.ShouldBe(ActivityStatusCode.Error);
-                span.Events.Where(e => e.Name == "exception").ShouldHaveSingleItem();
-                span.GetTagItem(DarkerSemanticConventions.ErrorType).ShouldBe(nameof(OperationCanceledException));
+                span.Status.ShouldBe(ActivityStatusCode.Unset);
+                span.Events.ShouldNotContain(e => e.Name == "exception");
+                span.GetTagItem(DarkerSemanticConventions.ErrorType).ShouldBeNull();
+                span.Events.Where(e => e.Name == "paramore.darker.cancelled").ShouldHaveSingleItem();
+                _logs.CapturedLogs.ShouldNotContain(e => ReferenceEquals(e.Exception, thrown));
             }
             finally
             {

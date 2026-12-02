@@ -210,6 +210,11 @@ namespace Paramore.Darker
                                 moved = await enumerator.MoveNextAsync().ConfigureAwait(false);
                                 if (moved) item = enumerator.Current;
                             }
+                            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                            {
+                                _tracer?.AddCancellationToSpan(span);
+                                throw;
+                            }
                             catch (Exception ex)
                             {
                                 RecordStreamFault(span, ex);
