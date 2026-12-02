@@ -1,7 +1,7 @@
 # Bugfix: Caller-requested cancellation is recorded as an error on query and DB spans
 
 **Linked Issue**: #425
-**Status**: Confirmed
+**Status**: Tested
 
 ## Symptom
 
@@ -202,7 +202,29 @@ Nothing in Darker converts an OCE into another exception type before it reaches 
 - **Fallback decorators** (`FallbackPolicyDecoratorAsync.cs:37-43`, sync `FallbackPolicyDecorator.cs:36`) swallow a caller OCE when no exception types are configured, and run the fallback. This is existing behaviour, outside the rule.
 
 ## Regression Test
-_(left blank — filled by /bugfix:test)_
+
+All tests are in `test/Paramore.Darker.Core.Tests/`. Each was written through `/tdd:test-first` (review-before) and approved before its fix. Each fix landed in the same commit as its test, so `/bugfix:fix` has no separate change left to make.
+
+| # | Behaviour | Test | RED | Commit |
+|---|-----------|------|-----|--------|
+| a | `ExecuteAsync`, caller cancels | `When_an_async_query_is_cancelled_by_the_caller_should_end_the_span_unset_with_a_cancelled_event_and_no_log.cs` | `span.Status` should be `Unset` but was `Error` | `c6187a8` |
+| b | Stream, caller cancels mid-enumeration (old Error test renamed and flipped) | `When_a_stream_is_cancelled_by_the_caller_during_enumeration_should_end_the_span_unset_with_a_cancelled_event_and_no_log.cs` | as (a) | `b224187` |
+| b2 | Stream, cancelled only through `WithCancellation` | `When_a_stream_is_cancelled_only_through_WithCancellation_should_end_the_span_unset_with_a_cancelled_event_and_no_log.cs` | passed on arrival; RED with the (b) filter removed | `762dde6` |
+| b3 | Stream, handler sees the cancelled token before returning the stream | `When_a_stream_handler_sees_the_caller_cancelled_before_returning_the_stream_should_end_the_span_unset_with_a_cancelled_event_and_no_log.cs` | as (a) | `a16d39f` |
+| b4 | Stream, cancellation surfaces at enumerator dispose | `When_a_stream_sees_the_caller_cancelled_while_its_enumerator_is_disposed_should_end_the_span_unset_with_a_cancelled_event_and_no_log.cs` | as (a) | `4fa9e3a` |
+| e | `ExecuteAsync` puts the caller's token on the context | `When_executing_an_async_query_should_put_the_callers_token_on_the_context.cs` | token was `default` | `7e2dcae` |
+| e2 | `ExecuteStream` puts the caller's token on the context | `When_executing_a_stream_should_put_the_callers_token_on_the_context.cs` | token was `default` | `8424643` |
+| c | `QueryDbSpanDecoratorAsync`, caller cancels | `When_an_async_db_span_step_is_cancelled_by_the_caller_should_end_the_db_span_unset_with_a_cancelled_event.cs` | `dbSpan.Status` should be `Unset` but was `Error` | `b336c44` |
+| c2 | DB span tests the context token, not its own (policy-timeout stand-in) | `When_an_outer_step_cancels_its_own_token_should_record_the_async_db_span_as_an_error.cs` | passed on arrival; RED when the decorator tests its own token | `7ab1988` |
+| d | A cancellation the caller did not ask for stays an Error and is logged | `When_an_async_handler_cancels_without_the_caller_should_record_the_error_on_the_span_and_log_it.cs` | passed on arrival; RED with the `ExecuteAsync` filter removed | `89d39f0` |
+| f | Stream logging decorator logs "cancelled", not "completed" or Error | `Logging/When_a_logged_stream_is_cancelled_by_the_caller_should_log_that_it_was_cancelled_not_completed_or_faulted.cs` | no "cancelled" entry | `29e6058` |
+| f2 | Stream logging decorator logs a non-caller OCE at Error | `Logging/When_a_logged_stream_cancels_without_the_caller_should_log_the_fault_at_error.cs` | no Error entry | `264e26e` |
+
+**Repair (`9795bb3`).** The "no log" assertions in (a), (b) and (b2) were vacuous at first. An `async` method that throws `OperationCanceledException` completes as Canceled, and `Should.ThrowAsync` then returns a *new* `TaskCanceledException`, so `ReferenceEquals` against the captured logs could never match. These tests, and every later one, now catch the exception directly. A mutation that logs inside the cancellation catches fails each of them.
+
+**Scope decision during the test step:** the stream eager-throw and dispose sites (b3, b4) are covered. The async and stream build catches, and the `TargetInvocationException` catch, are left as they are by user choice. Darker never sends an OCE through them on its own.
+
+Suite after the last commit: 2,804 passed, 0 failed.
 
 ## Fix
 _(left blank — filled by /bugfix:fix)_
