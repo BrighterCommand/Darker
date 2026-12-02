@@ -28,7 +28,8 @@ namespace Paramore.Darker.Logging.Handlers
     /// <summary>
     /// A stream decorator that logs stream start (with serialised query body), yields each item
     /// unchanged, records enumeration faults at Error level, and logs completion with item count
-    /// and elapsed duration.
+    /// and elapsed duration. A cancellation the caller asked for, tested against
+    /// <see cref="IQueryContext.CallerCancellationToken"/>, is not a fault: it is logged as cancelled in place of completed.
     /// </summary>
     public class StreamQueryLoggingDecorator<TQuery, TResult> : IStreamQueryHandlerDecorator<TQuery, TResult>
         where TQuery : IStreamQuery<TResult>
@@ -57,6 +58,7 @@ namespace Paramore.Darker.Logging.Handlers
             // (C# does not allow yield return in a try block that has a catch clause).
             var enumerator = next(query, cancellationToken).GetAsyncEnumerator(cancellationToken);
             ExceptionDispatchInfo fault = null;
+            var cancelled = false;
             try
             {
                 while (true)
@@ -65,6 +67,11 @@ namespace Paramore.Darker.Logging.Handlers
                     try
                     {
                         moved = await enumerator.MoveNextAsync();
+                    }
+                    catch (OperationCanceledException) when (Context.CallerCancellationToken.IsCancellationRequested)
+                    {
+                        cancelled = true;
+                        throw;
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {
@@ -83,9 +90,14 @@ namespace Paramore.Darker.Logging.Handlers
             finally
             {
                 await enumerator.DisposeAsync();
-                Logger.LogInformation(
-                    "Stream execution of query {QueryName} completed; {ItemCount} items in {Elapsed}ms",
-                    queryName, itemCount, sw.Elapsed.TotalMilliseconds);
+                if (cancelled)
+                    Logger.LogInformation(
+                        "Stream execution of query {QueryName} cancelled after {ItemCount} items in {Elapsed}ms",
+                        queryName, itemCount, sw.Elapsed.TotalMilliseconds);
+                else
+                    Logger.LogInformation(
+                        "Stream execution of query {QueryName} completed; {ItemCount} items in {Elapsed}ms",
+                        queryName, itemCount, sw.Elapsed.TotalMilliseconds);
             }
 
             fault?.Throw();
