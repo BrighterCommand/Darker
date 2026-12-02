@@ -73,7 +73,7 @@ namespace Paramore.Darker.Logging.Handlers
                         cancelled = true;
                         throw;
                     }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    catch (Exception ex)
                     {
                         Logger.LogError(ex,
                             "Stream execution of query {QueryName} faulted after {ItemCount} items",
