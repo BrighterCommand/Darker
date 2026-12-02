@@ -56,15 +56,22 @@ namespace Paramore.Darker.Core.Tests
             try
             {
                 // Act — cancel after the first item, so the handler throws on the next MoveNextAsync
-                var thrown = await Should.ThrowAsync<OperationCanceledException>(async () =>
+                // Caught directly: Should.ThrowAsync reports a cancelled task with a new exception, not the one the caller receives
+                OperationCanceledException thrown = null;
+                try
                 {
                     await foreach (var _ in processor.ExecuteStream(new MultiItemStreamQuery(), cancellationToken: cts.Token))
                         cts.Cancel();
-                });
+                }
+                catch (OperationCanceledException ex)
+                {
+                    thrown = ex;
+                }
 
                 // Assert — the query span is stopped once and the pipeline released once. A cancellation the caller asked for is
                 // not an error (ADR 0017 §6): the status stays unset, there is no exception event or error.type, a cancelled
                 // event marks it, and the processor does not log it, as on the async path
+                thrown.ShouldNotBeNull();
                 handlerFactory.ReleaseCount(handler).ShouldBe(1);
                 var span = completed.ShouldHaveSingleItem();
                 span.Status.ShouldBe(ActivityStatusCode.Unset);

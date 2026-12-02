@@ -50,11 +50,20 @@ namespace Paramore.Darker.Core.Tests
             callerCancellation.Cancel();
 
             // Act
-            var thrown = await Should.ThrowAsync<OperationCanceledException>(
-                () => processor.ExecuteAsync(new CancellationObservingAsyncQuery(), cancellationToken: callerCancellation.Token));
+            // Caught directly: Should.ThrowAsync reports a cancelled task with a new exception, not the one the caller receives
+            OperationCanceledException thrown = null;
+            try
+            {
+                await processor.ExecuteAsync(new CancellationObservingAsyncQuery(), cancellationToken: callerCancellation.Token);
+            }
+            catch (OperationCanceledException ex)
+            {
+                thrown = ex;
+            }
 
             // Assert — a cancellation the caller asked for is not an error (ADR 0017 §6): the status stays unset, there is no
             // exception event or error.type, a cancelled event marks it, and the processor does not log it
+            thrown.ShouldNotBeNull();
             var span = completed.ShouldHaveSingleItem();
             span.Status.ShouldBe(ActivityStatusCode.Unset);
             span.Events.ShouldNotContain(e => e.Name == "exception");
