@@ -123,6 +123,7 @@ namespace Paramore.Darker
                 var span = _tracer?.CreateQuerySpan(query, queryContext.Span, queryContext, _instrumentationOptions);
                 queryContext.Span = span;
                 queryContext.Tracer = _tracer;
+                queryContext.CallerCancellationToken = cancellationToken;
 
                 Func<IQuery<TResult>, CancellationToken, Task<TResult>> entryPoint;
                 try

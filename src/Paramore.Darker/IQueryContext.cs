@@ -1,6 +1,7 @@
 #nullable enable annotations
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Threading;
 using Paramore.Darker.Observability;
 using Polly;
 using Polly.Registry;
@@ -27,5 +28,13 @@ namespace Paramore.Darker
         /// <c>IAmADarkerTracer.CreateDbSpan</c>.
         /// </summary>
         IAmADarkerTracer? Tracer { get; set; }
+
+        /// <summary>
+        /// The cancellation token the caller passed to <c>ExecuteAsync</c> or <c>ExecuteStream</c>; for a stream, it also
+        /// includes any token given to <c>WithCancellation</c>. <c>default</c> under <c>Execute</c>, which takes no token.
+        /// Set by <c>QueryProcessor</c>. Decorators test it to tell a cancellation the caller asked for from any other
+        /// <see cref="System.OperationCanceledException"/>: the token passed to a decorator may belong to a policy outside it.
+        /// </summary>
+        CancellationToken CallerCancellationToken { get; set; }
     }
 }
