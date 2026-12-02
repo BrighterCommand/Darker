@@ -147,6 +147,11 @@ namespace Paramore.Darker
                     ExceptionDispatchInfo.Capture(ex.InnerException).Throw();
                     throw; // never reached, but required by compiler
                 }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    _tracer?.AddCancellationToSpan(span);
+                    throw;
+                }
                 catch (Exception ex)
                 {
                     _tracer?.AddExceptionToSpan(span, ex);

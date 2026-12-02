@@ -39,7 +39,14 @@ public interface IAmADarkerTracer : IDisposable
     void AddExceptionToSpan(Activity? span, Exception exception);
 
     /// <summary>
-    /// Sets the span status to <c>Ok</c> (if not already set), stops the span, and restores
+    /// Marks <paramref name="span"/> as cancelled by the caller: adds a <c>paramore.darker.cancelled</c> event and leaves
+    /// the status <c>Unset</c>, so the cancellation is not recorded as an error. No-op when <paramref name="span"/> is
+    /// <c>null</c>.
+    /// </summary>
+    void AddCancellationToSpan(Activity? span);
+
+    /// <summary>
+    /// Sets the span status to <c>Ok</c> (if not already set and the span was not cancelled), stops the span, and restores
     /// <see cref="Activity.Current"/> to the activity that was current when the span was created.
     /// No-op when <paramref name="span"/> is <c>null</c>.
     /// </summary>

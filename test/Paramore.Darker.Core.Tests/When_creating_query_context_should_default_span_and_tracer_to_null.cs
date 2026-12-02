@@ -55,6 +55,7 @@ namespace Paramore.Darker.Core.Tests
             public Activity? CreateDbSpan(DbSpanInfo info, Activity? parentActivity,
                 InstrumentationOptions options = InstrumentationOptions.All) => null;
             public void AddExceptionToSpan(Activity? span, Exception exception) { }
+            public void AddCancellationToSpan(Activity? span) { }
             public void EndSpan(Activity? span) { }
             public void Dispose() { ActivitySource.Dispose(); }
         }

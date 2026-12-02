@@ -23,6 +23,9 @@ namespace Paramore.Darker.Observability;
 /// </remarks>
 public sealed class DarkerTracer : IAmADarkerTracer
 {
+    // Set by AddCancellationToSpan so EndSpan leaves a cancelled span Unset instead of promoting it to Ok.
+    private const string CancelledProperty = "darker.cancelled";
+
     private readonly TimeProvider _timeProvider;
 
     /// <inheritdoc />
@@ -158,12 +161,22 @@ public sealed class DarkerTracer : IAmADarkerTracer
     }
 
     /// <inheritdoc />
+    public void AddCancellationToSpan(Activity? span)
+    {
+        if (span is null) return;
+
+        span.AddEvent(new ActivityEvent(DarkerSemanticConventions.CancelledEvent));
+        span.SetCustomProperty(CancelledProperty, true);
+    }
+
+    /// <inheritdoc />
     public void EndSpan(Activity? span)
     {
         if (span is null) return;
 
-        // Promote to Ok only when no explicit status has been set (e.g. Error from AddExceptionToSpan).
-        if (span.Status == ActivityStatusCode.Unset)
+        // Promote to Ok only when no explicit status has been set (e.g. Error from AddExceptionToSpan),
+        // and the caller did not cancel: OTel leaves a cancelled span Unset.
+        if (span.Status == ActivityStatusCode.Unset && span.GetCustomProperty(CancelledProperty) is not true)
             span.SetStatus(ActivityStatusCode.Ok);
 
         // Retrieve the Activity that was current before CreateQuerySpan set Activity.Current = span,
