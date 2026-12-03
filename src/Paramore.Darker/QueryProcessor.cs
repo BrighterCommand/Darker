@@ -123,6 +123,7 @@ namespace Paramore.Darker
                 var span = _tracer?.CreateQuerySpan(query, queryContext.Span, queryContext, _instrumentationOptions);
                 queryContext.Span = span;
                 queryContext.Tracer = _tracer;
+                queryContext.CallerCancellationToken = cancellationToken;
 
                 Func<IQuery<TResult>, CancellationToken, Task<TResult>> entryPoint;
                 try
@@ -146,6 +147,11 @@ namespace Paramore.Darker
                     _tracer?.AddExceptionToSpan(span, ex.InnerException);
                     ExceptionDispatchInfo.Capture(ex.InnerException).Throw();
                     throw; // never reached, but required by compiler
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    _tracer?.AddCancellationToSpan(span);
+                    throw;
                 }
                 catch (Exception ex)
                 {
@@ -177,6 +183,7 @@ namespace Paramore.Darker
                 var span = _tracer?.CreateQuerySpan(query, queryContext.Span, queryContext, _instrumentationOptions);
                 queryContext.Span = span;
                 queryContext.Tracer = _tracer;
+                queryContext.CallerCancellationToken = cancellationToken;
 
                 Func<IStreamQuery<TResult>, CancellationToken, IAsyncEnumerable<TResult>> entryPoint;
                 try
@@ -205,6 +212,11 @@ namespace Paramore.Darker
                                 moved = await enumerator.MoveNextAsync().ConfigureAwait(false);
                                 if (moved) item = enumerator.Current;
                             }
+                            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                            {
+                                _tracer?.AddCancellationToSpan(span);
+                                throw;
+                            }
                             catch (Exception ex)
                             {
                                 RecordStreamFault(span, ex);
@@ -215,7 +227,7 @@ namespace Paramore.Darker
                             yield return item;
                         }
                     }
-                    finally { await DisposeStreamAsync(enumerator, span).ConfigureAwait(false); }
+                    finally { await DisposeStreamAsync(enumerator, span, cancellationToken).ConfigureAwait(false); }
                 }
                 finally { _tracer?.EndSpan(span); }
             }
@@ -232,6 +244,11 @@ namespace Paramore.Darker
             {
                 return entryPoint(query, cancellationToken).GetAsyncEnumerator(cancellationToken);
             }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                _tracer?.AddCancellationToSpan(span);
+                throw;
+            }
             catch (Exception ex)
             {
                 RecordStreamFault(span, ex);
@@ -239,11 +256,19 @@ namespace Paramore.Darker
             }
         }
 
-        private async ValueTask DisposeStreamAsync<TResult>(IAsyncEnumerator<TResult> enumerator, Activity span)
+        private async ValueTask DisposeStreamAsync<TResult>(
+            IAsyncEnumerator<TResult> enumerator,
+            Activity span,
+            CancellationToken cancellationToken)
         {
             try
             {
                 await enumerator.DisposeAsync().ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                _tracer?.AddCancellationToSpan(span);
+                throw;
             }
             catch (Exception ex)
             {

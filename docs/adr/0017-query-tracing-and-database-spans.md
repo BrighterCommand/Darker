@@ -23,6 +23,10 @@ Accepted
 Amended 2026-11-25 (#419): a DB span records its own failure, and ending a DB span restores the activity that was current
 before it.
 
+Amended 2026-12-01 (#425): a cancellation the caller requested is not an error. The span keeps an unset status, gets no
+`error.type` and gets a `paramore.darker.cancelled` event, and the processor does not log it. The caller's token is carried
+on `IQueryContext.CallerCancellationToken`, so decorators test the caller's token and not the one passed to them.
+
 ## Context
 
 **Parent Requirement**: [specs/011-telemetry/requirements.md](../../specs/011-telemetry/requirements.md)
@@ -101,8 +105,11 @@ handlers and a new DB-span decorator can create child DB spans. A separate
    ctx.Span = span;  ctx.Tracer = tracer                                  │
    entry = pipelineBuilder.Build(query, ctx)   ← weaves step events       │
    try { return entry.Invoke(query); }                                    │
+   catch (ex) when caller cancelled                                       │
+     { tracer.AddCancellationToSpan(span); throw; }                       │
    catch (ex) { tracer.AddExceptionToSpan(span, ex); throw; }             │
-   finally { tracer.EndSpan(span); }  ← Ok if unset, restores prior Current┘
+   finally { tracer.EndSpan(span); }  ← Ok if unset and not cancelled;    │
+                                        restores prior Current            ┘
         │
         ▼  (the Func chain, outermost decorator first)
    [decorator N] WriteQueryEvent(span, "DecoratorN")   → next
@@ -137,7 +144,8 @@ public interface IAmADarkerTracer : IDisposable
         InstrumentationOptions options = InstrumentationOptions.All);
 
     void AddExceptionToSpan(Activity? span, Exception exception);  // records exception, sets Error status, tags error.type
-    void EndSpan(Activity? span);   // sets Ok if unset, restores previous Activity.Current
+    void AddCancellationToSpan(Activity? span);  // adds the paramore.darker.cancelled event; status stays Unset
+    void EndSpan(Activity? span);   // sets Ok if unset and not cancelled, restores previous Activity.Current
 
     // static event writer — only instance state is the source, so events are static (as in Brighter)
     static void WriteQueryEvent(Activity? span, string stepName, bool isAsync,
@@ -190,7 +198,8 @@ public enum InstrumentationOptions
 
 **4. `DarkerSemanticConventions`** (core) — string constants (`SourceName = "paramore.darker"`,
 `QueryId = "paramore.darker.queryid"`, `QueryType`, `Operation`, `QueryBody`, the `spancontext.`
-prefix, `HandlerName`, `HandlerType`, `IsSink`, `ErrorType = "error.type"`, plus the `db.*` keys),
+prefix, `HandlerName`, `HandlerType`, `IsSink`, `ErrorType = "error.type"`,
+`CancelledEvent = "paramore.darker.cancelled"`, plus the `db.*` keys),
 so a typo cannot silently break tracing.
 
 **5. `IQueryContext` extension** (core) — surface the ambient observability state:
@@ -198,10 +207,15 @@ so a typo cannot silently break tracing.
 ```csharp
 Activity? Span { get; set; }
 IAmADarkerTracer? Tracer { get; set; }
+CancellationToken CallerCancellationToken { get; set; }
 ```
 
-Both are nullable and default to null (preserve current behaviour / zero-overhead when
+`Span` and `Tracer` are nullable and default to null (preserve current behaviour / zero-overhead when
 unconfigured). `QueryProcessor` sets them; handlers and the DB decorator read them.
+`CallerCancellationToken` is the token the caller passed to `ExecuteAsync` or `ExecuteStream`. For a stream it is the
+token that also includes any token given to `WithCancellation`. `Execute` leaves it as `default`. Decorators read it to
+apply the cancellation rule in 6. They cannot use the token passed to them, because a policy decorator outside them can
+pass its own linked token, which a timeout cancels.
 
 **6. `QueryProcessor` changes** (core) — owns the span:
 
@@ -220,6 +234,16 @@ unconfigured). `QueryProcessor` sets them; handlers and the DB decorator read th
   `TargetInvocationException`-unwrapping catch, and `EndSpan` in a `finally`. The `error.type` tag
   is what ADR 0018's metrics processor reads as the success/failure dimension, so trace and metric
   share one value.
+- **Cancellation the caller requested is not an error**, following the OTel convention for cancelled requests. The test
+  is: the exception is an `OperationCanceledException` and the caller's token has `IsCancellationRequested` set.
+  The token is the one passed to `ExecuteAsync`, or to `ExecuteStream`, which combines it with any token
+  given to `WithCancellation`. The processor puts it on `queryContext.CallerCancellationToken` (see 5) before it builds
+  the pipeline. For such a cancellation the processor calls `AddCancellationToSpan`, not
+  `AddExceptionToSpan`, and writes no log. The span keeps an `Unset` status, carries no `error.type` (so ADR 0018
+  counts the query as not failed), and has a `paramore.darker.cancelled` event. `EndSpan` leaves a cancelled span
+  `Unset`, so it does not report success. Any other `OperationCanceledException`, such as a timeout inside a handler,
+  is a failure and is recorded as one. `Execute` takes no token, so it never sees a cancellation the caller requested:
+  it applies the same rule, which never matches there.
 - Because the parent is `queryContext.Span` (not `Activity.Current` directly), a caller that already
   holds a span — e.g. a Brighter handler that put its span on the context — parents the query span
   correctly; absent that, the null `parentId` resolves to the ambient `Activity.Current`.
@@ -248,8 +272,12 @@ span. Each span records its own failure: a DB span, which is a separate span, re
   `Context.Span`, opens a child DB span, invokes `next` (the handler's DB work), records any exception on
   the DB span (`AddExceptionToSpan`: `Error` status, the exception event and `error.type`), ends it, and rethrows so
   the processor records it on the query span. A failed DB step therefore reports as failed, and
-  `db.client.operation.duration` (ADR 0018) carries its `error.type`. It times the wrapped handler as a proxy for the DB call;
-  handlers needing finer scoping call `CreateDbSpan` directly.
+  `db.client.operation.duration` (ADR 0018) carries its `error.type`. A cancellation the caller requested follows the
+  rule in 6: the async decorator tests `Context.CallerCancellationToken` and calls `AddCancellationToSpan` on the DB span
+  instead. A timeout from a policy decorator outside it therefore stays a failure on the DB span, as on the query span.
+  The sync decorator runs under `Execute`, where the caller's token is `default`, so it always records the failure.
+  The decorator times the wrapped handler as a proxy for the DB call; handlers needing finer scoping call
+  `CreateDbSpan` directly.
 
 **9. `Paramore.Darker.Extensions.Diagnostics`** (new assembly) — `AddDarkerInstrumentation(this
 TracerProviderBuilder)`: constructs a `DarkerTracer`, `TryAddSingleton<IAmADarkerTracer>` it, and
@@ -295,6 +323,10 @@ status, the no-listener no-op path, and correct child-nesting of DB spans (sync 
 
 ### Negative
 
+- Darker and Brighter disagree on cancellation: Brighter records every `OperationCanceledException` as an error.
+  BrighterCommand/Brighter#4803 asks Brighter to adopt the same OTel rule.
+- `IAmADarkerTracer` gains `AddCancellationToSpan` and `IQueryContext` gains `CallerCancellationToken`, breaking
+  changes for anyone who implements either interface. V5 permits them.
 - `QueryProcessor`, `PipelineBuilder`, and `IQueryContext` each gain observability concerns,
   widening their surface (mitigated by pushing all span/attribute logic into `DarkerTracer`).
 - A new public `Query<TResult>` base class adds a second, "blessed" way to declare a query
@@ -335,6 +367,12 @@ status, the no-listener no-op path, and correct child-nesting of DB spans (sync 
   metrics (0018), per the chosen 2-ADR split.
 - **A distinct `IIdentifiedQuery` role interface to read the id** — rejected as an unnecessary type;
   the closed-generic `is Query<TResult>` check reads the id without it.
+- **Record every cancellation as an error** (Brighter's behaviour): rejected (#425). A client that disconnects in
+  ASP.NET Core cancels the request, and each such query would then count as an error and fire error-rate alerts.
+- **Let a cancelled span end `Ok`**: rejected because a cancelled query would then report success. OTel says to leave
+  the status unset.
+- **Decorators test the token passed to them**: rejected. Behind a policy decorator that token is the policy's own
+  linked token, so a timeout would look like a caller's cancellation.
 
 ## References
 
@@ -346,4 +384,5 @@ status, the no-listener no-op path, and correct child-nesting of DB spans (sync 
 - Brighter ADR 0010 – OpenTelemetry Semantic Conventions
 - OTel database spans: https://opentelemetry.io/docs/specs/semconv/db/database-spans/
 - OTel exceptions on spans: https://opentelemetry.io/docs/specs/semconv/exceptions/exceptions-spans/
+- OTel HTTP spans, on requests the caller cancels: https://opentelemetry.io/docs/specs/semconv/http/http-spans/
 - Jimmy Bogard, "Building end-to-end diagnostics: ActivitySource and OpenTelemetry"

@@ -14,6 +14,8 @@ namespace Paramore.Darker.Observability.Handlers
     /// query context. When no tracer is configured (zero-overhead path), both properties are null and
     /// the handler executes unchanged. An exception from the wrapped work is recorded on the DB span,
     /// then rethrown; the <c>QueryProcessor</c> records it on the query span, which it owns.
+    /// A cancellation the caller asked for, tested against <see cref="IQueryContext.CallerCancellationToken"/>, is not
+    /// an error: it is marked on the DB span with <c>AddCancellationToSpan</c> instead.
     /// </remarks>
     /// <typeparam name="TQuery">The query type handled by the pipeline.</typeparam>
     /// <typeparam name="TResult">The result type returned by the handler.</typeparam>
@@ -45,6 +47,11 @@ namespace Paramore.Darker.Observability.Handlers
             try
             {
                 return await next(query, cancellationToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (Context.CallerCancellationToken.IsCancellationRequested)
+            {
+                Context.Tracer?.AddCancellationToSpan(dbSpan);
+                throw;
             }
             catch (Exception ex)
             {

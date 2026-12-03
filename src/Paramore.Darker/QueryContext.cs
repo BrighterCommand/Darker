@@ -1,6 +1,7 @@
 #nullable enable annotations
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Threading;
 using Paramore.Darker.Observability;
 using Polly;
 using Polly.Registry;
@@ -15,5 +16,6 @@ namespace Paramore.Darker
         public ResilienceContext? ResilienceContext { get; set; }
         public Activity? Span { get; set; } = null;
         public IAmADarkerTracer? Tracer { get; set; } = null;
+        public CancellationToken CallerCancellationToken { get; set; }
     }
 }

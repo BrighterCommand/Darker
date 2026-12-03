@@ -64,6 +64,14 @@ public static class DarkerSemanticConventions
     /// <summary>The exception type name, following the OpenTelemetry exception convention (<c>error.type</c>).</summary>
     public const string ErrorType = "error.type";
 
+    // ── Cancellation ──────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// The name of the event added to a span when the caller cancels the operation (<c>paramore.darker.cancelled</c>).
+    /// A cancellation the caller requested is not an error, so the span carries this event in place of an exception.
+    /// </summary>
+    public const string CancelledEvent = "paramore.darker.cancelled";
+
     // ── Database span attributes (OTel db.* semantic conventions) ────────────
 
     /// <summary>The database system identifier, e.g. <c>mssql</c>, <c>postgresql</c> (<c>db.system</c>).</summary>

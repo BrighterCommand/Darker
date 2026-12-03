@@ -20,6 +20,9 @@ Date: 2026-07-09
 
 Accepted
 
+Amended 2026-12-01 (#425): the logging decorator follows ADR 0017's cancellation rule. A cancellation the caller requested
+is logged as "cancelled" at Information, not as a fault; any other `OperationCanceledException` is logged as a fault.
+
 ## Context
 
 Darker today supports only request/response queries: a query returns a single, fully-materialised
@@ -171,7 +174,7 @@ public abstract class StreamQueryHandlerAttribute : Attribute   // mirrors Query
 
 | Decorator kind | V5 behaviour |
 |---|---|
-| **Logging / Telemetry** | **Supported.** Wraps the stream lifecycle: log/record on start, `yield return` each item, record item count + duration on completion, record exceptions raised during enumeration. Naturally expressible as an `async` iterator over `next`. |
+| **Logging / Telemetry** | **Supported.** Wraps the stream lifecycle: log/record on start, `yield return` each item, record item count + duration on completion, record exceptions raised during enumeration. A cancellation the caller requested (ADR 0017 §6, tested against `IQueryContext.CallerCancellationToken`) is not a fault: the decorator logs that the stream was cancelled, with item count and duration, at Information. Any other `OperationCanceledException` is a fault. Naturally expressible as an `async` iterator over `next`. |
 | **Resilience pipeline (Polly v8) — retry / timeout / circuit-breaker / fallback** | **Supported at stream establishment** via a new `UseResiliencePipelineStreamHandler` (stream signature). The pipeline wraps enumerator creation **and the first `MoveNextAsync`**; items are yielded only *after* the pipeline succeeds, so a failure before the first item retries a **fresh** enumerable with **no duplicate emission**. Faults after the first item propagate un-retried. See §3a. |
 | **Retry (legacy `RetryableQuery`)** | The request/response-only `RetryableQuery` attribute is **not** applied to streams (its Polly v7 policy model doesn't map). Stream retry is delivered through the resilience pipeline decorator above. |
 | **Fallback (`FallbackPolicy` handler-method model)** | **Not supported** as a stream handler method (no `Fallback` on stream handlers, no `fallback` continuation). Fallback-to-an-alternate-stream *is* available through a Polly **fallback strategy** inside the resilience pipeline, applied at establishment (§3a). |
