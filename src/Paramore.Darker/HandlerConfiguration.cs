@@ -9,13 +9,13 @@ namespace Paramore.Darker
         public IQueryHandlerDecoratorRegistry DecoratorRegistry { get; }
         public IQueryHandlerDecoratorFactory DecoratorFactory { get; }
 
-        public IQueryHandlerRegistryAsync HandlerRegistryAsync { get; }
-        public IQueryHandlerFactoryAsync HandlerFactoryAsync { get; }
-        public IQueryHandlerDecoratorRegistryAsync DecoratorRegistryAsync { get; }
-        public IQueryHandlerDecoratorFactoryAsync DecoratorFactoryAsync { get; }
+        public IQueryHandlerRegistryAsync? HandlerRegistryAsync { get; }
+        public IQueryHandlerFactoryAsync? HandlerFactoryAsync { get; }
+        public IQueryHandlerDecoratorRegistryAsync? DecoratorRegistryAsync { get; }
+        public IQueryHandlerDecoratorFactoryAsync? DecoratorFactoryAsync { get; }
 
         /// <inheritdoc/>
-        public IStreamQueryHandlerRegistry StreamHandlerRegistry { get; }
+        public IStreamQueryHandlerRegistry? StreamHandlerRegistry { get; }
 
         public HandlerConfiguration(
             IQueryHandlerRegistry handlerRegistry,
@@ -32,10 +32,10 @@ namespace Paramore.Darker
             IQueryHandlerFactory handlerFactory,
             IQueryHandlerDecoratorRegistry decoratorRegistry,
             IQueryHandlerDecoratorFactory decoratorFactory,
-            IQueryHandlerRegistryAsync handlerRegistryAsync,
-            IQueryHandlerFactoryAsync handlerFactoryAsync,
-            IQueryHandlerDecoratorRegistryAsync decoratorRegistryAsync,
-            IQueryHandlerDecoratorFactoryAsync decoratorFactoryAsync)
+            IQueryHandlerRegistryAsync? handlerRegistryAsync,
+            IQueryHandlerFactoryAsync? handlerFactoryAsync,
+            IQueryHandlerDecoratorRegistryAsync? decoratorRegistryAsync,
+            IQueryHandlerDecoratorFactoryAsync? decoratorFactoryAsync)
         {
             HandlerRegistry = handlerRegistry ?? throw new ArgumentNullException(nameof(handlerRegistry));
             HandlerFactory = handlerFactory ?? throw new ArgumentNullException(nameof(handlerFactory));
@@ -53,10 +53,10 @@ namespace Paramore.Darker
             IQueryHandlerFactory handlerFactory,
             IQueryHandlerDecoratorRegistry decoratorRegistry,
             IQueryHandlerDecoratorFactory decoratorFactory,
-            IQueryHandlerRegistryAsync handlerRegistryAsync,
-            IQueryHandlerFactoryAsync handlerFactoryAsync,
-            IQueryHandlerDecoratorRegistryAsync decoratorRegistryAsync,
-            IQueryHandlerDecoratorFactoryAsync decoratorFactoryAsync,
+            IQueryHandlerRegistryAsync? handlerRegistryAsync,
+            IQueryHandlerFactoryAsync? handlerFactoryAsync,
+            IQueryHandlerDecoratorRegistryAsync? decoratorRegistryAsync,
+            IQueryHandlerDecoratorFactoryAsync? decoratorFactoryAsync,
             IStreamQueryHandlerRegistry streamHandlerRegistry)
             : this(handlerRegistry, handlerFactory, decoratorRegistry, decoratorFactory,
                    handlerRegistryAsync, handlerFactoryAsync, decoratorRegistryAsync, decoratorFactoryAsync)

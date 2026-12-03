@@ -22,8 +22,6 @@ THE SOFTWARE. */
 
 #endregion
 
-#nullable enable
-
 using System;
 using System.Linq;
 using Paramore.Darker.Specifications;

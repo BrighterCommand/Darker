@@ -25,8 +25,6 @@ THE SOFTWARE. */
 using System;
 using System.Collections.Generic;
 
-#nullable enable
-
 namespace Paramore.Darker.Specifications;
 
 /// <summary>

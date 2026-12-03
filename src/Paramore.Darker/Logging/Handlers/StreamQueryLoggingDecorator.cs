@@ -36,7 +36,7 @@ namespace Paramore.Darker.Logging.Handlers
     {
         private static readonly ILogger Logger = ApplicationLogging.CreateLogger<StreamQueryLoggingDecorator<TQuery, TResult>>();
 
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public void InitializeFromAttributeParams(object[] attributeParams)
         {
@@ -57,7 +57,7 @@ namespace Paramore.Darker.Logging.Handlers
             // Manual iteration so we can catch MoveNextAsync faults without a yield inside try/catch
             // (C# does not allow yield return in a try block that has a catch clause).
             var enumerator = next(query, cancellationToken).GetAsyncEnumerator(cancellationToken);
-            ExceptionDispatchInfo fault = null;
+            ExceptionDispatchInfo? fault = null;
             var cancelled = false;
             try
             {
@@ -111,7 +111,7 @@ namespace Paramore.Darker.Logging.Handlers
             "AOT", "IL3050:RequiresDynamicCodeAttribute",
             Justification = "Same as QueryLoggingDecoratorAsync — source-gen TypeInfoResolver is the supported escape hatch.")]
 #endif
-        private string Serialize<T>(T value) =>
+        private string Serialize<T>(T value) where T : notnull =>
             JsonSerializer.Serialize(value, value.GetType(), QueryLoggingJsonOptions.Options);
     }
 }

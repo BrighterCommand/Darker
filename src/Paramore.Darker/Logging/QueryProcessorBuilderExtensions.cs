@@ -7,7 +7,7 @@ namespace Paramore.Darker.Logging
 {
     public static class QueryProcessorBuilderExtensions
     {
-        public static IBuildTheQueryProcessor JsonQueryLogging(this IBuildTheQueryProcessor builder, Action<JsonSerializerOptions> configure = null)
+        public static IBuildTheQueryProcessor JsonQueryLogging(this IBuildTheQueryProcessor builder, Action<JsonSerializerOptions>? configure = null)
         {
             var queryProcessorBuilder = builder as QueryProcessorBuilder;
             if (queryProcessorBuilder == null)
@@ -16,7 +16,7 @@ namespace Paramore.Darker.Logging
             return AddJsonQueryLogging(queryProcessorBuilder, configure);
         }
 
-        public static TBuilder AddJsonQueryLogging<TBuilder>(this TBuilder builder, Action<JsonSerializerOptions> configure = null)
+        public static TBuilder AddJsonQueryLogging<TBuilder>(this TBuilder builder, Action<JsonSerializerOptions>? configure = null)
             where TBuilder : IQueryProcessorExtensionBuilder
         {
             configure?.Invoke(QueryLoggingJsonOptions.Options);

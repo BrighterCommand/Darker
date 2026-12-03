@@ -22,8 +22,6 @@ THE SOFTWARE. */
 
 #endregion
 
-#nullable enable
-
 namespace Paramore.Darker.Specifications;
 
 /// <summary>

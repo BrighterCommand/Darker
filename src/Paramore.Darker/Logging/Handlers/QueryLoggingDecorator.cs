@@ -14,7 +14,7 @@ namespace Paramore.Darker.Logging.Handlers
     {
         private static readonly ILogger Logger = ApplicationLogging.CreateLogger<QueryLoggingDecorator<TQuery, TResult>>();
 
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public void InitializeFromAttributeParams(object[] attributeParams)
         {
@@ -52,7 +52,7 @@ namespace Paramore.Darker.Logging.Handlers
             "AOT", "IL3050:RequiresDynamicCodeAttribute",
             Justification = "Same as IL2026 — call site is unavoidable without erasing the public Serialize API. Consumers supply source-gen TypeInfoResolver for full AOT safety.")]
 #endif
-        private string Serialize<T>(T value) =>
+        private string Serialize<T>(T value) where T : notnull =>
             JsonSerializer.Serialize(value, value.GetType(), QueryLoggingJsonOptions.Options);
     }
 }

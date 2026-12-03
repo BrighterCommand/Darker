@@ -52,12 +52,12 @@ namespace Paramore.Darker.Policies.Handlers
     public class UseResiliencePipelineStreamHandler<TQuery, TResult> : IStreamQueryHandlerDecorator<TQuery, TResult>
         where TQuery : IStreamQuery<TResult>
     {
-        private string _policy;
+        private string _policy = null!; // set by InitializeFromAttributeParams before Execute
 
         /// <summary>
         /// The ambient query context, supplying the resilience pipeline provider and resilience context.
         /// </summary>
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         /// <summary>
         /// Initializes the decorator from the attribute parameters.
@@ -93,7 +93,7 @@ namespace Paramore.Darker.Policies.Handlers
             Func<TQuery, CancellationToken, IAsyncEnumerable<TResult>> next,
             [EnumeratorCancellation] CancellationToken cancellationToken = default)
         {
-            var pipeline = Context.ResiliencePipeline.GetPipeline(_policy);
+            var pipeline = Context.ResiliencePipeline!.GetPipeline(_policy); // InitializeFromAttributeParams has already thrown if it is not configured
 
             // Establish the stream + first pull inside the pipeline boundary.
             // On failure the enumerator is disposed before rethrowing so retried attempts don't leak.

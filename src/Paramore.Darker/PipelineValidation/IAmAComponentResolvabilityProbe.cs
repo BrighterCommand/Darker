@@ -22,8 +22,6 @@ THE SOFTWARE. */
 
 #endregion
 
-#nullable enable
-
 using System;
 
 namespace Paramore.Darker.PipelineValidation;

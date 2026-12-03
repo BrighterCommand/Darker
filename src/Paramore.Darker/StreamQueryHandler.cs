@@ -10,7 +10,7 @@ namespace Paramore.Darker
     public abstract class StreamQueryHandler<TQuery, TResult> : IStreamQueryHandler<TQuery, TResult>
         where TQuery : IStreamQuery<TResult>
     {
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public abstract IAsyncEnumerable<TResult> ExecuteAsync(TQuery query, CancellationToken cancellationToken = default);
     }

@@ -1,4 +1,3 @@
-#nullable enable annotations
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
@@ -11,8 +10,8 @@ namespace Paramore.Darker
     public interface IQueryContext
     {
         IDictionary<string, object> Bag { get; set; }
-        IPolicyRegistry<string> Policies { get; set; }
-        ResiliencePipelineProvider<string> ResiliencePipeline { get; set; }
+        IPolicyRegistry<string>? Policies { get; set; }
+        ResiliencePipelineProvider<string>? ResiliencePipeline { get; set; }
         ResilienceContext? ResilienceContext { get; set; }
 
         /// <summary>

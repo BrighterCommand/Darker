@@ -15,7 +15,7 @@ namespace Paramore.Darker
         ///   <item>Present routed entry that resolves to <c>null</c> or a non-candidate — throws <see cref="Exceptions.RoutingException"/>.</item>
         /// </list>
         /// </summary>
-        Type Get(Type queryType, IQuery query, IQueryContext context);
+        Type? Get(Type queryType, IQuery query, IQueryContext context);
 
         /// <summary>
         /// Registers a stream handler for a stream query using generic type parameters.
