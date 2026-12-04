@@ -319,7 +319,7 @@ public interface IQueryHandlerFactoryAsync
 | `CreatePipelineScope` | none | a new owned handle, or null when the factory resolves nothing per query | An implementation may throw, for example when the container cannot create a scope. The build then fails before any lifetime exists. Each call returns a distinct handle. A handle is never shared between queries |
 | `Create` | the handler type; the lifetime | the handler | A container-backed implementation throws `ConfigurationException` when it needs a scope and `lifetime.PipelineScope` is not one it recognises (rows 3 and 4) |
 
-The pipeline builder calls `CreatePipelineScope` exactly once per build, on the factory it will use to create the handler, and only that factory. `Create` and the release members keep their shapes. Core files that use the `?` annotation follow the existing `#nullable enable annotations` pattern of `IQueryContext.cs`, because `Paramore.Darker` does not enable nullable reference types project-wide.
+The pipeline builder calls `CreatePipelineScope` exactly once per build, on the factory it will use to create the handler, and only that factory. `Create` and the release members keep their shapes. `Paramore.Darker` enables nullable reference types project-wide (#429), so these files carry no `#nullable` directive.
 
 #### `ServiceProviderComponentFactory` (internal)
 
