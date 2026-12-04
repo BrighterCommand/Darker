@@ -12,7 +12,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
 
         public StepOrderRecordingDecorator(List<string> log) => _log = log;
 
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public void InitializeFromAttributeParams(object[] attributeParams) => _step = (int)attributeParams[0];
 

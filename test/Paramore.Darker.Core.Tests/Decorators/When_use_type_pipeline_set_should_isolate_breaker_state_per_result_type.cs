@@ -56,16 +56,17 @@ namespace Paramore.Darker.Core.Tests.Decorators
 
             // Act — open result-type-A's breaker with two consecutive failures
             Should.Throw<InvalidOperationException>(() =>
-                decoratorA.Execute(queryA, q => throw new InvalidOperationException(), q => null));
+                // The resilience decorator never calls the fallback, so the fallback returns null!.
+                decoratorA.Execute(queryA, q => throw new InvalidOperationException(), q => null!));
             Should.Throw<InvalidOperationException>(() =>
-                decoratorA.Execute(queryA, q => throw new InvalidOperationException(), q => null));
+                decoratorA.Execute(queryA, q => throw new InvalidOperationException(), q => null!));
             Should.Throw<BrokenCircuitException>(() =>
-                decoratorA.Execute(queryA, q => throw new InvalidOperationException(), q => null));
+                decoratorA.Execute(queryA, q => throw new InvalidOperationException(), q => null!));
 
             // Assert — result-type-B's breaker is independent: still closed, so the handler is
             // invoked and its own exception surfaces (not BrokenCircuitException)
             Should.Throw<InvalidOperationException>(() =>
-                decoratorB.Execute(queryB, q => throw new InvalidOperationException(), q => null));
+                decoratorB.Execute(queryB, q => throw new InvalidOperationException(), q => null!));
         }
 
         [Fact]
@@ -81,13 +82,13 @@ namespace Paramore.Darker.Core.Tests.Decorators
 
             // Act — open the breaker through decorator A
             Should.Throw<InvalidOperationException>(() =>
-                decoratorA.Execute(query, q => throw new InvalidOperationException(), q => null));
+                decoratorA.Execute(query, q => throw new InvalidOperationException(), q => null!));
             Should.Throw<InvalidOperationException>(() =>
-                decoratorA.Execute(query, q => throw new InvalidOperationException(), q => null));
+                decoratorA.Execute(query, q => throw new InvalidOperationException(), q => null!));
 
             // Assert — decorator B resolves the same (key, TResult) instance, so it sees the open circuit
             Should.Throw<BrokenCircuitException>(() =>
-                decoratorB.Execute(query, q => throw new InvalidOperationException(), q => null));
+                decoratorB.Execute(query, q => throw new InvalidOperationException(), q => null!));
         }
 
         [Fact]
@@ -130,7 +131,7 @@ namespace Paramore.Darker.Core.Tests.Decorators
             // Act
             var result = await decorator.ExecuteAsync(new SyncTestQuery(id),
                 (q, ct) => Task.FromResult(expected),
-                (q, ct) => Task.FromResult<SyncTestQuery.Result>(null));
+                (q, ct) => Task.FromResult<SyncTestQuery.Result>(null!));
 
             // Assert — result flows back through the typed pipeline
             result.ShouldBeSameAs(expected);

@@ -8,7 +8,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     /// <summary>An async handler that implements the interface's members only explicitly, so it has no public ExecuteAsync.</summary>
     internal sealed class ExplicitInterfaceAsyncHandler : IQueryHandlerAsync<TestQueryA, Guid>
     {
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         Task<Guid> IQueryHandlerAsync<TestQueryA, Guid>.ExecuteAsync(TestQueryA query, CancellationToken cancellationToken)
             => Task.FromResult(query.Id);

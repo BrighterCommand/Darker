@@ -31,7 +31,8 @@ namespace Paramore.Darker.Core.Tests
                 handlerCreationCount++;
                 return new MultiItemStreamHandler();
             });
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null);
+            // The test never needs a decorator instance, so the decorator factory returns null!.
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null!);
             var decoratorRegistry = new InMemoryDecoratorRegistry();
 
             var streamRegistry = new StreamQueryHandlerRegistry();

@@ -10,7 +10,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     /// </summary>
     internal class WrongArityStreamHandler : IStreamQueryHandler<StreamTestQuery, string>
     {
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         [WrongArityStream]
         public async IAsyncEnumerable<string> ExecuteAsync(

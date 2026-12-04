@@ -38,7 +38,8 @@ namespace Paramore.Darker.Core.Tests.Logging
 
                 var handlerFactory = new SimpleHandlerFactory(_ => new CoreLoggingFallbackQueryHandlerAsync());
                 var decoratorFactory = new SimpleHandlerDecoratorFactory(
-                    type => (IQueryHandlerDecorator)Activator.CreateInstance(type));
+                    // Activator.CreateInstance returns null only for Nullable<T>; handlers and decorators are classes.
+                    type => (IQueryHandlerDecorator)Activator.CreateInstance(type)!);
 
                 var configuration = new HandlerConfiguration(
                     new QueryHandlerRegistry(), handlerFactory, new InMemoryDecoratorRegistry(), decoratorFactory,

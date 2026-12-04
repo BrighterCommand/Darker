@@ -13,7 +13,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     {
         public static readonly string[] Items = { "alpha", "beta", "gamma" };
 
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         // Broad-parameter overload: makes bare GetMethod("ExecuteAsync") ambiguous.
         public Task<string> ExecuteAsync(IStreamQuery<string> query, CancellationToken cancellationToken = default)

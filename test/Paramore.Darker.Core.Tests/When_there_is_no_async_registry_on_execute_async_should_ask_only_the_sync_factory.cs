@@ -68,15 +68,16 @@ namespace Paramore.Darker.Core.Tests
 
         private QueryProcessor BuildProcessor(
             QueryHandlerRegistry registry,
-            QueryHandlerRegistryAsync registryAsync,
-            StreamQueryHandlerRegistry streamRegistry,
+            QueryHandlerRegistryAsync? registryAsync,
+            StreamQueryHandlerRegistry? streamRegistry,
             bool withAsyncFactory)
         {
             var decoratorRegistry = new InMemoryDecoratorRegistry();
             var config = new HandlerConfiguration(
                 registry, _syncFactory, decoratorRegistry, _decoratorFactory,
                 registryAsync, withAsyncFactory ? _asyncFactory : null, decoratorRegistry, _decoratorFactory,
-                streamRegistry);
+                // Tests that pass no stream registry never execute a stream query, so it is never read.
+                streamRegistry!);
 
             return new QueryProcessor(config, new InMemoryQueryContextFactory());
         }

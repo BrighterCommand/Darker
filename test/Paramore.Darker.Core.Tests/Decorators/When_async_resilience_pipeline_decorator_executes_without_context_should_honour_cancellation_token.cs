@@ -40,7 +40,8 @@ namespace Paramore.Darker.Core.Tests.Decorators
             // Act — result flows back through GetPipeline(key).ExecuteAsync(...)
             var result = await decorator.ExecuteAsync(query,
                 (q, ct) => Task.FromResult(expected),
-                (q, ct) => Task.FromResult<AsyncTestQuery.Result>(null));
+                // The resilience decorator never calls the fallback, so the fallback returns null!.
+                (q, ct) => Task.FromResult<AsyncTestQuery.Result>(null!));
 
             // Assert
             result.ShouldBeSameAs(expected);
@@ -62,7 +63,7 @@ namespace Paramore.Darker.Core.Tests.Decorators
                         ct.ThrowIfCancellationRequested();
                         return Task.FromResult(new AsyncTestQuery.Result());
                     },
-                    (q, ct) => Task.FromResult<AsyncTestQuery.Result>(null),
+                    (q, ct) => Task.FromResult<AsyncTestQuery.Result>(null!),
                     cancelled));
         }
 
@@ -81,7 +82,7 @@ namespace Paramore.Darker.Core.Tests.Decorators
                     await Task.Delay(Timeout.Infinite, ct);
                     return new AsyncTestQuery.Result();
                 },
-                (q, ct) => Task.FromResult<AsyncTestQuery.Result>(null),
+                (q, ct) => Task.FromResult<AsyncTestQuery.Result>(null!),
                 cts.Token);
 
             cts.Cancel();

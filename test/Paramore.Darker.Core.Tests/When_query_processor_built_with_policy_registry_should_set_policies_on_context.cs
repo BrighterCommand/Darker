@@ -25,7 +25,8 @@ namespace Paramore.Darker.Core.Tests
                     syncRegistry,
                     type => handler,
                     type => { },
-                    type => null)
+                    // The test never needs a decorator instance, so the decorator factory returns null!.
+                    type => null!)
                 .InMemoryQueryContextFactory()
                 .DefaultPolicies()
                 .Build();

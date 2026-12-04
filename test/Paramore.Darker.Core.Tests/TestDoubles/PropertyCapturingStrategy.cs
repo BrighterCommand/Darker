@@ -18,7 +18,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
             _key = key;
         }
 
-        public string CapturedValue { get; private set; }
+        public string CapturedValue { get; private set; } = null!;
 
         protected override ValueTask<Outcome<TResult>> ExecuteCore<TResult, TState>(
             Func<ResilienceContext, TState, ValueTask<Outcome<TResult>>> callback,

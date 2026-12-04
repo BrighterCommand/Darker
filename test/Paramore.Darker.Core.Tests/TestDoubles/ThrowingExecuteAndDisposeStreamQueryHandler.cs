@@ -19,7 +19,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
             _disposeFault = disposeFault;
         }
 
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public async IAsyncEnumerable<ThrowingExecuteAndDisposeStreamItem> ExecuteAsync(
             ThrowingExecuteAndDisposeStreamQuery query, [EnumeratorCancellation] CancellationToken cancellationToken = default)

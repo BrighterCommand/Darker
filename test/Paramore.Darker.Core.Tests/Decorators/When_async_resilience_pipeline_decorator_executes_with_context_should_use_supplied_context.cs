@@ -43,7 +43,8 @@ namespace Paramore.Darker.Core.Tests.Decorators
             // Act
             var result = await decorator.ExecuteAsync(new AsyncTestQuery(id),
                 (q, ct) => Task.FromResult(expected),
-                (q, ct) => Task.FromResult<AsyncTestQuery.Result>(null));
+                // The resilience decorator never calls the fallback, so the fallback returns null!.
+                (q, ct) => Task.FromResult<AsyncTestQuery.Result>(null!));
 
             // Assert — result flows back and the strategy saw the property from the supplied context
             result.ShouldBeSameAs(expected);
@@ -84,7 +85,7 @@ namespace Paramore.Darker.Core.Tests.Decorators
                     ct.IsCancellationRequested.ShouldBeFalse();
                     return Task.FromResult(expected);
                 },
-                (q, ct) => Task.FromResult<AsyncTestQuery.Result>(null),
+                (q, ct) => Task.FromResult<AsyncTestQuery.Result>(null!),
                 cancelledCaller);
 
             // Assert

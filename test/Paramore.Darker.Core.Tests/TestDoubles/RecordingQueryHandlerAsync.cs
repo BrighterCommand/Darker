@@ -29,7 +29,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
 
         public int ExecuteCount { get; private set; }
         public int FallbackCount { get; private set; }
-        public TQuery LastQuery { get; private set; }
+        public TQuery? LastQuery { get; private set; }
 
         public override Task<TResult> ExecuteAsync(TQuery query, CancellationToken cancellationToken = default(CancellationToken))
         {

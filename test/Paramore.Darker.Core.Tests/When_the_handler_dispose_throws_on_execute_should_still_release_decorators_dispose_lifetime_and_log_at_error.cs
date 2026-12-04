@@ -32,7 +32,8 @@ namespace Paramore.Darker.Core.Tests
             var handlerFactory = new LifetimeAttachingHandlerFactory(_ => new ThrowingDisposeQueryHandler(fault), recorder);
             var decoratorFactory = new RecordingDecoratorFactory(decoratorType =>
             {
-                var decorator = (IQueryHandlerDecorator)Activator.CreateInstance(decoratorType);
+                // Activator.CreateInstance returns null only for Nullable<T>; handlers and decorators are classes.
+                var decorator = (IQueryHandlerDecorator)Activator.CreateInstance(decoratorType)!;
                 created.Add(decorator);
                 return decorator;
             });

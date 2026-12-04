@@ -12,7 +12,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     {
         public const string RESULT = "dual-pipeline-scope";
 
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public string Execute(PipelineScopeAsyncQuery query) => throw new NotSupportedException("This handler is run through ExecuteAsync.");
 

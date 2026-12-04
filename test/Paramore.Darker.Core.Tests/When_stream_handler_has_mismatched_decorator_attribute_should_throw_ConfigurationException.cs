@@ -25,8 +25,10 @@ namespace Paramore.Darker.Core.Tests
         private static QueryProcessor BuildProcessorForSync<THandler>(QueryHandlerRegistry syncRegistry)
             where THandler : class, IQueryHandler
         {
-            var handlerFactory = new SimpleHandlerFactory(type => (IQueryHandler)Activator.CreateInstance(type));
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null);
+            // Activator.CreateInstance returns null only for Nullable<T>; handlers and decorators are classes.
+            var handlerFactory = new SimpleHandlerFactory(type => (IQueryHandler)Activator.CreateInstance(type)!);
+            // The test never needs a decorator instance, so the decorator factory returns null!.
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null!);
             var decoratorRegistry = new InMemoryDecoratorRegistry();
 
             var config = new HandlerConfiguration(
@@ -38,8 +40,8 @@ namespace Paramore.Darker.Core.Tests
         private static QueryProcessor BuildProcessorForAsync<THandler>(QueryHandlerRegistryAsync asyncRegistry)
             where THandler : class, IQueryHandler
         {
-            var handlerFactory = new SimpleHandlerFactory(type => (IQueryHandler)Activator.CreateInstance(type));
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null);
+            var handlerFactory = new SimpleHandlerFactory(type => (IQueryHandler)Activator.CreateInstance(type)!);
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null!);
             var decoratorRegistry = new InMemoryDecoratorRegistry();
 
             var config = new HandlerConfiguration(
@@ -52,8 +54,8 @@ namespace Paramore.Darker.Core.Tests
         private static QueryProcessor BuildProcessorForStream<THandler>(StreamQueryHandlerRegistry streamRegistry)
             where THandler : class, IQueryHandler
         {
-            var handlerFactory = new SimpleHandlerFactory(type => (IQueryHandler)Activator.CreateInstance(type));
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null);
+            var handlerFactory = new SimpleHandlerFactory(type => (IQueryHandler)Activator.CreateInstance(type)!);
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null!);
             var decoratorRegistry = new InMemoryDecoratorRegistry();
 
             var config = new HandlerConfiguration(
@@ -107,7 +109,7 @@ namespace Paramore.Darker.Core.Tests
             // Act — BuildStream runs inside the iterator; exception is deferred to first MoveNextAsync
             var stream = processor.ExecuteStream(new StreamTestQuery());
             var enumerator = stream.GetAsyncEnumerator();
-            Exception caughtException = null;
+            Exception? caughtException = null;
             try
             {
                 await enumerator.MoveNextAsync();
@@ -139,7 +141,7 @@ namespace Paramore.Darker.Core.Tests
             // Act — BuildStream runs inside the iterator; exception is deferred to first MoveNextAsync
             var stream = processor.ExecuteStream(new StreamTestQuery());
             var enumerator = stream.GetAsyncEnumerator();
-            Exception caughtException = null;
+            Exception? caughtException = null;
             try
             {
                 await enumerator.MoveNextAsync();

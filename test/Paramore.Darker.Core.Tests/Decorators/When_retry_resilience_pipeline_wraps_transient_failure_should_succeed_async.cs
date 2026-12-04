@@ -40,7 +40,8 @@ namespace Paramore.Darker.Core.Tests.Decorators
             // Act
             var result = await decorator.ExecuteAsync(new SyncTestQuery(id),
                 (q, ct) => handler.ExecuteAsync(q, ct),
-                (q, ct) => Task.FromResult<SyncTestQuery.Result>(null));
+                // The resilience decorator never calls the fallback, so the fallback returns null!.
+                (q, ct) => Task.FromResult<SyncTestQuery.Result>(null!));
 
             // Assert — the retry pipeline drove the handler to success
             result.Value.ShouldBe(id);

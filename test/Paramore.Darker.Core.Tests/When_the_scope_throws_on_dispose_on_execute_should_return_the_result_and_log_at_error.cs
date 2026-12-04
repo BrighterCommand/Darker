@@ -84,12 +84,13 @@ namespace Paramore.Darker.Core.Tests
 
         private static QueryProcessor BuildProcessor(
             IAmAScope scope,
-            QueryHandlerRegistry registry = null,
-            QueryHandlerRegistryAsync registryAsync = null,
-            StreamQueryHandlerRegistry streamRegistry = null)
+            QueryHandlerRegistry? registry = null,
+            QueryHandlerRegistryAsync? registryAsync = null,
+            StreamQueryHandlerRegistry? streamRegistry = null)
         {
             var handlerFactory = new FixedScopeHandlerFactory(scope);
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null);
+            // The test never needs a decorator instance, so the decorator factory returns null!.
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null!);
             var config = new HandlerConfiguration(
                 registry ?? new QueryHandlerRegistry(), handlerFactory, new InMemoryDecoratorRegistry(), decoratorFactory,
                 registryAsync ?? new QueryHandlerRegistryAsync(), handlerFactory, new InMemoryDecoratorRegistry(), decoratorFactory,

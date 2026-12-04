@@ -11,7 +11,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
 
         public ThrowingInitAsyncDecorator(Exception fault) => _fault = fault;
 
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public void InitializeFromAttributeParams(object[] attributeParams) => throw _fault;
 

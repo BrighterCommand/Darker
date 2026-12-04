@@ -12,7 +12,8 @@ namespace Paramore.Darker.Core.Tests
         {
             var syncRegistry = new QueryHandlerRegistry();
             var handlerFactory = new SimpleHandlerFactory(_ => new StreamTestQueryHandler());
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null);
+            // The test never needs a decorator instance, so the decorator factory returns null!.
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null!);
             var decoratorRegistry = new InMemoryDecoratorRegistry();
 
             var config = new HandlerConfiguration(
@@ -50,7 +51,7 @@ namespace Paramore.Darker.Core.Tests
 
             var syncRegistry = new QueryHandlerRegistry();
             var handlerFactory = new SimpleHandlerFactory(_ => new DualExecuteStreamHandler());
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null);
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null!);
             var decoratorRegistry = new InMemoryDecoratorRegistry();
             var config = new HandlerConfiguration(
                 syncRegistry, handlerFactory, decoratorRegistry, decoratorFactory,

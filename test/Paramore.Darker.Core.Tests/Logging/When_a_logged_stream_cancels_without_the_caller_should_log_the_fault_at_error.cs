@@ -43,7 +43,7 @@ namespace Paramore.Darker.Core.Tests.Logging
                 var processor = new QueryProcessor(config, new InMemoryQueryContextFactory());
 
                 // Act — the handler throws OperationCanceledException itself; the caller's token is not cancelled
-                OperationCanceledException thrown = null;
+                OperationCanceledException? thrown = null;
                 try
                 {
                     await foreach (var _ in processor.ExecuteStream(new LoggedSelfCancellingStreamQuery(), cancellationToken: TestContext.Current.CancellationToken)) { }

@@ -25,7 +25,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     /// </summary>
     internal sealed class StreamSpanEventHandler : IStreamQueryHandler<StreamTestQuery, string>
     {
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         [StreamStepEvent(step: 1)]
         public async IAsyncEnumerable<string> ExecuteAsync(

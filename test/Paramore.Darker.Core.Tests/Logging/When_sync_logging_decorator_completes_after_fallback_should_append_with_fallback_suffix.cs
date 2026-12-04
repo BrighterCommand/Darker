@@ -40,7 +40,8 @@ namespace Paramore.Darker.Core.Tests.Logging
                 // [QueryLogging(1)] (outer) wraps [FallbackPolicy(2)] (inner); the factory builds whichever
                 // closed decorator the pipeline asks for.
                 var decoratorFactory = new SimpleHandlerDecoratorFactory(
-                    type => (IQueryHandlerDecorator)Activator.CreateInstance(type));
+                    // Activator.CreateInstance returns null only for Nullable<T>; handlers and decorators are classes.
+                    type => (IQueryHandlerDecorator)Activator.CreateInstance(type)!);
 
                 var configuration = new HandlerConfiguration(
                     registry, handlerFactory, new InMemoryDecoratorRegistry(), decoratorFactory);

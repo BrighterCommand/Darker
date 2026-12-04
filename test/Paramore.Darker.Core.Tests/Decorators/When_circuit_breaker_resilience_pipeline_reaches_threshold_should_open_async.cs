@@ -40,13 +40,14 @@ namespace Paramore.Darker.Core.Tests.Decorators
 
             // Act — two failing calls reach the threshold and open the circuit
             await Should.ThrowAsync<InvalidOperationException>(async () =>
-                await decorator.ExecuteAsync(query, (q, ct) => handler.ExecuteAsync(q, ct), (q, ct) => Task.FromResult<SyncTestQuery.Result>(null)));
+                // The resilience decorator never calls the fallback, so the fallback returns null!.
+                await decorator.ExecuteAsync(query, (q, ct) => handler.ExecuteAsync(q, ct), (q, ct) => Task.FromResult<SyncTestQuery.Result>(null!)));
             await Should.ThrowAsync<InvalidOperationException>(async () =>
-                await decorator.ExecuteAsync(query, (q, ct) => handler.ExecuteAsync(q, ct), (q, ct) => Task.FromResult<SyncTestQuery.Result>(null)));
+                await decorator.ExecuteAsync(query, (q, ct) => handler.ExecuteAsync(q, ct), (q, ct) => Task.FromResult<SyncTestQuery.Result>(null!)));
 
             // Assert — the next call is rejected by the open circuit without invoking the handler
             await Should.ThrowAsync<BrokenCircuitException>(async () =>
-                await decorator.ExecuteAsync(query, (q, ct) => handler.ExecuteAsync(q, ct), (q, ct) => Task.FromResult<SyncTestQuery.Result>(null)));
+                await decorator.ExecuteAsync(query, (q, ct) => handler.ExecuteAsync(q, ct), (q, ct) => Task.FromResult<SyncTestQuery.Result>(null!)));
             handler.Calls.ShouldBe(2);
         }
     }

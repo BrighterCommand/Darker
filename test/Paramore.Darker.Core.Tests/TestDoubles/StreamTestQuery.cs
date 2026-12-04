@@ -9,7 +9,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
 
     internal class StreamTestQueryHandler : IStreamQueryHandler<StreamTestQuery, string>
     {
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
 #pragma warning disable CS1998
         public async IAsyncEnumerable<string> ExecuteAsync(StreamTestQuery query, CancellationToken cancellationToken = default)

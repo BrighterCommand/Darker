@@ -7,7 +7,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
 {
     internal sealed class PartialBuildStreamHandler : IStreamQueryHandler<PartialBuildStreamQuery, string>
     {
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         [PassThroughStream(step: 2)]
         [ThrowingInitStream(step: 1)]

@@ -28,7 +28,8 @@ namespace Paramore.Darker.Core.Tests
 
             var syncRegistry = new QueryHandlerRegistry();
             var handlerFactory = new SimpleHandlerFactory(_ => new LazyTrackingStreamHandler(producedCount));
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null);
+            // The test never needs a decorator instance, so the decorator factory returns null!.
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null!);
             var decoratorRegistry = new InMemoryDecoratorRegistry();
 
             var config = new HandlerConfiguration(

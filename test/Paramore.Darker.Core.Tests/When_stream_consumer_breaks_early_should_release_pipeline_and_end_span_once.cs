@@ -45,7 +45,7 @@ namespace Paramore.Darker.Core.Tests
             using var listener = CreateListener(completed);
             using var tracer = new DarkerTracer();
 
-            IQueryHandler createdHandler = null;
+            IQueryHandler? createdHandler = null;
             var handlerFactory = new RecordingHandlerFactory(t =>
             {
                 createdHandler = new MultiItemStreamHandler();
@@ -55,7 +55,8 @@ namespace Paramore.Darker.Core.Tests
             var streamRegistry = new StreamQueryHandlerRegistry();
             streamRegistry.Register<MultiItemStreamQuery, string, MultiItemStreamHandler>();
 
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null);
+            // The test never needs a decorator instance, so the decorator factory returns null!.
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null!);
             var decoratorRegistry = new InMemoryDecoratorRegistry();
             var config = new HandlerConfiguration(
                 new QueryHandlerRegistry(), handlerFactory, decoratorRegistry, decoratorFactory,

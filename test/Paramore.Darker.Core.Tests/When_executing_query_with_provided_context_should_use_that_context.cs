@@ -19,7 +19,8 @@ namespace Paramore.Darker.Core.Tests
             syncRegistry.Register<SyncTestQuery, SyncTestQuery.Result, ContextCapturingHandler>();
 
             var handlerFactory = new SimpleHandlerFactory(type => handler);
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(type => null);
+            // The test never needs a decorator instance, so the decorator factory returns null!.
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(type => null!);
             var decoratorRegistry = new InMemoryDecoratorRegistry();
 
             var handlerConfiguration = new HandlerConfiguration(

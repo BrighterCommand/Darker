@@ -33,7 +33,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
             _failure = failure;
         }
 
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public void InitializeFromAttributeParams(object[] attributeParams) { }
 

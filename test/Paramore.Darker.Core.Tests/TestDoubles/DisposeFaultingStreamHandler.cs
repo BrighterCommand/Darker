@@ -19,7 +19,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     /// <summary>Returns a stream whose enumerator throws from DisposeAsync after completing normally.</summary>
     internal class DisposeFaultingStreamHandler : IStreamQueryHandler<DisposeFaultingStreamQuery, string>
     {
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public IAsyncEnumerable<string> ExecuteAsync(DisposeFaultingStreamQuery query, CancellationToken cancellationToken = default)
             => new DisposeFaultingAsyncEnumerable();

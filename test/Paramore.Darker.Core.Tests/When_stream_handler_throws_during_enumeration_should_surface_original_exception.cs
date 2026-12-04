@@ -30,7 +30,8 @@ namespace Paramore.Darker.Core.Tests
 
             var syncRegistry = new QueryHandlerRegistry();
             var handlerFactory = new SimpleHandlerFactory(_ => new FaultingStreamHandler());
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null);
+            // The test never needs a decorator instance, so the decorator factory returns null!.
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null!);
             var decoratorRegistry = new InMemoryDecoratorRegistry();
 
             var config = new HandlerConfiguration(
@@ -47,7 +48,7 @@ namespace Paramore.Darker.Core.Tests
             // Arrange — FaultingStreamHandler yields 2 items then throws InvalidOperationException
             var processor = BuildProcessor();
             var receivedItems = new List<string>();
-            Exception caughtException = null;
+            Exception? caughtException = null;
 
             // Act
             try

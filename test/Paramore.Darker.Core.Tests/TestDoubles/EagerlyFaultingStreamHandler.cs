@@ -25,7 +25,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     {
         public const string ExceptionMessage = "Fault before the stream was returned";
 
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public IAsyncEnumerable<string> ExecuteAsync(EagerlyFaultingStreamQuery query, CancellationToken cancellationToken = default)
             => throw new ArgumentException(ExceptionMessage);

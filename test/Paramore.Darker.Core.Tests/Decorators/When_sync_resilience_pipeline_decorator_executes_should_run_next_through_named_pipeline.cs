@@ -35,7 +35,8 @@ namespace Paramore.Darker.Core.Tests.Decorators
             var expected = new SyncTestQuery.Result { Value = id };
 
             // Act — the decorator resolves GetPipeline(pipelineName) and runs next through it
-            var result = decorator.Execute(query, q => expected, q => null);
+            // The resilience decorator never calls the fallback, so the fallback returns null!.
+            var result = decorator.Execute(query, q => expected, q => null!);
 
             // Assert — the handler result flows back through the named pipeline
             result.ShouldBeSameAs(expected);

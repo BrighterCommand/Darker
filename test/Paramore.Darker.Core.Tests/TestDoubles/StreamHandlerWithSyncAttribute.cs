@@ -25,7 +25,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     /// </summary>
     internal class StreamHandlerWithSyncAttribute : IStreamQueryHandler<StreamTestQuery, string>
     {
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         [FallbackPolicy(1)]
         public async IAsyncEnumerable<string> ExecuteAsync(

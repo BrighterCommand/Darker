@@ -32,7 +32,7 @@ namespace Paramore.Darker.Core.Tests
             var queryProcessor = new QueryProcessor(handlerConfiguration, new InMemoryQueryContextFactory());
 
             // Act — exception surfaces on first MoveNextAsync, before any item is yielded
-            RoutingException caughtException = null;
+            RoutingException? caughtException = null;
             try
             {
                 await foreach (var item in queryProcessor.ExecuteStream(new DatedStreamQuery(new DateTime(2024, 1, 1))))

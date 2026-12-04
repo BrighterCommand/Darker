@@ -1,4 +1,3 @@
-#nullable enable annotations
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -11,11 +10,11 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     /// </summary>
     internal sealed class ScopeSupplyingHandlerFactory : IQueryHandlerFactory, IQueryHandlerFactoryAsync
     {
-        private readonly TeardownEventLog _log;
+        private readonly TeardownEventLog? _log;
         private readonly List<RecordingScope> _scopesCreated = new List<RecordingScope>();
         private readonly List<IAmALifetime> _lifetimesSeen = new List<IAmALifetime>();
 
-        public ScopeSupplyingHandlerFactory(TeardownEventLog log = null) => _log = log;
+        public ScopeSupplyingHandlerFactory(TeardownEventLog? log = null) => _log = log;
 
         /// <summary>The scopes returned from <see cref="CreatePipelineScope"/>, in call order.</summary>
         public IReadOnlyList<RecordingScope> ScopesCreated => _scopesCreated;

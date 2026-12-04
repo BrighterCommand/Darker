@@ -12,7 +12,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     {
         public static readonly string[] Items = { "first", "second", "third" };
 
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public async IAsyncEnumerable<string> ExecuteAsync(
             MultiItemStreamQuery query,
