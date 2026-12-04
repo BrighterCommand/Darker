@@ -33,7 +33,7 @@ namespace Paramore.Darker.Caching.Tests.TestDoubles;
 /// The query uses the default cache-key strategy (type name + JSON of properties) so that
 /// two calls with the same <see cref="QueryKey"/> value resolve to the same cache entry.
 /// </remarks>
-public sealed class NullReturningCacheQuery : IQuery<NullReturningCacheQuery.Result>
+public sealed class NullReturningCacheQuery : IQuery<NullReturningCacheQuery.Result?>
 {
     /// <summary>Gets or sets the value included in the default cache key for this query.</summary>
     public string QueryKey { get; set; } = "null-returning-query";

@@ -41,14 +41,14 @@ namespace Paramore.Darker.Caching.Tests.TestDoubles;
 /// </remarks>
 public sealed class NonPumpingSynchronizationContext : SynchronizationContext
 {
-    private readonly ConcurrentQueue<(SendOrPostCallback callback, object state)> _queued = new();
+    private readonly ConcurrentQueue<(SendOrPostCallback callback, object? state)> _queued = new();
 
     /// <summary>Gets the number of continuations captured by this context but never run.</summary>
     public int QueuedCount => _queued.Count;
 
     /// <inheritdoc />
-    public override void Post(SendOrPostCallback d, object state) => _queued.Enqueue((d, state));
+    public override void Post(SendOrPostCallback d, object? state) => _queued.Enqueue((d, state));
 
     /// <inheritdoc />
-    public override void Send(SendOrPostCallback d, object state) => d(state);
+    public override void Send(SendOrPostCallback d, object? state) => d(state);
 }

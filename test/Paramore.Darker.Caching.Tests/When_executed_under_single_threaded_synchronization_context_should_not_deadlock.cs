@@ -66,8 +66,8 @@ public class SyncCacheSynchronizationContextTests
 
         var QUERY = new SyncCacheTestQuery { Payload = "sync-context-payload" };
 
-        string resultValue = null;
-        Exception error = null;
+        string? resultValue = null;
+        Exception? error = null;
 
         // Run Execute on a dedicated thread that carries a non-pumping single-threaded context.
         var worker = new Thread(() =>
