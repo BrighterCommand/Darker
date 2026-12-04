@@ -15,8 +15,9 @@ namespace Paramore.Darker.Benchmarks
             handlerRegistry.Register<BasicSyncQuery, bool, BasicSyncQueryHandler>();
             handlerRegistry.Register(typeof(BasicAsyncQuery), typeof(bool), typeof(BasicAsyncQueryHandler));
 
+            // Activator.CreateInstance(Type) returns null only for Nullable<T>; handlers and decorators are classes.
             _queryProcessor = QueryProcessorBuilder.With()
-                .Handlers(handlerRegistry, t => (IQueryHandler)Activator.CreateInstance(t), t => {}, t => (IQueryHandlerDecorator)Activator.CreateInstance(t))
+                .Handlers(handlerRegistry, t => (IQueryHandler)Activator.CreateInstance(t)!, t => {}, t => (IQueryHandlerDecorator)Activator.CreateInstance(t)!)
                 .InMemoryQueryContextFactory()
                 .Build();
         }
