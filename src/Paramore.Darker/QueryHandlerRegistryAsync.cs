@@ -16,7 +16,7 @@ namespace Paramore.Darker
             _registry = new Dictionary<Type, IResolveHandlers>();
         }
 
-        public virtual Type Get(Type queryType, IQuery query, IQueryContext context)
+        public virtual Type? Get(Type queryType, IQuery query, IQueryContext context)
         {
             return _registry.TryGetValue(queryType, out var route) ? route.ResolveHandlerType(query, context) : null;
         }

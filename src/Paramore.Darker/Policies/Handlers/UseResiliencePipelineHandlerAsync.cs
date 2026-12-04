@@ -38,13 +38,13 @@ namespace Paramore.Darker.Policies.Handlers
     public class UseResiliencePipelineHandlerAsync<TQuery, TResult> : IQueryHandlerDecoratorAsync<TQuery, TResult>
         where TQuery : IQuery<TResult>
     {
-        private string _policy;
+        private string _policy = null!; // set by InitializeFromAttributeParams before Execute
         private bool _useTypePipeline;
 
         /// <summary>
         /// The ambient query context, supplying the resilience pipeline provider and context.
         /// </summary>
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         /// <summary>
         /// Initializes the decorator from the attribute parameters (pipeline key and type-scope flag).
@@ -83,7 +83,7 @@ namespace Paramore.Darker.Policies.Handlers
 
             if (_useTypePipeline)
             {
-                var typedPipeline = Context.ResiliencePipeline.GetPipeline<TResult>(_policy);
+                var typedPipeline = Context.ResiliencePipeline!.GetPipeline<TResult>(_policy); // InitializeFromAttributeParams has already thrown if it is not configured
                 if (resilienceContext != null)
                 {
                     return await typedPipeline
@@ -96,7 +96,7 @@ namespace Paramore.Darker.Policies.Handlers
                     .ConfigureAwait(false);
             }
 
-            var pipeline = Context.ResiliencePipeline.GetPipeline(_policy);
+            var pipeline = Context.ResiliencePipeline!.GetPipeline(_policy); // InitializeFromAttributeParams has already thrown if it is not configured
             if (resilienceContext != null)
             {
                 return await pipeline

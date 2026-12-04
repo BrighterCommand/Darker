@@ -22,14 +22,14 @@ namespace Paramore.Darker
         private readonly IQueryHandlerFactory _handlerFactory;
         private readonly IQueryHandlerDecoratorFactory _decoratorFactory;
 
-        private readonly IQueryHandlerRegistryAsync _handlerRegistryAsync;
-        private readonly IQueryHandlerFactoryAsync _handlerFactoryAsync;
-        private readonly IQueryHandlerDecoratorFactoryAsync _decoratorFactoryAsync;
+        private readonly IQueryHandlerRegistryAsync? _handlerRegistryAsync;
+        private readonly IQueryHandlerFactoryAsync? _handlerFactoryAsync;
+        private readonly IQueryHandlerDecoratorFactoryAsync? _decoratorFactoryAsync;
 
-        private readonly IStreamQueryHandlerRegistry _streamHandlerRegistry;
+        private readonly IStreamQueryHandlerRegistry? _streamHandlerRegistry;
 
-        private readonly IPolicyRegistry<string> _policyRegistry;
-        private readonly ResiliencePipelineProvider<string> _resiliencePipelineProvider;
+        private readonly IPolicyRegistry<string>? _policyRegistry;
+        private readonly ResiliencePipelineProvider<string>? _resiliencePipelineProvider;
 
         private readonly IAmADarkerTracer? _tracer;
         private readonly InstrumentationOptions _instrumentationOptions;
@@ -37,8 +37,8 @@ namespace Paramore.Darker
         public QueryProcessor(
             IHandlerConfiguration handlerConfiguration,
             IQueryContextFactory queryContextFactory,
-            IPolicyRegistry<string> policyRegistry = null,
-            ResiliencePipelineProvider<string> resiliencePipelineProvider = null,
+            IPolicyRegistry<string>? policyRegistry = null,
+            ResiliencePipelineProvider<string>? resiliencePipelineProvider = null,
             IAmADarkerTracer? tracer = null,
             InstrumentationOptions instrumentationOptions = InstrumentationOptions.All)
         {
@@ -62,7 +62,7 @@ namespace Paramore.Darker
             _instrumentationOptions = instrumentationOptions;
         }
 
-        public TResult Execute<TResult>(IQuery<TResult> query, IQueryContext queryContext = null)
+        public TResult Execute<TResult>(IQuery<TResult> query, IQueryContext? queryContext = null)
         {
             using (var pipelineBuilder = new PipelineBuilder<TResult>(_handlerRegistry, _handlerFactory, _decoratorFactory))
             {
@@ -109,7 +109,7 @@ namespace Paramore.Darker
             }
         }
 
-        public async Task<TResult> ExecuteAsync<TResult>(IQuery<TResult> query, IQueryContext queryContext = null, CancellationToken cancellationToken = default(CancellationToken))
+        public async Task<TResult> ExecuteAsync<TResult>(IQuery<TResult> query, IQueryContext? queryContext = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             var pipelineBuilder = new PipelineBuilder<TResult>(
                 _handlerRegistry, _handlerFactory, _decoratorFactory,
@@ -168,7 +168,7 @@ namespace Paramore.Darker
 
         public async IAsyncEnumerable<TResult> ExecuteStream<TResult>(
             IStreamQuery<TResult> query,
-            IQueryContext queryContext = null,
+            IQueryContext? queryContext = null,
             [EnumeratorCancellation] CancellationToken cancellationToken = default)
         {
             var pipelineBuilder = new PipelineBuilder<TResult>(
@@ -206,7 +206,7 @@ namespace Paramore.Darker
                         {
                             // Inline rather than a helper: an async helper would allocate a state machine per item
                             bool moved;
-                            TResult item = default;
+                            TResult item = default!; // assigned before it is yielded
                             try
                             {
                                 moved = await enumerator.MoveNextAsync().ConfigureAwait(false);
@@ -237,7 +237,7 @@ namespace Paramore.Darker
         private IAsyncEnumerator<TResult> GetStreamEnumerator<TResult>(
             Func<IStreamQuery<TResult>, CancellationToken, IAsyncEnumerable<TResult>> entryPoint,
             IStreamQuery<TResult> query,
-            Activity span,
+            Activity? span,
             CancellationToken cancellationToken)
         {
             try
@@ -258,7 +258,7 @@ namespace Paramore.Darker
 
         private async ValueTask DisposeStreamAsync<TResult>(
             IAsyncEnumerator<TResult> enumerator,
-            Activity span,
+            Activity? span,
             CancellationToken cancellationToken)
         {
             try
@@ -277,7 +277,7 @@ namespace Paramore.Darker
             }
         }
 
-        private void RecordStreamFault(Activity span, Exception ex)
+        private void RecordStreamFault(Activity? span, Exception ex)
         {
             _tracer?.AddExceptionToSpan(span, ex);
             _logger.LogInformation(ex, "An exception was thrown during stream pipeline execution");

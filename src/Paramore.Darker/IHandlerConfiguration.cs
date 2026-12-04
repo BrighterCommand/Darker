@@ -7,12 +7,12 @@ namespace Paramore.Darker
         IQueryHandlerDecoratorRegistry DecoratorRegistry { get; }
         IQueryHandlerDecoratorFactory DecoratorFactory { get; }
 
-        IQueryHandlerRegistryAsync HandlerRegistryAsync { get; }
-        IQueryHandlerFactoryAsync HandlerFactoryAsync { get; }
-        IQueryHandlerDecoratorRegistryAsync DecoratorRegistryAsync { get; }
-        IQueryHandlerDecoratorFactoryAsync DecoratorFactoryAsync { get; }
+        IQueryHandlerRegistryAsync? HandlerRegistryAsync { get; }
+        IQueryHandlerFactoryAsync? HandlerFactoryAsync { get; }
+        IQueryHandlerDecoratorRegistryAsync? DecoratorRegistryAsync { get; }
+        IQueryHandlerDecoratorFactoryAsync? DecoratorFactoryAsync { get; }
 
         /// <summary>Null when streaming is not used.</summary>
-        IStreamQueryHandlerRegistry StreamHandlerRegistry { get; }
+        IStreamQueryHandlerRegistry? StreamHandlerRegistry { get; }
     }
 }

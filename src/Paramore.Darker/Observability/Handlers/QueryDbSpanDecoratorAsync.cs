@@ -25,7 +25,7 @@ namespace Paramore.Darker.Observability.Handlers
         private DbSpanInfo? _spanInfo;
 
         /// <inheritdoc />
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         /// <inheritdoc />
         public void InitializeFromAttributeParams(object[] attributeParams)

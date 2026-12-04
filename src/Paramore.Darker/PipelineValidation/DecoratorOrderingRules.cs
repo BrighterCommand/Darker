@@ -22,8 +22,6 @@ THE SOFTWARE. */
 
 #endregion
 
-#nullable enable
-
 using System.Collections.Generic;
 using Paramore.Darker.Policies.Handlers;
 using Paramore.Darker.Specifications;

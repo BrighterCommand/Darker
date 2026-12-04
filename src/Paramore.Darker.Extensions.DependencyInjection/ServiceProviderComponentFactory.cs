@@ -21,8 +21,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE. */
 #endregion
 
-#nullable enable annotations
-
 using System;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
@@ -54,7 +52,7 @@ namespace Paramore.Darker.Extensions.DependencyInjection
 
         public IQueryHandler Create(Type handlerType, IAmALifetime lifetime)
         {
-            return (IQueryHandler) Resolve(handlerType, lifetime);
+            return (IQueryHandler) Resolve(handlerType, lifetime)!; // null when not registered; PipelineBuilder reports that as a ConfigurationException
         }
 
         // Singletons resolve from the captured provider and Darker never disposes them, so they
@@ -168,7 +166,7 @@ namespace Paramore.Darker.Extensions.DependencyInjection
 
         public T Create<T>(Type decoratorType, IAmALifetime lifetime) where T : IQueryHandlerDecorator
         {
-            return (T) Resolve(decoratorType, lifetime);
+            return (T) Resolve(decoratorType, lifetime)!; // null when not registered; PipelineBuilder reports that as a ConfigurationException
         }
 
         public void Release<T>(T handler, IAmALifetime lifetime) where T : IQueryHandlerDecorator
@@ -209,7 +207,7 @@ namespace Paramore.Darker.Extensions.DependencyInjection
             return true;
         }
 
-        private object Resolve(Type componentType, IAmALifetime lifetime)
+        private object? Resolve(Type componentType, IAmALifetime lifetime)
         {
             if (handlerLifetime == ServiceLifetime.Singleton)
                 return serviceProvider.GetService(componentType);

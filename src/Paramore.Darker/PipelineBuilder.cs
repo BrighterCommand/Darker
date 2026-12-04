@@ -21,28 +21,29 @@ namespace Paramore.Darker
         private readonly IQueryHandlerFactory _handlerFactory;
         private readonly IQueryHandlerDecoratorFactory _decoratorFactory;
 
-        private readonly IQueryHandlerRegistryAsync _handlerRegistryAsync;
-        private readonly IQueryHandlerFactoryAsync _handlerFactoryAsync;
-        private readonly IQueryHandlerDecoratorFactoryAsync _decoratorFactoryAsync;
+        private readonly IQueryHandlerRegistryAsync? _handlerRegistryAsync;
+        private readonly IQueryHandlerFactoryAsync? _handlerFactoryAsync;
+        private readonly IQueryHandlerDecoratorFactoryAsync? _decoratorFactoryAsync;
 
-        private readonly IStreamQueryHandlerRegistry _streamHandlerRegistry;
+        private readonly IStreamQueryHandlerRegistry? _streamHandlerRegistry;
 
-        private IQueryHandler _handler;
-        private IQueryHandlerFactoryAsync _handlerCreatedByAsyncFactory; // null when the sync factory created the handler
-        private IReadOnlyList<IQueryHandlerDecorator<IQuery<TResult>, TResult>> _decorators;
-        private IReadOnlyList<IQueryHandlerDecoratorAsync<IQuery<TResult>, TResult>> _asyncDecorators;
-        private IReadOnlyList<IStreamQueryHandlerDecorator<IStreamQuery<TResult>, TResult>> _streamDecorators;
-        private IAmALifetime _lifetime;
-        private IQueryHandlerFactoryAsync _chosenAsyncFactory; // the async factory chosen for this build; null when the sync factory is used
+        // Each is null until the build reaches it; Dispose releases whatever a partial build created.
+        private IQueryHandler? _handler;
+        private IQueryHandlerFactoryAsync? _handlerCreatedByAsyncFactory; // null when the sync factory created the handler
+        private IReadOnlyList<IQueryHandlerDecorator<IQuery<TResult>, TResult>>? _decorators;
+        private IReadOnlyList<IQueryHandlerDecoratorAsync<IQuery<TResult>, TResult>>? _asyncDecorators;
+        private IReadOnlyList<IStreamQueryHandlerDecorator<IStreamQuery<TResult>, TResult>>? _streamDecorators;
+        private IAmALifetime? _lifetime;
+        private IQueryHandlerFactoryAsync? _chosenAsyncFactory; // the async factory chosen for this build; null when the sync factory is used
 
         public PipelineBuilder(
             IQueryHandlerRegistry handlerRegistry,
             IQueryHandlerFactory handlerFactory,
             IQueryHandlerDecoratorFactory decoratorFactory,
-            IQueryHandlerRegistryAsync handlerRegistryAsync = null,
-            IQueryHandlerFactoryAsync handlerFactoryAsync = null,
-            IQueryHandlerDecoratorFactoryAsync decoratorFactoryAsync = null,
-            IStreamQueryHandlerRegistry streamHandlerRegistry = null)
+            IQueryHandlerRegistryAsync? handlerRegistryAsync = null,
+            IQueryHandlerFactoryAsync? handlerFactoryAsync = null,
+            IQueryHandlerDecoratorFactoryAsync? decoratorFactoryAsync = null,
+            IStreamQueryHandlerRegistry? streamHandlerRegistry = null)
         {
             _handlerRegistry = handlerRegistry;
             _handlerFactory = handlerFactory;
@@ -53,8 +54,11 @@ namespace Paramore.Darker
             _streamHandlerRegistry = streamHandlerRegistry;
         }
 
+        // Every build sets _lifetime before it creates or releases anything, so creation and release can rely on it.
+        private IAmALifetime Lifetime => _lifetime!;
+
         // Asks the factory chosen for this build, and only that factory, for the pipeline scope.
-        private IAmAScope CreatePipelineScope()
+        private IAmAScope? CreatePipelineScope()
             => _chosenAsyncFactory != null ? _chosenAsyncFactory.CreatePipelineScope() : _handlerFactory?.CreatePipelineScope();
 
         public Func<IQuery<TResult>, TResult> Build(IQuery<TResult> query, IQueryContext queryContext,
@@ -91,7 +95,7 @@ namespace Paramore.Darker
                         DarkerTracer.WriteQueryEvent(span, handlerType.Name, isAsync: false, instrumentationOptions, isSink: true);
                         try
                         {
-                            return (TResult)executeMethodInfo.Invoke(_handler, new object[] { r });
+                            return (TResult)executeMethodInfo.Invoke(_handler, new object[] { r })!;
                         }
                         catch (TargetInvocationException ex) when (ex.InnerException != null)
                         {
@@ -154,7 +158,7 @@ namespace Paramore.Darker
                     DarkerTracer.WriteQueryEvent(span, handlerType.Name, isAsync: true, instrumentationOptions, isSink: true);
                     try
                     {
-                        return (Task<TResult>)executeAsyncMethodInfo.Invoke(_handler, new object[] { r, ct });
+                        return (Task<TResult>)executeAsyncMethodInfo.Invoke(_handler, new object[] { r, ct })!;
                     }
                     catch (TargetInvocationException ex) when (ex.InnerException != null)
                     {
@@ -190,13 +194,13 @@ namespace Paramore.Darker
             if (_handler is IAmAFallbackTarget<TResult> target)
                 return target.Fallback;
 
-            var fallback = typeof(IQueryHandler<,>).GetMethod("Fallback");
+            var fallback = typeof(IQueryHandler<,>).GetMethod("Fallback")!;
             return r =>
             {
                 var fallbackMethodInfo = ResolveFallbackMethod(handlerType, queryType, fallback);
                 try
                 {
-                    return (TResult)fallbackMethodInfo.Invoke(_handler, new object[] { r });
+                    return (TResult)fallbackMethodInfo.Invoke(_handler, new object[] { r })!;
                 }
                 catch (TargetInvocationException ex) when (ex.InnerException != null)
                 {
@@ -213,13 +217,13 @@ namespace Paramore.Darker
             if (_handler is IAmAFallbackTargetAsync<TResult> target)
                 return target.FallbackAsync;
 
-            var fallback = typeof(IQueryHandlerAsync<,>).GetMethod("FallbackAsync");
+            var fallback = typeof(IQueryHandlerAsync<,>).GetMethod("FallbackAsync")!;
             return (r, ct) =>
             {
                 var fallbackMethodInfo = ResolveFallbackMethod(handlerType, queryType, fallback);
                 try
                 {
-                    return (Task<TResult>)fallbackMethodInfo.Invoke(_handler, new object[] { r, ct });
+                    return (Task<TResult>)fallbackMethodInfo.Invoke(_handler, new object[] { r, ct })!;
                 }
                 catch (TargetInvocationException ex) when (ex.InnerException != null)
                 {
@@ -233,11 +237,11 @@ namespace Paramore.Darker
         // Bind that same method to the closed interface so explicit implementations dispatch normally.
         private MethodInfo ResolveFallbackMethod(Type handlerType, Type queryType, MethodInfo fallback)
         {
-            var handlerInterface = FindHandlerInterface(handlerType, fallback.DeclaringType, queryType);
+            var handlerInterface = FindHandlerInterface(handlerType, fallback.DeclaringType!, queryType);
             if (handlerInterface == null)
                 throw new ConfigurationException($"Handler {handlerType.FullName} has no {fallback.Name} for query {queryType.FullName}.");
 
-            return (MethodInfo)MethodBase.GetMethodFromHandle(fallback.MethodHandle, handlerInterface.TypeHandle);
+            return (MethodInfo)MethodBase.GetMethodFromHandle(fallback.MethodHandle, handlerInterface.TypeHandle)!;
         }
 
         // A handler that implements its path interface but has no public method for the path has an explicit
@@ -253,8 +257,8 @@ namespace Paramore.Darker
 
         // Read the preserved interfaces from the instance. A factory proxy can implement interfaces
         // of its own, so only match a contract also implemented by the registered handler type.
-        private Type FindHandlerInterface(Type handlerType, Type handlerInterfaceDefinition, Type queryType)
-            => _handler.GetType().GetInterfaces()
+        private Type? FindHandlerInterface(Type handlerType, Type handlerInterfaceDefinition, Type queryType)
+            => _handler!.GetType().GetInterfaces()
                 .FirstOrDefault(i => i.IsGenericType
                     && i.GetGenericTypeDefinition() == handlerInterfaceDefinition
                     && i.GenericTypeArguments[0] == queryType
@@ -262,7 +266,7 @@ namespace Paramore.Darker
                     && i.IsAssignableFrom(handlerType));
 
         // The reader returns a failed lookup rather than throwing; rethrow it here so the builder's behaviour is unchanged.
-        private static MethodInfo ResolveMethod(ExecuteMethodLookup lookup)
+        private static MethodInfo? ResolveMethod(ExecuteMethodLookup lookup)
         {
             lookup.ThrowIfFailed();
             return lookup.Method;
@@ -286,7 +290,7 @@ namespace Paramore.Darker
             _logger.LogDebug("Found handler type for {QueryType} in handler registry: {HandlerType}", queryType.Name, handlerType.Name);
 
             _logger.LogDebug("Resolving handler instance...");
-            var handler = _handlerFactory.Create(handlerType, _lifetime);
+            var handler = _handlerFactory.Create(handlerType, Lifetime);
             if (handler == null)
                 throw new ConfigurationException($"Handler could not be created for type: {handlerType.FullName}");
 
@@ -298,14 +302,14 @@ namespace Paramore.Darker
             if (_chosenAsyncFactory != null)
             {
                 _logger.LogDebug("Looking up handler type in async handler registry...");
-                var handlerType = _handlerRegistryAsync.Get(queryType, query, context);
+                var handlerType = _handlerRegistryAsync!.Get(queryType, query, context); // an async factory is chosen only with an async registry
                 if (handlerType == null)
                     throw new ConfigurationException($"No async handler registered for query: {queryType.FullName}. If you have a sync handler, use Execute instead.");
 
                 _logger.LogDebug("Found handler type for {QueryType} in async handler registry: {HandlerType}", queryType.Name, handlerType.Name);
 
                 _logger.LogDebug("Resolving async handler instance...");
-                var handler = _chosenAsyncFactory.Create(handlerType, _lifetime);
+                var handler = _chosenAsyncFactory.Create(handlerType, Lifetime);
                 if (handler == null)
                     throw new ConfigurationException($"Async handler could not be created for type: {handlerType.FullName}");
 
@@ -332,10 +336,10 @@ namespace Paramore.Darker
             {
                 entry.ThrowIfFailed();
                 var attribute = entry.Attribute;
-                var decoratorType = entry.DecoratorType;
+                var decoratorType = entry.DecoratorType!; // ThrowIfFailed leaves only entries that have a type
 
                 _logger.LogDebug("Resolving decorator instance of type {DecoratorType}...", decoratorType.Name);
-                var decorator = _decoratorFactory.Create<IQueryHandlerDecorator<IQuery<TResult>, TResult>>(decoratorType, _lifetime);
+                var decorator = _decoratorFactory.Create<IQueryHandlerDecorator<IQuery<TResult>, TResult>>(decoratorType, Lifetime);
                 if (decorator == null)
                     throw new ConfigurationException($"Decorator could not be created for type: {decoratorType.FullName}. Ensure it is registered in the decorator registry.");
 
@@ -390,7 +394,7 @@ namespace Paramore.Darker
                     DarkerTracer.WriteQueryEvent(span, handlerType.Name, isAsync: true, instrumentationOptions, isSink: true);
                     try
                     {
-                        return (IAsyncEnumerable<TResult>)executeMethodInfo.Invoke(_handler, new object[] { r, ct });
+                        return (IAsyncEnumerable<TResult>)executeMethodInfo.Invoke(_handler, new object[] { r, ct })!;
                     }
                     catch (TargetInvocationException ex) when (ex.InnerException != null)
                     {
@@ -430,15 +434,15 @@ namespace Paramore.Darker
             {
                 entry.ThrowIfFailed();
                 var attribute = entry.Attribute;
-                var decoratorType = entry.DecoratorType;
+                var decoratorType = entry.DecoratorType!; // ThrowIfFailed leaves only entries that have a type
 
                 _logger.LogDebug("Resolving stream decorator instance of type {DecoratorType}...", decoratorType.Name);
 
                 IStreamQueryHandlerDecorator<IStreamQuery<TResult>, TResult> decorator;
                 if (_decoratorFactoryAsync != null)
-                    decorator = _decoratorFactoryAsync.Create<IStreamQueryHandlerDecorator<IStreamQuery<TResult>, TResult>>(decoratorType, _lifetime);
+                    decorator = _decoratorFactoryAsync.Create<IStreamQueryHandlerDecorator<IStreamQuery<TResult>, TResult>>(decoratorType, Lifetime);
                 else if (_decoratorFactory != null)
-                    decorator = _decoratorFactory.Create<IStreamQueryHandlerDecorator<IStreamQuery<TResult>, TResult>>(decoratorType, _lifetime);
+                    decorator = _decoratorFactory.Create<IStreamQueryHandlerDecorator<IStreamQuery<TResult>, TResult>>(decoratorType, Lifetime);
                 else
                     throw new ConfigurationException($"No decorator factory configured. Cannot create stream decorator for type: {decoratorType.FullName}");
 
@@ -472,8 +476,8 @@ namespace Paramore.Darker
             _logger.LogDebug("Found stream handler type for {QueryType}: {HandlerType}", queryType.Name, handlerType.Name);
 
             var handler = _chosenAsyncFactory != null
-                ? _chosenAsyncFactory.Create(handlerType, _lifetime)
-                : _handlerFactory?.Create(handlerType, _lifetime);
+                ? _chosenAsyncFactory.Create(handlerType, Lifetime)
+                : _handlerFactory?.Create(handlerType, Lifetime);
 
             if (handler == null)
                 throw new ConfigurationException($"Stream handler could not be created for type: {handlerType.FullName}");
@@ -502,10 +506,10 @@ namespace Paramore.Darker
             {
                 entry.ThrowIfFailed();
                 var attribute = entry.Attribute;
-                var decoratorType = entry.DecoratorType;
+                var decoratorType = entry.DecoratorType!; // ThrowIfFailed leaves only entries that have a type
 
                 _logger.LogDebug("Resolving async decorator instance of type {DecoratorType}...", decoratorType.Name);
-                var decorator = _decoratorFactoryAsync.Create<IQueryHandlerDecoratorAsync<IQuery<TResult>, TResult>>(decoratorType, _lifetime);
+                var decorator = _decoratorFactoryAsync.Create<IQueryHandlerDecoratorAsync<IQuery<TResult>, TResult>>(decoratorType, Lifetime);
                 if (decorator == null)
                     throw new ConfigurationException($"Decorator could not be created for type: {decoratorType.FullName}. Ensure it is registered in the decorator registry.");
 
@@ -561,7 +565,7 @@ namespace Paramore.Darker
             if (_handler == null)
                 return;
 
-            TryRelease(_handler, () => _handlerFactory?.Release(_handler, _lifetime));
+            TryRelease(_handler, () => _handlerFactory?.Release(_handler, Lifetime));
         }
 
         // Release through the factory that created the handler: the async factory when one did, else the sync one.
@@ -576,7 +580,7 @@ namespace Paramore.Darker
                 return;
             }
 
-            await TryReleaseAsync(_handler, () => _handlerCreatedByAsyncFactory.ReleaseAsync(_handler, _lifetime)).ConfigureAwait(false);
+            await TryReleaseAsync(_handler, () => _handlerCreatedByAsyncFactory.ReleaseAsync(_handler, Lifetime)).ConfigureAwait(false);
         }
 
         private async ValueTask ReleaseAsyncDecoratorsAsync()
@@ -587,8 +591,8 @@ namespace Paramore.Darker
             foreach (var decorator in _asyncDecorators)
             {
                 await TryReleaseAsync(decorator, () => _decoratorFactoryAsync != null
-                    ? _decoratorFactoryAsync.ReleaseAsync(decorator, _lifetime)
-                    : ReleaseSync(() => _decoratorFactory?.Release(decorator, _lifetime))).ConfigureAwait(false);
+                    ? _decoratorFactoryAsync.ReleaseAsync(decorator, Lifetime)
+                    : ReleaseSync(() => _decoratorFactory?.Release(decorator, Lifetime))).ConfigureAwait(false);
             }
         }
 
@@ -600,8 +604,8 @@ namespace Paramore.Darker
             foreach (var decorator in _streamDecorators)
             {
                 await TryReleaseAsync(decorator, () => _decoratorFactoryAsync != null
-                    ? _decoratorFactoryAsync.ReleaseAsync(decorator, _lifetime)
-                    : ReleaseSync(() => _decoratorFactory?.Release(decorator, _lifetime))).ConfigureAwait(false);
+                    ? _decoratorFactoryAsync.ReleaseAsync(decorator, Lifetime)
+                    : ReleaseSync(() => _decoratorFactory?.Release(decorator, Lifetime))).ConfigureAwait(false);
             }
         }
 
@@ -667,7 +671,7 @@ namespace Paramore.Darker
             {
                 foreach (var decorator in _decorators)
                 {
-                    TryRelease(decorator, () => _decoratorFactory.Release(decorator, _lifetime));
+                    TryRelease(decorator, () => _decoratorFactory.Release(decorator, Lifetime));
                 }
             }
         }

@@ -20,7 +20,10 @@
 - Use readonly for fields that do not change after construction.
 - Enable nullable on projects:
   - `<Nullable>enable</Nullable>` should be set in the project file, and that new code should use nullable reference types.
+  - Every `src` project enables it, so do not add per-file `#nullable` directives.
   - Make types nullable to indicate optionality.
+  - A member the pipeline sets before use (such as `Context` on a handler or decorator) is non-null and initialised with `= null!`.
+  - Use `!` only where the flow guarantees a value, with a comment saying why.
 - You may use marker interfaces. We find marker interfaces useful for a base type for async and sync interfaces.
 - Use assemblies to provide modularity. Separate into assemblies based on responsibilities.
 - We support both sync and async I/O

@@ -12,7 +12,7 @@ namespace Paramore.Darker
         ///   <item>Present routed entry that resolves to <c>null</c> or a non-candidate — throws <see cref="Exceptions.RoutingException"/>.</item>
         /// </list>
         /// </summary>
-        Type Get(Type queryType, IQuery query, IQueryContext context);
+        Type? Get(Type queryType, IQuery query, IQueryContext context);
 
         void Register<TQuery, TResult, THandler>()
             where TQuery : IQuery<TResult>

@@ -21,8 +21,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE. */
 #endregion
 
-#nullable enable annotations
-
 using System;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;

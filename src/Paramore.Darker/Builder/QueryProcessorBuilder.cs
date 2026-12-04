@@ -6,11 +6,12 @@ namespace Paramore.Darker.Builder
 {
     public sealed class QueryProcessorBuilder : INeedHandlers, INeedAQueryContext, IBuildTheQueryProcessor, IQueryProcessorExtensionBuilder
     {
-        private IHandlerConfiguration _handlerConfiguration;
-        private IQueryContextFactory _queryContextFactory;
+        // Set by the fluent Handlers and QueryContextFactory steps before Build.
+        private IHandlerConfiguration _handlerConfiguration = null!;
+        private IQueryContextFactory _queryContextFactory = null!;
 
-        public IPolicyRegistry<string> PolicyRegistry { get; set; }
-        public ResiliencePipelineRegistry<string> ResiliencePipelineRegistry { get; set; }
+        public IPolicyRegistry<string>? PolicyRegistry { get; set; }
+        public ResiliencePipelineRegistry<string>? ResiliencePipelineRegistry { get; set; }
 
         private QueryProcessorBuilder()
         {

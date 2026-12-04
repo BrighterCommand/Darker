@@ -13,9 +13,9 @@ namespace Paramore.Darker.Policies.Handlers
     {
         private static readonly ILogger _logger = ApplicationLogging.CreateLogger<RetryableQueryDecorator<TQuery, TResult>>();
 
-        private string _policyName;
+        private string _policyName = null!; // set by InitializeFromAttributeParams before Execute
 
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public void InitializeFromAttributeParams(object[] attributeParams)
         {

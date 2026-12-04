@@ -11,7 +11,7 @@ namespace Paramore.Darker.Extensions.DependencyInjection
     public static class ServiceCollectionExtensions
     {
         public static IDarkerHandlerBuilder AddDarker(this IServiceCollection services,
-            Action<DarkerOptions> configure = null)
+            Action<DarkerOptions>? configure = null)
         {
             if (services == null)
                 throw new ArgumentNullException(nameof(services));
@@ -74,7 +74,7 @@ namespace Paramore.Darker.Extensions.DependencyInjection
             DarkerOptions options)
         {
             var loggerFactory = provider.GetService<ILoggerFactory>();
-            ApplicationLogging.LoggerFactory = loggerFactory;
+            ApplicationLogging.LoggerFactory = loggerFactory!; // null when the host registers no logging: see #430
 
             var scopeProvider = provider.GetService<IAmAScopeProvider>();
             var affinityRegistration = provider.GetService<ScopeAffinityRegistration>();
