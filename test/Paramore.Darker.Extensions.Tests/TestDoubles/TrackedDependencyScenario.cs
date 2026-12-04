@@ -31,7 +31,7 @@ namespace Paramore.Darker.Extensions.Tests.TestDoubles
             => BuildCore(configure: null, dependencyLifetime, validateScopes);
 
         private static ServiceProvider BuildCore(
-            Action<DarkerOptions> configure,
+            Action<DarkerOptions>? configure,
             ServiceLifetime dependencyLifetime,
             bool validateScopes)
         {

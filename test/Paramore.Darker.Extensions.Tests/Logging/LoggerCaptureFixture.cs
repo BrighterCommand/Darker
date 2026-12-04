@@ -91,16 +91,16 @@ namespace Paramore.Darker.Extensions.Tests.Logging
 
         public CapturingLogger(CapturingLoggerProvider provider) => _provider = provider;
 
-        public IDisposable BeginScope<TState>(TState state) => NullScope.Instance;
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => NullScope.Instance;
 
         public bool IsEnabled(LogLevel logLevel) => true;
 
-        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception exception,
-            Func<TState, Exception, string> formatter)
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+            Func<TState, Exception?, string> formatter)
         {
             var arguments = state as IReadOnlyList<KeyValuePair<string, object>>;
 
-            string messageTemplate = null;
+            string? messageTemplate = null;
             if (arguments != null)
             {
                 foreach (var argument in arguments)
@@ -116,7 +116,8 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             var rendered = formatter != null ? formatter(state, exception) : state?.ToString();
             var copiedArguments = arguments?.ToArray() ?? Array.Empty<KeyValuePair<string, object>>();
 
-            _provider.Record(new CapturedLogEntry(logLevel, messageTemplate, rendered, copiedArguments, exception));
+            // ILogger's contract makes formatter non-null, so rendered is never null.
+            _provider.Record(new CapturedLogEntry(logLevel, messageTemplate, rendered!, copiedArguments, exception));
         }
 
         private sealed class NullScope : IDisposable
@@ -132,8 +133,8 @@ namespace Paramore.Darker.Extensions.Tests.Logging
     /// <summary>A single captured log entry, retaining both the message template and the structured arguments.</summary>
     public sealed record CapturedLogEntry(
         LogLevel LogLevel,
-        string MessageTemplate,
+        string? MessageTemplate,
         string RenderedMessage,
         IReadOnlyList<KeyValuePair<string, object>> StructuredArguments,
-        Exception Exception);
+        Exception? Exception);
 }

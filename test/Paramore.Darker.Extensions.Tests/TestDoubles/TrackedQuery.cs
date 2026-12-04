@@ -12,7 +12,7 @@ namespace Paramore.Darker.Extensions.Tests.TestDoubles
     {
         public sealed class Result
         {
-            public ITrackedDependency HandlerDependency { get; set; }
+            public ITrackedDependency HandlerDependency { get; set; } = null!;
         }
     }
 

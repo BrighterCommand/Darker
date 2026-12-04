@@ -22,7 +22,7 @@ namespace Paramore.Darker.Extensions.Tests.TestDoubles
         public Task ReleaseGate => _release.Task;
 
         /// <summary>The dependency the handler received, recorded before it parks.</summary>
-        public ITrackedDependency HandlerDependency { get; set; }
+        public ITrackedDependency HandlerDependency { get; set; } = null!;
 
         public void SignalStarted() => _started.TrySetResult(true);
 
@@ -30,7 +30,7 @@ namespace Paramore.Darker.Extensions.Tests.TestDoubles
 
         public sealed class Result
         {
-            public ITrackedDependency HandlerDependency { get; set; }
+            public ITrackedDependency HandlerDependency { get; set; } = null!;
         }
     }
 

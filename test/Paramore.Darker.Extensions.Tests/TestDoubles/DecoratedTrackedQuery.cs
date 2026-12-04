@@ -14,9 +14,9 @@ namespace Paramore.Darker.Extensions.Tests.TestDoubles
     {
         public sealed class Result
         {
-            public ITrackedDependency HandlerDependency { get; set; }
+            public ITrackedDependency HandlerDependency { get; set; } = null!;
 
-            public ITrackedDependency DecoratorDependency { get; set; }
+            public ITrackedDependency DecoratorDependency { get; set; } = null!;
         }
     }
 
@@ -50,7 +50,7 @@ namespace Paramore.Darker.Extensions.Tests.TestDoubles
 
         public TrackedDecorator(ITrackedDependency dependency) => _dependency = dependency;
 
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public void InitializeFromAttributeParams(object[] attributeParams) { }
 
@@ -70,7 +70,7 @@ namespace Paramore.Darker.Extensions.Tests.TestDoubles
 
         public TrackedDecoratorAsync(ITrackedDependency dependency) => _dependency = dependency;
 
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public void InitializeFromAttributeParams(object[] attributeParams) { }
 

@@ -14,7 +14,8 @@ namespace Paramore.Darker.Extensions.Tests.TestDoubles
         private int _disposeCount;
         private int _disposeAsyncCount;
 
-        public IServiceProvider Services => null;
+        // Deliberately null, against the interface's contract: the test proves Darker copes with it.
+        public IServiceProvider Services => null!;
 
         public int DisposeCount => Volatile.Read(ref _disposeCount);
 

@@ -35,11 +35,12 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             var queryProcessor = services.BuildServiceProvider().GetRequiredService<IQueryProcessor>();
 
             // Act — tearing down the scope disposes the dependency, which faults
-            FaultingAsyncDisposeResult result = null;
+            // Assigned by the lambda below; Should.NotThrow has run it before the result is read with !.
+            FaultingAsyncDisposeResult? result = null;
             await Should.NotThrowAsync(async () => result = await queryProcessor.ExecuteAsync(new FaultingAsyncDisposeQuery()));
 
             // Assert — the query returns its result
-            result.Value.ShouldBe(FaultingAsyncDisposeQueryHandler.RESULT);
+            result!.Value.ShouldBe(FaultingAsyncDisposeQueryHandler.RESULT);
 
             // Assert — the dependency's fault is logged once at Error
             _logs.CapturedLogs

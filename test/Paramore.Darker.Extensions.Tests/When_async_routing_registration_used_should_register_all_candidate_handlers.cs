@@ -18,7 +18,7 @@ namespace Paramore.Darker.Extensions.Tests
     {
         private sealed class LegacyAsyncHandler : IQueryHandlerAsync<ExportedDatedQuery, string>
         {
-            public IQueryContext Context { get; set; }
+            public IQueryContext Context { get; set; } = null!;
             public Task<string> ExecuteAsync(ExportedDatedQuery query, CancellationToken cancellationToken = default)
                 => Task.FromResult("legacy");
             public Task<string> FallbackAsync(ExportedDatedQuery query, CancellationToken cancellationToken = default)
@@ -27,7 +27,7 @@ namespace Paramore.Darker.Extensions.Tests
 
         private sealed class NewAsyncHandler : IQueryHandlerAsync<ExportedDatedQuery, string>
         {
-            public IQueryContext Context { get; set; }
+            public IQueryContext Context { get; set; } = null!;
             public Task<string> ExecuteAsync(ExportedDatedQuery query, CancellationToken cancellationToken = default)
                 => Task.FromResult("new");
             public Task<string> FallbackAsync(ExportedDatedQuery query, CancellationToken cancellationToken = default)

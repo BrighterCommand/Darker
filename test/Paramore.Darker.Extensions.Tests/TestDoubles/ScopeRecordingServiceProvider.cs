@@ -18,7 +18,7 @@ namespace Paramore.Darker.Extensions.Tests.TestDoubles
 
         public RecordingServiceScopeFactory ScopeFactory { get; }
 
-        public object GetService(Type serviceType) =>
+        public object? GetService(Type serviceType) =>
             serviceType == typeof(IServiceScopeFactory) ? ScopeFactory : _inner.GetService(serviceType);
 
         public object GetRequiredService(Type serviceType) =>

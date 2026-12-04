@@ -23,11 +23,12 @@ namespace Paramore.Darker.Extensions.Tests.Logging
                 services => services.AddTransient<LoggingFaultAsyncLifetimeHandler>());
 
             // Act — teardown logs the dependency's fault, and the logging call itself throws
-            LoggingFaultAsyncResult<LifetimeFaultTag> result = null;
+            // Assigned by the lambda below; Should.NotThrow has run it before the result is read with !.
+            LoggingFaultAsyncResult<LifetimeFaultTag>? result = null;
             await Should.NotThrowAsync(async () => result = await queryProcessor.ExecuteAsync(new LoggingFaultAsyncQuery<LifetimeFaultTag>()));
 
             // Assert
-            result.Value.ShouldBe(LoggingFaultAsyncLifetimeHandler.RESULT);
+            result!.Value.ShouldBe(LoggingFaultAsyncLifetimeHandler.RESULT);
         }
 
         [Fact]
@@ -64,11 +65,12 @@ namespace Paramore.Darker.Extensions.Tests.Logging
                     _ => new LoggingFaultAsyncReleaseHandler(), registryAsync, new StreamQueryHandlerRegistry());
 
                 // Act — releasing the handler faults, teardown logs it, and the logging call itself throws
-                LoggingFaultAsyncResult<ReleaseFaultTag> result = null;
+                // Assigned by the lambda below; Should.NotThrow has run it before the result is read with !.
+                LoggingFaultAsyncResult<ReleaseFaultTag>? result = null;
                 await Should.NotThrowAsync(async () => result = await queryProcessor.ExecuteAsync(new LoggingFaultAsyncQuery<ReleaseFaultTag>()));
 
                 // Assert
-                result.Value.ShouldBe(LoggingFaultAsyncReleaseHandler.RESULT);
+                result!.Value.ShouldBe(LoggingFaultAsyncReleaseHandler.RESULT);
             }
             finally
             {
@@ -121,7 +123,8 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             System.Func<System.Type, IQueryHandler> createHandler, QueryHandlerRegistryAsync registryAsync, StreamQueryHandlerRegistry registryStream)
         {
             var handlerFactory = new SimpleHandlerFactory(createHandler);
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null);
+            // No decorators are registered, so the decorator factory is never called.
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null!);
             var config = new HandlerConfiguration(
                 new QueryHandlerRegistry(), handlerFactory, new InMemoryDecoratorRegistry(), decoratorFactory,
                 registryAsync, handlerFactory, new InMemoryDecoratorRegistry(), decoratorFactory,

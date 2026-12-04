@@ -15,7 +15,7 @@ namespace Paramore.Darker.Extensions.Tests.TestDoubles
 
         public InstanceRecordingDecorator(ITrackedDependency dependency) => _dependency = dependency;
 
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public void InitializeFromAttributeParams(object[] attributeParams) { }
 

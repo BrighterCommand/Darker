@@ -8,7 +8,8 @@ namespace Paramore.Darker.Extensions.Tests.TestDoubles
     /// </summary>
     public sealed class AmbientScopeOwner
     {
-        public IServiceScope Scope { get; set; }
+        // Set by the test before any handler can reach it.
+        public IServiceScope Scope { get; set; } = null!;
 
         public void DisposeAmbientScope() => Scope.Dispose();
     }

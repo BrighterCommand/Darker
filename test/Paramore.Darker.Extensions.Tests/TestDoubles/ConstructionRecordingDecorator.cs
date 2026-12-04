@@ -8,7 +8,7 @@ namespace Paramore.Darker.Extensions.Tests.TestDoubles
     {
         public ConstructionRecordingDecorator(ConstructionCounter counter) => counter.DecoratorConstructed();
 
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public void InitializeFromAttributeParams(object[] attributeParams) { }
 

@@ -19,10 +19,10 @@ namespace Paramore.Darker.Extensions.Tests.TestDoubles
         public Task ReleaseGate => _release.Task;
 
         /// <summary>The dependency the handler received.</summary>
-        public ITrackedDependency HandlerDependency { get; set; }
+        public ITrackedDependency HandlerDependency { get; set; } = null!;
 
         /// <summary>The dependency the decorator received.</summary>
-        public ITrackedDependency DecoratorDependency { get; set; }
+        public ITrackedDependency DecoratorDependency { get; set; } = null!;
 
         public void SignalStarted() => _started.TrySetResult(true);
 

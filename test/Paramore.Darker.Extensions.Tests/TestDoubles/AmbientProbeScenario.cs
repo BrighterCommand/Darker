@@ -30,7 +30,7 @@ namespace Paramore.Darker.Extensions.Tests.TestDoubles
 
         public static AmbientProbeScenario Build(
             ServiceLifetime queryProcessorLifetime = ServiceLifetime.Singleton,
-            System.Action<IServiceCollection> configure = null)
+            System.Action<IServiceCollection>? configure = null)
         {
             var logs = new CapturingLoggerProvider();
             var services = new ServiceCollection();
@@ -68,7 +68,7 @@ namespace Paramore.Darker.Extensions.Tests.TestDoubles
         public void AssertDeclinedWithOneWarning(
             IReadOnlyList<TrackedQuery.Result> results,
             string expectedReason,
-            ITrackedDependency ambientDependency = null)
+            ITrackedDependency? ambientDependency = null)
         {
             results.Count.ShouldBe(QUERY_COUNT);
             results.Select(r => r.HandlerDependency).Distinct().Count().ShouldBe(QUERY_COUNT);

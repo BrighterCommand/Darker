@@ -5,6 +5,6 @@ namespace Paramore.Darker.Extensions.Tests.TestDoubles
     {
         public ConstructionRecordingScopeProvider(ConstructionCounter counter) => counter.ScopeProviderConstructed();
 
-        public IAmAScope GetAmbient(ScopeAffinity affinity) => null;
+        public IAmAScope? GetAmbient(ScopeAffinity affinity) => null;
     }
 }

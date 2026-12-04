@@ -10,7 +10,7 @@ namespace Paramore.Darker.Extensions.Tests.TestDoubles
     /// </summary>
     public sealed class ThrowingTrackedQuery : IQuery<ThrowingTrackedQuery.Result>
     {
-        public ITrackedDependency HandlerDependency { get; set; }
+        public ITrackedDependency HandlerDependency { get; set; } = null!;
 
         public sealed class Result { }
     }
@@ -49,7 +49,7 @@ namespace Paramore.Darker.Extensions.Tests.TestDoubles
     /// </summary>
     public sealed class CancellingTrackedQuery : IQuery<CancellingTrackedQuery.Result>
     {
-        public ITrackedDependency HandlerDependency { get; set; }
+        public ITrackedDependency HandlerDependency { get; set; } = null!;
 
         public sealed class Result { }
     }

@@ -32,11 +32,12 @@ namespace Paramore.Darker.Extensions.Tests
             using var _ = AsyncLocalScopeProvider.Use(ambient);
 
             // Act
-            TrackedQuery.Result result = null;
+            // Assigned by the lambda below; Should.NotThrow has run it before the result is read with !.
+            TrackedQuery.Result? result = null;
             Should.NotThrow(() => result = queryProcessor.Execute(new TrackedQuery()));
 
             // Assert — the later provider won: the query adopted the ambient scope
-            ReferenceEquals(result.HandlerDependency, ambientDependency).ShouldBeTrue();
+            ReferenceEquals(result!.HandlerDependency, ambientDependency).ShouldBeTrue();
 
             // Assert — the later registration replaced the earlier one rather than joining it
             services.Count(d => d.ServiceType == typeof(IAmAScopeProvider)).ShouldBe(1);
