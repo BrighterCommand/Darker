@@ -11,7 +11,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     {
         private readonly DisposalRecord _record = new DisposalRecord();
 
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public string DisposedBy => _record.DisposedBy;
 

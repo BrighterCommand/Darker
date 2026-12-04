@@ -15,7 +15,8 @@ namespace Paramore.Darker.Core.Tests
             var handler = new AsyncLifetimeFaultQueryHandler();
             var syncFactory = new RecordingHandlerFactory(_ => handler);
             var asyncFactory = new RecordingHandlerFactory(_ => handler);
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null);
+            // The test never needs a decorator instance, so the decorator factory returns null!.
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null!);
 
             var registryAsync = new QueryHandlerRegistryAsync();
             registryAsync.Register<AsyncLifetimeFaultQuery, AsyncLifetimeFaultResult, AsyncLifetimeFaultQueryHandler>();
@@ -41,7 +42,7 @@ namespace Paramore.Darker.Core.Tests
             var handler = new StreamLifetimeFaultQueryHandler();
             var syncFactory = new RecordingHandlerFactory(_ => handler);
             var asyncFactory = new RecordingHandlerFactory(_ => handler);
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null);
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null!);
 
             var registryStream = new StreamQueryHandlerRegistry();
             registryStream.Register<StreamLifetimeFaultQuery, StreamLifetimeFaultItem, StreamLifetimeFaultQueryHandler>();
@@ -66,7 +67,7 @@ namespace Paramore.Darker.Core.Tests
             // Arrange — only a sync factory is configured
             var handler = new StreamLifetimeFaultQueryHandler();
             var syncFactory = new RecordingHandlerFactory(_ => handler);
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null);
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null!);
 
             var registryStream = new StreamQueryHandlerRegistry();
             registryStream.Register<StreamLifetimeFaultQuery, StreamLifetimeFaultItem, StreamLifetimeFaultQueryHandler>();

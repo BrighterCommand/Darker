@@ -28,7 +28,8 @@ namespace Paramore.Darker.Core.Tests
             registry.Register<ThrowingExecuteAndDisposeQuery, ThrowingExecuteAndDisposeResult, ThrowingExecuteAndDisposeQueryHandler>();
 
             var handlerFactory = new SimpleHandlerFactory(_ => new ThrowingExecuteAndDisposeQueryHandler(handlerFault, releaseFault));
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null);
+            // The test never needs a decorator instance, so the decorator factory returns null!.
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null!);
 
             var config = new HandlerConfiguration(registry, handlerFactory, new InMemoryDecoratorRegistry(), decoratorFactory);
             var processor = new QueryProcessor(config, new InMemoryQueryContextFactory());

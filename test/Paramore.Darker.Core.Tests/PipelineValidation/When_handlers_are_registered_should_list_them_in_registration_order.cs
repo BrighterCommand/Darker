@@ -51,7 +51,8 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
         {
             // Arrange
             var registry = new QueryHandlerRegistry();
-            registry.Register(typeof(PartialBuildQuery), typeof(string), null);
+            // Deliberately null: the inspector must still list the registration.
+            registry.Register(typeof(PartialBuildQuery), typeof(string), null!);
 
             // Act
             var registrations = ((IAmAHandlerRegistryInspector)registry).GetRegistrations();
@@ -59,7 +60,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             // Assert
             var registration = registrations.ShouldHaveSingleItem();
             registration.QueryType.ShouldBe(typeof(PartialBuildQuery));
-            registration.CandidateHandlerTypes.ShouldBe([(Type)null]);
+            registration.CandidateHandlerTypes.ShouldBe([(Type?)null]);
         }
     }
 }

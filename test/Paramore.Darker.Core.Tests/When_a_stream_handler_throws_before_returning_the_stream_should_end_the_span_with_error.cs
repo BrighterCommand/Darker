@@ -46,7 +46,7 @@ namespace Paramore.Darker.Core.Tests
             try
             {
                 // Act — the exception type the consumer sees is pinned by its own test; here we only need it to surface
-                Exception thrown = null;
+                Exception? thrown = null;
                 try
                 {
                     await foreach (var _ in processor.ExecuteStream(new EagerlyFaultingStreamQuery(), cancellationToken: TestContext.Current.CancellationToken)) { }

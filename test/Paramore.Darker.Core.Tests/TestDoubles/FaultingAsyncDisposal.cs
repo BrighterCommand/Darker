@@ -6,9 +6,9 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     /// <summary>Counts a DisposeAsync that completes only after a yield, then throws the fault it was given (if any).</summary>
     internal sealed class FaultingAsyncDisposal
     {
-        private readonly Exception _fault;
+        private readonly Exception? _fault;
 
-        public FaultingAsyncDisposal(Exception fault) => _fault = fault;
+        public FaultingAsyncDisposal(Exception? fault) => _fault = fault;
 
         public int Count { get; private set; }
 

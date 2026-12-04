@@ -25,7 +25,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     /// </summary>
     internal sealed class LoggedMultiItemStreamHandler : IStreamQueryHandler<MultiItemStreamQuery, string>
     {
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         [StreamQueryLogging(1)]
         public async IAsyncEnumerable<string> ExecuteAsync(

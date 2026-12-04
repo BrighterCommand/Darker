@@ -67,7 +67,7 @@ namespace Paramore.Darker.Core.Tests.Logging
 
                 // Act — enumerate; expect fault after the items yielded before the throw
                 var items = new List<string>();
-                Exception caughtException = null;
+                Exception? caughtException = null;
                 try
                 {
                     await foreach (var item in processor.ExecuteStream(new FaultingStreamQuery()))

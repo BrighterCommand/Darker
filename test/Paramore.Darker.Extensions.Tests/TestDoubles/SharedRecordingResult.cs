@@ -12,7 +12,7 @@ namespace Paramore.Darker.Extensions.Tests.TestDoubles
     {
         public Guid HandlerId { get; set; }
 
-        public ITrackedDependency HandlerDependency { get; set; }
+        public ITrackedDependency HandlerDependency { get; set; } = null!;
 
         public List<Guid> DecoratorIds { get; } = new();
 

@@ -21,7 +21,8 @@ namespace Paramore.Darker.Core.Tests
                     syncRegistry,
                     type => new ResiliencePipelineRetryHandler(),
                     type => { },
-                    type => null)
+                    // The test never needs a decorator instance, so the decorator factory returns null!.
+                    type => null!)
                 .InMemoryQueryContextFactory();
 
             // Act

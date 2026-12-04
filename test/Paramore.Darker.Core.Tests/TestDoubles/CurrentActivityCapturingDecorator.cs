@@ -7,9 +7,9 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     internal sealed class CurrentActivityCapturingDecorator<TQuery, TResult> : IQueryHandlerDecorator<TQuery, TResult>
         where TQuery : IQuery<TResult>
     {
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
-        public Activity CurrentAfterNext { get; private set; }
+        public Activity? CurrentAfterNext { get; private set; }
 
         public void InitializeFromAttributeParams(object[] attributeParams) { }
 

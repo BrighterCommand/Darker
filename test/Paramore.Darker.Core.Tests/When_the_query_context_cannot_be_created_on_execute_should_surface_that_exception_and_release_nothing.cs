@@ -16,7 +16,8 @@ namespace Paramore.Darker.Core.Tests
         {
             var syncFactory = new RecordingHandlerFactory(_ => throw new InvalidOperationException("no handler should be created"));
             var asyncFactory = new RecordingHandlerFactory(_ => throw new InvalidOperationException("no handler should be created"));
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null);
+            // The test never needs a decorator instance, so the decorator factory returns null!.
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null!);
 
             var config = new HandlerConfiguration(
                 new QueryHandlerRegistry(), syncFactory, new InMemoryDecoratorRegistry(), decoratorFactory,

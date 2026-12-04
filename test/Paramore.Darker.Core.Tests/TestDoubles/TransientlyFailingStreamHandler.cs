@@ -38,7 +38,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
         /// <summary>Gets the total number of times <c>ExecuteAsync</c> has been entered.</summary>
         public int Calls { get; private set; }
 
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public async IAsyncEnumerable<string> ExecuteAsync(
             MultiItemStreamQuery query,

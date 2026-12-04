@@ -30,7 +30,8 @@ namespace Paramore.Darker.Core.Tests
                 ThrowingExecuteAndDisposeAsyncQueryHandler>();
 
             var handlerFactory = new SimpleHandlerFactory(_ => new ThrowingExecuteAndDisposeAsyncQueryHandler(handlerFault, releaseFault));
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null);
+            // The test never needs a decorator instance, so the decorator factory returns null!.
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null!);
 
             var config = new HandlerConfiguration(
                 new QueryHandlerRegistry(), handlerFactory, new InMemoryDecoratorRegistry(), decoratorFactory,
@@ -61,7 +62,7 @@ namespace Paramore.Darker.Core.Tests
                 ThrowingExecuteAndDisposeStreamQueryHandler>();
 
             var handlerFactory = new SimpleHandlerFactory(_ => new ThrowingExecuteAndDisposeStreamQueryHandler(handlerFault, releaseFault));
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null);
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null!);
 
             var config = new HandlerConfiguration(
                 new QueryHandlerRegistry(), handlerFactory, new InMemoryDecoratorRegistry(), decoratorFactory,

@@ -5,6 +5,6 @@ namespace Paramore.Darker.Extensions.Tests.TestDoubles
     /// </summary>
     public sealed class KeyedTestScopeProvider : IAmAScopeProvider
     {
-        public IAmAScope GetAmbient(ScopeAffinity affinity) => null;
+        public IAmAScope? GetAmbient(ScopeAffinity affinity) => null;
     }
 }

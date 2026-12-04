@@ -11,7 +11,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     /// </summary>
     internal sealed class ThrowingFallbackAsyncHandler : IQueryHandlerAsync<AsyncTestQuery, AsyncTestQuery.Result>
     {
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         [ExceptionObservingAsync(1)]
         [FallbackPolicyAttributeAsync(2)]

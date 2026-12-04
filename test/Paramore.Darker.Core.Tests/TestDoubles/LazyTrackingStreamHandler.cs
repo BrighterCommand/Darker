@@ -32,7 +32,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
 
         public LazyTrackingStreamHandler(int[] producedCount) => _producedCount = producedCount;
 
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public async IAsyncEnumerable<int> ExecuteAsync(
             LazyStreamQuery query,

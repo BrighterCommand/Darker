@@ -8,9 +8,9 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     /// </summary>
     internal sealed class RecordingScope : IAmAScope
     {
-        private readonly TeardownEventLog _log;
+        private readonly TeardownEventLog? _log;
 
-        public RecordingScope(TeardownEventLog log = null) => _log = log;
+        public RecordingScope(TeardownEventLog? log = null) => _log = log;
 
         public int DisposeCount { get; private set; }
 

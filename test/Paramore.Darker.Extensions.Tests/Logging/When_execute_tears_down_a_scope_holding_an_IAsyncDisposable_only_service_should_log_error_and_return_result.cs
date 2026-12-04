@@ -34,11 +34,12 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             var queryProcessor = services.BuildServiceProvider().GetRequiredService<IQueryProcessor>();
 
             // Act — synchronous Execute tears the scope down with Dispose, which the container rejects
-            AsyncOnlyDisposableResult result = null;
+            // Assigned by the lambda below; Should.NotThrow has run it before the result is read with !.
+            AsyncOnlyDisposableResult? result = null;
             Should.NotThrow(() => result = queryProcessor.Execute(new AsyncOnlyDisposableQuery()));
 
             // Assert — the query returns its result
-            result.Value.ShouldBe(AsyncOnlyDisposableQueryHandler.RESULT);
+            result!.Value.ShouldBe(AsyncOnlyDisposableQueryHandler.RESULT);
 
             // Assert — the container's fault is logged once at Error, naming the offending service
             var error = _logs.CapturedLogs.Single(e => e.LogLevel == LogLevel.Error);

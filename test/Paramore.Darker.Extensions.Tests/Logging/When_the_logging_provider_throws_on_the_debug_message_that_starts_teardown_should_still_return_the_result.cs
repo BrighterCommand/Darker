@@ -22,17 +22,19 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             {
                 var registry = new QueryHandlerRegistry();
                 registry.Register<DebugLogFaultQuery<DebugLogFaultSyncTag>, DebugLogFaultResult<DebugLogFaultSyncTag>, DebugLogFaultSyncQueryHandler>();
+                // No decorators are registered, so the decorator factory is never called.
                 var queryProcessor = QueryProcessorBuilder.With()
-                    .Handlers(registry, _ => new DebugLogFaultSyncQueryHandler(provider), _ => { }, _ => null)
+                    .Handlers(registry, _ => new DebugLogFaultSyncQueryHandler(provider), _ => { }, _ => null!)
                     .InMemoryQueryContextFactory()
                     .Build();
 
                 // Act — teardown's opening Debug message is written, and the logging call itself throws
-                DebugLogFaultResult<DebugLogFaultSyncTag> result = null;
+                // Assigned by the lambda below; Should.NotThrow has run it before the result is read with !.
+                DebugLogFaultResult<DebugLogFaultSyncTag>? result = null;
                 Should.NotThrow(() => result = queryProcessor.Execute(new DebugLogFaultQuery<DebugLogFaultSyncTag>()));
 
                 // Assert
-                result.Value.ShouldBe(DebugLogFaultSyncQueryHandler.RESULT);
+                result!.Value.ShouldBe(DebugLogFaultSyncQueryHandler.RESULT);
             }
             finally
             {
@@ -52,7 +54,8 @@ namespace Paramore.Darker.Extensions.Tests.Logging
                 var registry = new QueryHandlerRegistryAsync();
                 registry.Register<DebugLogFaultQuery<DebugLogFaultAsyncTag>, DebugLogFaultResult<DebugLogFaultAsyncTag>, DebugLogFaultAsyncQueryHandler>();
                 var handlerFactory = new SimpleHandlerFactory(_ => new DebugLogFaultAsyncQueryHandler(provider));
-                var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null);
+                // No decorators are registered, so the decorator factory is never called.
+                var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null!);
                 var queryProcessor = new QueryProcessor(
                     new HandlerConfiguration(
                         new QueryHandlerRegistry(), handlerFactory, new InMemoryDecoratorRegistry(), decoratorFactory,
@@ -61,12 +64,13 @@ namespace Paramore.Darker.Extensions.Tests.Logging
                     new InMemoryQueryContextFactory());
 
                 // Act — teardown's opening Debug message is written, and the logging call itself throws
-                DebugLogFaultResult<DebugLogFaultAsyncTag> result = null;
+                // Assigned by the lambda below; Should.NotThrow has run it before the result is read with !.
+                DebugLogFaultResult<DebugLogFaultAsyncTag>? result = null;
                 await Should.NotThrowAsync(async () =>
                     result = await queryProcessor.ExecuteAsync(new DebugLogFaultQuery<DebugLogFaultAsyncTag>(), cancellationToken: TestContext.Current.CancellationToken));
 
                 // Assert
-                result.Value.ShouldBe(DebugLogFaultAsyncQueryHandler.RESULT);
+                result!.Value.ShouldBe(DebugLogFaultAsyncQueryHandler.RESULT);
             }
             finally
             {

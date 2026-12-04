@@ -42,16 +42,17 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
             var result = provider.ValidateAll();
 
             // Assert — pipeline findings precede lifetime findings, and DuplicateScopeProvider precedes CaptiveDependency
+            // Every finding a rule raises carries its RuleId, hence RuleId!.
             var errorRules = new[] { "DecoratorResolvable", "InertScopeAffinity" };
             result.Errors
-                .Select(e => e.RuleId.ToString())
+                .Select(e => e.RuleId!.ToString())
                 .Where(id => errorRules.Contains(id))
                 .ToArray()
                 .ShouldBe(new[] { "DecoratorResolvable", "InertScopeAffinity" });
 
             var warningRules = new[] { "DuplicateStep", "DuplicateScopeProvider", "CaptiveDependency" };
-            var warnings = result.Warnings.Where(w => warningRules.Contains(w.RuleId.ToString())).ToArray();
-            warnings.Select(w => w.RuleId.ToString()).ToArray()
+            var warnings = result.Warnings.Where(w => warningRules.Contains(w.RuleId!.ToString())).ToArray();
+            warnings.Select(w => w.RuleId!.ToString()).ToArray()
                 .ShouldBe(new[] { "DuplicateStep", "DuplicateScopeProvider", "CaptiveDependency", "CaptiveDependency" });
 
             var captive = warnings.Where(w => w.RuleId == new ValidationRuleId("CaptiveDependency")).ToArray();

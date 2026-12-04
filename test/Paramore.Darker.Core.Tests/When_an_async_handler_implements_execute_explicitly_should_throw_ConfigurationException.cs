@@ -17,7 +17,8 @@ namespace Paramore.Darker.Core.Tests
             var asyncRegistry = new QueryHandlerRegistryAsync();
             asyncRegistry.Register<TestQueryA, Guid, ExplicitInterfaceAsyncHandler>();
             var handlerFactory = new SimpleHandlerFactory(_ => new ExplicitInterfaceAsyncHandler());
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null);
+            // The test never needs a decorator instance, so the decorator factory returns null!.
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null!);
             var decoratorRegistry = new InMemoryDecoratorRegistry();
             var configuration = new HandlerConfiguration(
                 new QueryHandlerRegistry(), handlerFactory, decoratorRegistry, decoratorFactory,

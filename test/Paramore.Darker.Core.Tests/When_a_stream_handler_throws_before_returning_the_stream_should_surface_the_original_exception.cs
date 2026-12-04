@@ -23,7 +23,7 @@ namespace Paramore.Darker.Core.Tests
             var processor = new QueryProcessor(config, new InMemoryQueryContextFactory());
 
             // Act
-            Exception thrown = null;
+            Exception? thrown = null;
             try
             {
                 await foreach (var _ in processor.ExecuteStream(new EagerlyFaultingStreamQuery(), cancellationToken: TestContext.Current.CancellationToken)) { }
@@ -38,7 +38,8 @@ namespace Paramore.Darker.Core.Tests
             thrown.Message.ShouldBe(EagerlyFaultingStreamHandler.ExceptionMessage);
 
             // Assert — the original stack trace is preserved, so it still points at the handler
-            thrown.StackTrace.ShouldContain(nameof(EagerlyFaultingStreamHandler));
+            // A thrown exception always carries a stack trace.
+            thrown.StackTrace!.ShouldContain(nameof(EagerlyFaultingStreamHandler));
         }
     }
 }

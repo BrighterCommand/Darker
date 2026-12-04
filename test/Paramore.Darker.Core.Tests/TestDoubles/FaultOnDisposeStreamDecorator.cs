@@ -11,9 +11,9 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     {
         private readonly FaultingAsyncDisposal _disposal;
 
-        public FaultOnDisposeStreamDecorator(Exception fault) => _disposal = new FaultingAsyncDisposal(fault);
+        public FaultOnDisposeStreamDecorator(Exception? fault) => _disposal = new FaultingAsyncDisposal(fault);
 
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public int DisposeAsyncCount => _disposal.Count;
 

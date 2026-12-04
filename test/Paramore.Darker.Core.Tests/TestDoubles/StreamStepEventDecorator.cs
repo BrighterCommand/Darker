@@ -45,7 +45,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
 
         public StreamStepEventDecorator(List<int> enteredSteps) => _enteredSteps = enteredSteps;
 
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public void InitializeFromAttributeParams(object[] attributeParams)
         {

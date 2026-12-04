@@ -15,7 +15,8 @@ namespace Paramore.Darker.Core.Tests
             registry.Register<StreamTestQuery, string, StreamTestQueryHandler>();
 
             // Act
-            var handlerType = registry.Get(typeof(StreamTestQuery), null, null);
+            // With no routing function registered, Get ignores the query and context, so null! stands in for both.
+            var handlerType = registry.Get(typeof(StreamTestQuery), null!, null!);
 
             // Assert
             handlerType.ShouldBe(typeof(StreamTestQueryHandler));
@@ -29,7 +30,7 @@ namespace Paramore.Darker.Core.Tests
             registry.Register<StreamTestQuery, string, StreamTestQueryHandler>();
 
             // Act
-            var handlerType = registry.Get(typeof(StreamTestQueryOfDifferentResult), null, null);
+            var handlerType = registry.Get(typeof(StreamTestQueryOfDifferentResult), null!, null!);
 
             // Assert
             handlerType.ShouldBeNull();

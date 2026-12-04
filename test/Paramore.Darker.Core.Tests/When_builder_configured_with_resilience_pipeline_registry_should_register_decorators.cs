@@ -46,7 +46,8 @@ namespace Paramore.Darker.Core.Tests
                     SyncRegistryFor(handler),
                     type => handler,
                     type => { },
-                    type => (IQueryHandlerDecorator)Activator.CreateInstance(type))
+                    // Activator.CreateInstance returns null only for Nullable<T>; handlers and decorators are classes.
+                    type => (IQueryHandlerDecorator)Activator.CreateInstance(type)!)
                 .InMemoryQueryContextFactory()
                 .ResiliencePipelines(registry)
                 .Build();
@@ -69,11 +70,13 @@ namespace Paramore.Darker.Core.Tests
                     SyncRegistryFor(handler),
                     type => handler,
                     type => { },
-                    type => null)
+                    // The test never needs a decorator instance, so the decorator factory returns null!.
+                    type => null!)
                 .InMemoryQueryContextFactory();
 
             // Act / Assert — null guard only, no legacy content-key check
-            Should.Throw<ArgumentNullException>(() => stage.ResiliencePipelines(null));
+            // Deliberately null: the guard under test must reject it.
+            Should.Throw<ArgumentNullException>(() => stage.ResiliencePipelines(null!));
         }
 
         [Fact]
@@ -88,7 +91,7 @@ namespace Paramore.Darker.Core.Tests
                     SyncRegistryFor(handler),
                     type => handler,
                     type => { },
-                    type => null)
+                    type => null!)
                 .InMemoryQueryContextFactory();
 
             // Act

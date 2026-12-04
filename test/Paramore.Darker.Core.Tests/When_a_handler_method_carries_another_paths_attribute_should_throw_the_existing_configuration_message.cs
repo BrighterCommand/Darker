@@ -10,12 +10,14 @@ namespace Paramore.Darker.Core.Tests
     public class WrongKindAttributeMessageTests
     {
         private static QueryProcessor BuildProcessor(
-            QueryHandlerRegistry syncRegistry = null,
-            QueryHandlerRegistryAsync asyncRegistry = null,
-            StreamQueryHandlerRegistry streamRegistry = null)
+            QueryHandlerRegistry? syncRegistry = null,
+            QueryHandlerRegistryAsync? asyncRegistry = null,
+            StreamQueryHandlerRegistry? streamRegistry = null)
         {
-            var handlerFactory = new SimpleHandlerFactory(type => (IQueryHandler)Activator.CreateInstance(type));
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null);
+            // Activator.CreateInstance returns null only for Nullable<T>; handlers and decorators are classes.
+            var handlerFactory = new SimpleHandlerFactory(type => (IQueryHandler)Activator.CreateInstance(type)!);
+            // The test never needs a decorator instance, so the decorator factory returns null!.
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null!);
             var decoratorRegistry = new InMemoryDecoratorRegistry();
 
             var configuration = new HandlerConfiguration(
@@ -27,7 +29,7 @@ namespace Paramore.Darker.Core.Tests
         }
 
         // BuildStream runs inside the iterator, so the exception surfaces on the first MoveNextAsync.
-        private static async Task<Exception> FirstMoveNextFailure(QueryProcessor queryProcessor)
+        private static async Task<Exception?> FirstMoveNextFailure(QueryProcessor queryProcessor)
         {
             var enumerator = queryProcessor.ExecuteStream(new StreamTestQuery()).GetAsyncEnumerator();
             try

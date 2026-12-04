@@ -50,7 +50,7 @@ namespace Paramore.Darker.Core.Tests
             var processor = BuildProcessorWithEmptyStreamRegistry();
 
             // Act — ExecuteStream is a deferred iterator; calling it must not throw
-            IAsyncEnumerable<string> stream = null;
+            IAsyncEnumerable<string>? stream = null;
             var callSiteException = Record.Exception(() =>
             {
                 stream = processor.ExecuteStream(new MultiItemStreamQuery());
@@ -71,7 +71,7 @@ namespace Paramore.Darker.Core.Tests
 
             // Act — first MoveNextAsync triggers handler resolution, which throws
             var enumerator = stream.GetAsyncEnumerator();
-            Exception caughtException = null;
+            Exception? caughtException = null;
             try
             {
                 await enumerator.MoveNextAsync();

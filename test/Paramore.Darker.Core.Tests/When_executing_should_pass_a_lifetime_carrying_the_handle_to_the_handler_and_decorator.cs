@@ -181,17 +181,18 @@ namespace Paramore.Darker.Core.Tests
         }
 
         private static SimpleHandlerFactory SimpleHandlers()
-            => new SimpleHandlerFactory(type => (IQueryHandler)Activator.CreateInstance(type));
+            // Activator.CreateInstance returns null only for Nullable<T>; handlers and decorators are classes.
+            => new SimpleHandlerFactory(type => (IQueryHandler)Activator.CreateInstance(type)!);
 
         private static SimpleHandlerDecoratorFactory SimpleDecorators()
-            => new SimpleHandlerDecoratorFactory(type => (IQueryHandlerDecorator)Activator.CreateInstance(type));
+            => new SimpleHandlerDecoratorFactory(type => (IQueryHandlerDecorator)Activator.CreateInstance(type)!);
 
         private static QueryProcessor BuildProcessor(
             object handlerFactory,
             object decoratorFactory,
-            QueryHandlerRegistry registry = null,
-            QueryHandlerRegistryAsync registryAsync = null,
-            StreamQueryHandlerRegistry streamRegistry = null)
+            QueryHandlerRegistry? registry = null,
+            QueryHandlerRegistryAsync? registryAsync = null,
+            StreamQueryHandlerRegistry? streamRegistry = null)
         {
             var decoratorRegistry = new InMemoryDecoratorRegistry();
             var config = new HandlerConfiguration(

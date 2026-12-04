@@ -29,7 +29,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
         public const string ExceptionMessage = "Fault during stream enumeration";
         public const int ItemsBeforeFault = 2;
 
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
 #pragma warning disable CS1998
         public async IAsyncEnumerable<string> ExecuteAsync(

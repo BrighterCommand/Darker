@@ -4,7 +4,7 @@ namespace Paramore.Darker.Core.Tests.Exported
 {
     public class TestQueryHandler : IQueryHandler<TestQueryA, Guid>
     {
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public Guid Execute(TestQueryA query)
         {

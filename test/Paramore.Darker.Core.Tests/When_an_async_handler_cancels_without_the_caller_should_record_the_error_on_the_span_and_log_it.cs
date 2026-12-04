@@ -49,7 +49,7 @@ namespace Paramore.Darker.Core.Tests
 
             // Act
             // Caught directly: Should.ThrowAsync reports a cancelled task with a new exception, not the one the caller receives
-            OperationCanceledException thrown = null;
+            OperationCanceledException? thrown = null;
             try
             {
                 await processor.ExecuteAsync(new CancellationObservingAsyncQuery(), cancellationToken: TestContext.Current.CancellationToken);

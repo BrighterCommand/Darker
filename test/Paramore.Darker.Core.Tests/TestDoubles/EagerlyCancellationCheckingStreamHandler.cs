@@ -10,7 +10,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     /// </summary>
     internal sealed class EagerlyCancellationCheckingStreamHandler : IStreamQueryHandler<EagerlyCancellationCheckingStreamQuery, string>
     {
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public IAsyncEnumerable<string> ExecuteAsync(EagerlyCancellationCheckingStreamQuery query, CancellationToken cancellationToken = default)
         {

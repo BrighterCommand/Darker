@@ -11,10 +11,10 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     /// </summary>
     internal sealed class LifetimeRecordingDecoratorFactory : IQueryHandlerDecoratorFactory, IQueryHandlerDecoratorFactoryAsync
     {
-        private readonly TeardownEventLog _log;
+        private readonly TeardownEventLog? _log;
         private readonly List<IAmALifetime> _lifetimesSeen = new List<IAmALifetime>();
 
-        public LifetimeRecordingDecoratorFactory(TeardownEventLog log = null) => _log = log;
+        public LifetimeRecordingDecoratorFactory(TeardownEventLog? log = null) => _log = log;
 
         /// <summary>The lifetimes passed to <see cref="Create{T}"/>, in call order.</summary>
         public IReadOnlyList<IAmALifetime> LifetimesSeen => _lifetimesSeen;

@@ -15,7 +15,8 @@ namespace Paramore.Darker.Core.Tests
             // Arrange — Simple factories, and components that can be disposed either way
             var created = new List<IRecordsDisposal>();
             var handlerFactory = new SimpleHandlerFactory(_ => Track(created, new DisposalRecordingAsyncHandler()));
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(type => Track(created, (IQueryHandlerDecorator)Activator.CreateInstance(type)));
+            // Activator.CreateInstance returns null only for Nullable<T>; handlers and decorators are classes.
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(type => Track(created, (IQueryHandlerDecorator)Activator.CreateInstance(type)!));
 
             var registryAsync = new QueryHandlerRegistryAsync();
             registryAsync.Register<DisposalRecordingQuery, DisposalRecordingResult, DisposalRecordingAsyncHandler>();
@@ -41,7 +42,7 @@ namespace Paramore.Darker.Core.Tests
             // Arrange — Simple factories, and components that can be disposed either way
             var created = new List<IRecordsDisposal>();
             var handlerFactory = new SimpleHandlerFactory(_ => Track(created, new DisposalRecordingStreamHandler()));
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(type => Track(created, (IQueryHandlerDecorator)Activator.CreateInstance(type)));
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(type => Track(created, (IQueryHandlerDecorator)Activator.CreateInstance(type)!));
 
             var registryStream = new StreamQueryHandlerRegistry();
             registryStream.Register<DisposalRecordingStreamQuery, DisposalRecordingStreamItem, DisposalRecordingStreamHandler>();
@@ -63,7 +64,7 @@ namespace Paramore.Darker.Core.Tests
             created.ShouldAllBe(c => c.DisposedBy == "DisposeAsync");
         }
 
-        private static T Track<T>(List<IRecordsDisposal> created, T component)
+        private static T Track<T>(List<IRecordsDisposal> created, T component) where T : notnull
         {
             created.Add((IRecordsDisposal)component);
             return component;

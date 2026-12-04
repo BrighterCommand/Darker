@@ -13,5 +13,5 @@ public enum TestState
 public class SpecificationTestState 
 {
     public TestState State { get; set; }
-    public Dictionary<string, object> Bag { get; set; }
+    public Dictionary<string, object> Bag { get; set; } = null!;
 }

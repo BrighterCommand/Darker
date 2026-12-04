@@ -20,7 +20,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     /// <summary>A healthy stream handler wrapped by <see cref="FaultingStreamDecorator{TQuery, TResult}"/>.</summary>
     internal class HandlerWithFaultingStreamDecorator : IStreamQueryHandler<StreamTestQuery, string>
     {
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
 #pragma warning disable CS1998
         [FaultingStream(1)]

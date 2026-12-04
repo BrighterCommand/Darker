@@ -12,9 +12,9 @@ namespace Paramore.Darker.Core.Tests
     {
         private readonly DecoratorInitFaultException _fault = new DecoratorInitFaultException("decorator failed to initialise");
         private readonly List<IQueryHandlerDecorator> _created = new List<IQueryHandlerDecorator>();
-        private IQueryHandler _handler;
-        private RecordingHandlerFactory _handlerFactory;
-        private RecordingDecoratorFactory _decoratorFactory;
+        private IQueryHandler _handler = null!;
+        private RecordingHandlerFactory _handlerFactory = null!;
+        private RecordingDecoratorFactory _decoratorFactory = null!;
 
         [Fact]
         public void When_a_decorator_throws_during_initialisation_on_execute_should_release_the_handler_and_every_created_decorator()
@@ -104,9 +104,10 @@ namespace Paramore.Darker.Core.Tests
                 if (isThrowingDecorator && throwOnCreate)
                     throw _fault;
 
+                // Activator.CreateInstance returns null only for Nullable<T>; handlers and decorators are classes.
                 var decorator = (IQueryHandlerDecorator)(isThrowingDecorator
                     ? Activator.CreateInstance(decoratorType, _fault)
-                    : Activator.CreateInstance(decoratorType));
+                    : Activator.CreateInstance(decoratorType))!;
                 _created.Add(decorator);
                 return decorator;
             });

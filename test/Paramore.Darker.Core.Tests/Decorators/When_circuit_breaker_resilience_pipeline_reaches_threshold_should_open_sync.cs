@@ -39,13 +39,14 @@ namespace Paramore.Darker.Core.Tests.Decorators
 
             // Act — two failing calls reach the threshold and open the circuit
             Should.Throw<InvalidOperationException>(() =>
-                decorator.Execute(query, q => handler.Execute(q), q => null));
+                // The resilience decorator never calls the fallback, so the fallback returns null!.
+                decorator.Execute(query, q => handler.Execute(q), q => null!));
             Should.Throw<InvalidOperationException>(() =>
-                decorator.Execute(query, q => handler.Execute(q), q => null));
+                decorator.Execute(query, q => handler.Execute(q), q => null!));
 
             // Assert — the next call is rejected by the open circuit without invoking the handler
             Should.Throw<BrokenCircuitException>(() =>
-                decorator.Execute(query, q => handler.Execute(q), q => null));
+                decorator.Execute(query, q => handler.Execute(q), q => null!));
             handler.Calls.ShouldBe(2);
         }
     }

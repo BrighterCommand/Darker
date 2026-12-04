@@ -10,7 +10,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     /// </summary>
     internal class QueryConstructingStreamHandler : IStreamQueryHandler<StreamTestQuery, string>
     {
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         [QueryConstructingStream]
         public async IAsyncEnumerable<string> ExecuteAsync(

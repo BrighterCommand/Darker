@@ -17,7 +17,8 @@ namespace Paramore.Darker.Core.Tests
             registry.Register<TestQueryA, Guid, ExplicitInterfaceSyncHandler>();
             var handlerFactory = new SimpleHandlerFactory(_ => new ExplicitInterfaceSyncHandler());
             var configuration = new HandlerConfiguration(
-                registry, handlerFactory, new InMemoryDecoratorRegistry(), new SimpleHandlerDecoratorFactory(_ => null));
+                // The test never needs a decorator instance, so the decorator factory returns null!.
+                registry, handlerFactory, new InMemoryDecoratorRegistry(), new SimpleHandlerDecoratorFactory(_ => null!));
             var queryProcessor = new QueryProcessor(configuration, new InMemoryQueryContextFactory());
 
             // Act

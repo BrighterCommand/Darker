@@ -11,7 +11,7 @@ namespace Paramore.Darker.Extensions.Tests.TestDoubles
     {
         public const string ITEM = "survived-stream-release-and-logging-faults";
 
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public async IAsyncEnumerable<LoggingFaultStreamItem<ReleaseFaultTag>> ExecuteAsync(
             LoggingFaultStreamQuery<ReleaseFaultTag> query, [EnumeratorCancellation] CancellationToken cancellationToken = default)

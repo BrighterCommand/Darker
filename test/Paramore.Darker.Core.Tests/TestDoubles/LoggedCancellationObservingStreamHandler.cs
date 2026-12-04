@@ -12,7 +12,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     /// </summary>
     internal sealed class LoggedCancellationObservingStreamHandler : IStreamQueryHandler<LoggedCancellationObservingStreamQuery, string>
     {
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         [StreamQueryLogging(1)]
         public async IAsyncEnumerable<string> ExecuteAsync(

@@ -36,7 +36,7 @@ namespace Paramore.Darker.Caching.Tests.TestDoubles;
 /// and must not re-invoke the handler.
 /// </remarks>
 public sealed class NullReturningCacheQueryHandlerAsync
-    : QueryHandlerAsync<NullReturningCacheQuery, NullReturningCacheQuery.Result>
+    : QueryHandlerAsync<NullReturningCacheQuery, NullReturningCacheQuery.Result?>
 {
     private readonly HandlerCallCounter _counter;
 
@@ -51,7 +51,7 @@ public sealed class NullReturningCacheQueryHandlerAsync
 
     /// <inheritdoc />
     [CacheableQueryAttributeAsync(1, 60)]
-    public override Task<NullReturningCacheQuery.Result> ExecuteAsync(
+    public override Task<NullReturningCacheQuery.Result?> ExecuteAsync(
         NullReturningCacheQuery query,
         CancellationToken cancellationToken = default)
     {

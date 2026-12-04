@@ -15,7 +15,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     {
         public const string ExceptionMessage = "the handler's own operation timed out";
 
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         [StreamQueryLogging(1)]
         public async IAsyncEnumerable<string> ExecuteAsync(

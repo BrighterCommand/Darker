@@ -25,7 +25,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     /// </summary>
     internal sealed class LoggedFaultingStreamHandler : IStreamQueryHandler<FaultingStreamQuery, string>
     {
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
 #pragma warning disable CS1998
         [StreamQueryLogging(1)]

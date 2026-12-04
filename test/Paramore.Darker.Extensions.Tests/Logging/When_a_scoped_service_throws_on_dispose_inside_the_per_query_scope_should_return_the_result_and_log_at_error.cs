@@ -33,11 +33,12 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             var queryProcessor = services.BuildServiceProvider().GetRequiredService<IQueryProcessor>();
 
             // Act — tearing down the scope disposes the dependency, which throws
-            ThrowingDisposeDependencyResult result = null;
+            // Assigned by the lambda below; Should.NotThrow has run it before the result is read with !.
+            ThrowingDisposeDependencyResult? result = null;
             Should.NotThrow(() => result = queryProcessor.Execute(new ThrowingDisposeDependencyQuery()));
 
             // Assert — the query returns its result
-            result.Value.ShouldBe(ThrowingDisposeDependencyQueryHandler.RESULT);
+            result!.Value.ShouldBe(ThrowingDisposeDependencyQueryHandler.RESULT);
 
             // Assert — the dependency's fault is logged once at Error
             _logs.CapturedLogs

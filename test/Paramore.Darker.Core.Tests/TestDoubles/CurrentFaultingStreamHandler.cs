@@ -19,7 +19,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     /// <summary>Returns a stream whose enumerator throws when Current is read.</summary>
     internal class CurrentFaultingStreamHandler : IStreamQueryHandler<CurrentFaultingStreamQuery, string>
     {
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public IAsyncEnumerable<string> ExecuteAsync(CurrentFaultingStreamQuery query, CancellationToken cancellationToken = default)
             => new CurrentFaultingAsyncEnumerable();

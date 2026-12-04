@@ -36,7 +36,8 @@ namespace Paramore.Darker.Extensions.Tests
             var builder = services.AddDarker();
 
             // Act / Assert
-            Should.Throw<ArgumentNullException>(() => builder.AddResiliencePipelines(null));
+            // Deliberately null: the guard under test must reject it.
+            Should.Throw<ArgumentNullException>(() => builder.AddResiliencePipelines(null!));
         }
 
         [Fact]

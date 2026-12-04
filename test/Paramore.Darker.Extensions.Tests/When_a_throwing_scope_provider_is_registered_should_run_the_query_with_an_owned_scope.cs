@@ -20,11 +20,12 @@ namespace Paramore.Darker.Extensions.Tests
             var scopeProvider = (ThrowingScopeProvider)provider.GetRequiredService<IAmAScopeProvider>();
 
             // Act
-            TrackedQuery.Result result = null;
+            // Assigned by the lambda below; Should.NotThrow has run it before the result is read with !.
+            TrackedQuery.Result? result = null;
             Should.NotThrow(() => result = queryProcessor.Execute(new TrackedQuery()));
 
             // Assert — the Scoped dependency is disposed after the query, so the scope was owned; the provider was never asked
-            result.HandlerDependency.IsDisposed.ShouldBeTrue();
+            result!.HandlerDependency.IsDisposed.ShouldBeTrue();
             scopeProvider.CallCount.ShouldBe(0);
         }
 
@@ -37,11 +38,12 @@ namespace Paramore.Darker.Extensions.Tests
             var scopeProvider = (ThrowingScopeProvider)provider.GetRequiredService<IAmAScopeProvider>();
 
             // Act
-            TrackedQuery.Result result = null;
+            // Assigned by the lambda below; Should.NotThrow has run it before the result is read with !.
+            TrackedQuery.Result? result = null;
             await Should.NotThrowAsync(async () => result = await queryProcessor.ExecuteAsync(new TrackedQuery()));
 
             // Assert — the Scoped dependency is disposed after the query, so the scope was owned; the provider was never asked
-            result.HandlerDependency.IsDisposed.ShouldBeTrue();
+            result!.HandlerDependency.IsDisposed.ShouldBeTrue();
             scopeProvider.CallCount.ShouldBe(0);
         }
 

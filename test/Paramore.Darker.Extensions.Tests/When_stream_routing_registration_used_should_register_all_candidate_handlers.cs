@@ -20,7 +20,7 @@ namespace Paramore.Darker.Extensions.Tests
     {
         private sealed class LegacyStreamHandler : IStreamQueryHandler<ExportedDatedStreamQuery, string>
         {
-            public IQueryContext Context { get; set; }
+            public IQueryContext Context { get; set; } = null!;
 
             public async IAsyncEnumerable<string> ExecuteAsync(
                 ExportedDatedStreamQuery query,
@@ -33,7 +33,7 @@ namespace Paramore.Darker.Extensions.Tests
 
         private sealed class NewStreamHandler : IStreamQueryHandler<ExportedDatedStreamQuery, string>
         {
-            public IQueryContext Context { get; set; }
+            public IQueryContext Context { get; set; } = null!;
 
             public async IAsyncEnumerable<string> ExecuteAsync(
                 ExportedDatedStreamQuery query,

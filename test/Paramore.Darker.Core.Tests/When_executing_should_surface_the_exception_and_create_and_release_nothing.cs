@@ -75,9 +75,9 @@ namespace Paramore.Darker.Core.Tests
         }
 
         private QueryProcessor BuildProcessor(
-            QueryHandlerRegistry registry = null,
-            QueryHandlerRegistryAsync registryAsync = null,
-            StreamQueryHandlerRegistry streamRegistry = null)
+            QueryHandlerRegistry? registry = null,
+            QueryHandlerRegistryAsync? registryAsync = null,
+            StreamQueryHandlerRegistry? streamRegistry = null)
         {
             var decoratorRegistry = new InMemoryDecoratorRegistry();
             var config = new HandlerConfiguration(

@@ -28,7 +28,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     {
         public static readonly string[] Items = { "a", "b" };
 
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         [StreamStepEvent(step: 2)]
         [StreamStepEvent(step: 1)]

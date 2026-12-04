@@ -45,7 +45,7 @@ namespace Paramore.Darker.Core.Tests.Logging
                 using var callerCancellation = new CancellationTokenSource();
 
                 // Act — cancel after the first item, so the handler throws on the next MoveNextAsync
-                OperationCanceledException thrown = null;
+                OperationCanceledException? thrown = null;
                 try
                 {
                     await foreach (var _ in processor.ExecuteStream(new LoggedCancellationObservingStreamQuery(), cancellationToken: callerCancellation.Token))
@@ -67,7 +67,8 @@ namespace Paramore.Darker.Core.Tests.Logging
                     .ShouldHaveSingleItem();
                 cancelled.LogLevel.ShouldBe(LogLevel.Information);
                 cancelled.StructuredArguments.Single(a => a.Key == "ItemCount").Value.ShouldBe(1);
-                logs.ShouldNotContain(e => e.MessageTemplate.Contains("completed"));
+                // Every Darker log call passes a message template, so MessageTemplate is set.
+                logs.ShouldNotContain(e => e.MessageTemplate!.Contains("completed"));
                 logs.ShouldNotContain(e => e.LogLevel == LogLevel.Error);
             }
             finally

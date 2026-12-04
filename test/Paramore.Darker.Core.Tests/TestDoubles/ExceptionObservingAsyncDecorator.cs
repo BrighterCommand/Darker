@@ -8,9 +8,9 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     internal sealed class ExceptionObservingAsyncDecorator<TQuery, TResult> : IQueryHandlerDecoratorAsync<TQuery, TResult>
         where TQuery : IQuery<TResult>
     {
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
-        public Exception Observed { get; private set; }
+        public Exception Observed { get; private set; } = null!;
 
         public void InitializeFromAttributeParams(object[] attributeParams) { }
 

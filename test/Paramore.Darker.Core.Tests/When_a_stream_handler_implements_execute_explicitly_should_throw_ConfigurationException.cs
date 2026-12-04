@@ -15,7 +15,8 @@ namespace Paramore.Darker.Core.Tests
             var streamRegistry = new StreamQueryHandlerRegistry();
             streamRegistry.Register<StreamTestQuery, string, ExplicitInterfaceStreamHandler>();
             var handlerFactory = new SimpleHandlerFactory(_ => new ExplicitInterfaceStreamHandler());
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null);
+            // The test never needs a decorator instance, so the decorator factory returns null!.
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null!);
             var decoratorRegistry = new InMemoryDecoratorRegistry();
             var configuration = new HandlerConfiguration(
                 new QueryHandlerRegistry(), handlerFactory, decoratorRegistry, decoratorFactory,

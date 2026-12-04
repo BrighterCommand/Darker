@@ -30,7 +30,8 @@ namespace Paramore.Darker.Core.Tests
 
             var syncRegistry = new QueryHandlerRegistry();
             var handlerFactory = new SimpleHandlerFactory(_ => new MultiItemStreamHandler());
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null);
+            // The test never needs a decorator instance, so the decorator factory returns null!.
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null!);
             var decoratorRegistry = new InMemoryDecoratorRegistry();
 
             var config = new HandlerConfiguration(
@@ -48,7 +49,7 @@ namespace Paramore.Darker.Core.Tests
             var processor = BuildProcessor();
             using var cts = new CancellationTokenSource();
             var receivedItems = new List<string>();
-            OperationCanceledException caughtException = null;
+            OperationCanceledException? caughtException = null;
 
             // Act — WithCancellation flows the token into the handler via [EnumeratorCancellation]
             try

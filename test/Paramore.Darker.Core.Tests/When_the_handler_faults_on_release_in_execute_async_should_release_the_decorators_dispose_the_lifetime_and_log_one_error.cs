@@ -26,7 +26,7 @@ namespace Paramore.Darker.Core.Tests
             var handlerFault = new InvalidOperationException("handler release failed asynchronously");
             var lifetimeItem = new RecordingScope();
             var created = new List<IRecordsAsyncDisposal>();
-            var processor = AsyncProcessor<HandlerFaultsTag>(handlerFault, new Exception[] { null, null }, lifetimeItem, created);
+            var processor = AsyncProcessor<HandlerFaultsTag>(handlerFault, new Exception?[] { null, null }, lifetimeItem, created);
 
             // Act
             var result = await processor.ExecuteAsync(new AsyncReleaseFaultQuery<HandlerFaultsTag>(), cancellationToken: TestContext.Current.CancellationToken);
@@ -88,7 +88,7 @@ namespace Paramore.Darker.Core.Tests
 
             Func<Type, IQueryHandler> createHandler = _ => Track(created, new StreamReleaseFaultHandler<StreamHandlerFaultsTag>(handlerFault));
             var handlerFactory = new LifetimeAttachingHandlerFactory(createHandler, lifetimeItem);
-            var decoratorFactory = DecoratorFactory(new Exception[] { null, null }, created);
+            var decoratorFactory = DecoratorFactory(new Exception?[] { null, null }, created);
 
             var registryStream = new StreamQueryHandlerRegistry();
             registryStream.Register<StreamReleaseFaultQuery<StreamHandlerFaultsTag>, StreamReleaseFaultItem<StreamHandlerFaultsTag>,
@@ -118,7 +118,7 @@ namespace Paramore.Darker.Core.Tests
         }
 
         private static QueryProcessor AsyncProcessor<TTag>(
-            Exception handlerFault, Exception[] decoratorFaults, RecordingScope lifetimeItem, List<IRecordsAsyncDisposal> created)
+            Exception handlerFault, Exception?[] decoratorFaults, RecordingScope lifetimeItem, List<IRecordsAsyncDisposal> created)
         {
             Func<Type, IQueryHandler> createHandler = _ => Track(created, new AsyncReleaseFaultHandler<TTag>(handlerFault));
             var handlerFactory = new LifetimeAttachingHandlerFactory(createHandler, lifetimeItem);
@@ -135,14 +135,15 @@ namespace Paramore.Darker.Core.Tests
         }
 
         // Hands each decorator the next fault in order of creation (null means it releases cleanly).
-        private static SimpleHandlerDecoratorFactory DecoratorFactory(Exception[] faults, List<IRecordsAsyncDisposal> created)
+        private static SimpleHandlerDecoratorFactory DecoratorFactory(Exception?[] faults, List<IRecordsAsyncDisposal> created)
         {
             var next = 0;
             return new SimpleHandlerDecoratorFactory(type =>
-                Track(created, (IQueryHandlerDecorator)Activator.CreateInstance(type, new object[] { faults[next++] })));
+                // Activator.CreateInstance returns null only for Nullable<T>; handlers and decorators are classes.
+                Track(created, (IQueryHandlerDecorator)Activator.CreateInstance(type, new object?[] { faults[next++] })!));
         }
 
-        private static T Track<T>(List<IRecordsAsyncDisposal> created, T component)
+        private static T Track<T>(List<IRecordsAsyncDisposal> created, T component) where T : notnull
         {
             created.Add((IRecordsAsyncDisposal)component);
             return component;

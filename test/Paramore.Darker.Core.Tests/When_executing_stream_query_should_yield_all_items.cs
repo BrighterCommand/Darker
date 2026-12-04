@@ -14,7 +14,8 @@ namespace Paramore.Darker.Core.Tests
             // Wire up with the reused async factories (as per ADR §5 — stream handlers reuse async factory).
             var syncRegistry = new QueryHandlerRegistry();
             var handlerFactory = new SimpleHandlerFactory(_ => new MultiItemStreamHandler());
-            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null);
+            // The test never needs a decorator instance, so the decorator factory returns null!.
+            var decoratorFactory = new SimpleHandlerDecoratorFactory(_ => null!);
             var decoratorRegistry = new InMemoryDecoratorRegistry();
 
             var config = new HandlerConfiguration(

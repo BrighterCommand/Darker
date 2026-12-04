@@ -16,7 +16,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
     {
         public Guid Id { get; init; }
 
-        public string Name { get; init; }
+        public string Name { get; init; } = null!;
 
         internal sealed class Result
         {

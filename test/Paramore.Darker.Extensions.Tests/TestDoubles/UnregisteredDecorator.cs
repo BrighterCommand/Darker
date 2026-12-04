@@ -6,7 +6,7 @@ namespace Paramore.Darker.Extensions.Tests.TestDoubles
     public sealed class UnregisteredDecorator<TQuery, TResult> : IQueryHandlerDecorator<TQuery, TResult>
         where TQuery : IQuery<TResult>
     {
-        public IQueryContext Context { get; set; }
+        public IQueryContext Context { get; set; } = null!;
 
         public void InitializeFromAttributeParams(object[] attributeParams) { }
 

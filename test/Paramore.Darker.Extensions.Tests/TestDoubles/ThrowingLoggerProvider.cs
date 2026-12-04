@@ -22,12 +22,12 @@ namespace Paramore.Darker.Extensions.Tests.TestDoubles
 
         private sealed class ThrowingLogger(LogLevel throwAt, Func<bool> armed) : ILogger
         {
-            public IDisposable BeginScope<TState>(TState state) => null;
+            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
 
             public bool IsEnabled(LogLevel logLevel) => true;
 
-            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception exception,
-                Func<TState, Exception, string> formatter)
+            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+                Func<TState, Exception?, string> formatter)
             {
                 if (armed() && logLevel == throwAt)
                     throw new InvalidOperationException("the logging provider failed");

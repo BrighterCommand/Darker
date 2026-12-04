@@ -13,14 +13,14 @@ namespace Paramore.Darker.Extensions.Tests
     {
         private sealed class LegacyHandler : IQueryHandler<ExportedDatedQuery, string>
         {
-            public IQueryContext Context { get; set; }
+            public IQueryContext Context { get; set; } = null!;
             public string Execute(ExportedDatedQuery query) => "legacy";
             public string Fallback(ExportedDatedQuery query) => throw new NotImplementedException();
         }
 
         private sealed class NewHandler : IQueryHandler<ExportedDatedQuery, string>
         {
-            public IQueryContext Context { get; set; }
+            public IQueryContext Context { get; set; } = null!;
             public string Execute(ExportedDatedQuery query) => "new";
             public string Fallback(ExportedDatedQuery query) => throw new NotImplementedException();
         }
