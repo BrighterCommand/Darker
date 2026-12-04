@@ -21,13 +21,13 @@ namespace Paramore.Darker.Testing
         }
 
         /// <summary>Gets the query context supplied by the most recent <see cref="Execute{TResponse}"/> or <see cref="ExecuteAsync{TResponse}"/> call, or null if none was provided.</summary>
-        public IQueryContext LastProvidedContext { get; private set; }
+        public IQueryContext? LastProvidedContext { get; private set; }
 
         public IEnumerable<IQuery> GetExecutedQueries() => _executedQueries;
 
         public IEnumerable<T> GetExecutedQueries<T>() => _executedQueries.Where(q => q is T).Cast<T>();
 
-        public TResponse Execute<TResponse>(IQuery<TResponse> query, IQueryContext queryContext = null)
+        public TResponse Execute<TResponse>(IQuery<TResponse> query, IQueryContext? queryContext = null)
         {
             LastProvidedContext = queryContext;
             _executedQueries.Add(query);
@@ -41,16 +41,16 @@ namespace Paramore.Darker.Testing
             }
 
             if (!_results.ContainsKey(queryType))
-                return default(TResponse);
+                return default(TResponse)!;
 
             var result = _results[queryType].Where(r => r.Key(query)).Select(r => r.Value).FirstOrDefault();
             if (result == null)
-                return default(TResponse);
+                return default(TResponse)!;
 
             return (TResponse)result(query);
         }
 
-        public Task<TResponse> ExecuteAsync<TResponse>(IQuery<TResponse> query, IQueryContext queryContext = null, CancellationToken cancellationToken = default(CancellationToken))
+        public Task<TResponse> ExecuteAsync<TResponse>(IQuery<TResponse> query, IQueryContext? queryContext = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             return Task.FromResult(Execute(query, queryContext));
         }
@@ -58,7 +58,7 @@ namespace Paramore.Darker.Testing
 #pragma warning disable CS1998
         public async IAsyncEnumerable<TResponse> ExecuteStream<TResponse>(
             IStreamQuery<TResponse> query,
-            IQueryContext queryContext = null,
+            IQueryContext? queryContext = null,
             [EnumeratorCancellation] CancellationToken cancellationToken = default)
 #pragma warning restore CS1998
         {
