@@ -35,7 +35,7 @@ namespace Paramore.Darker.Extensions.DependencyInjection
     internal sealed class AdoptionDiagnostics
     {
         private readonly ConcurrentDictionary<string, byte> _reported = new();
-        private ILogger _logger;
+        private ILogger? _logger;
 
         public void WarnOnce(string reason, string message)
         {
