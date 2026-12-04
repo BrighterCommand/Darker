@@ -34,6 +34,10 @@ namespace Paramore.Darker.Policies.Handlers
                 _logger.LogInformation("Executing async query with fallback handling");
                 return await next(query, cancellationToken).ConfigureAwait(false);
             }
+            catch (OperationCanceledException) when (Context.CallerCancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
             catch (Exception ex)
             {
                 if (!_exceptionTypes.Any() || _exceptionTypes.Contains(ex.GetType()))
