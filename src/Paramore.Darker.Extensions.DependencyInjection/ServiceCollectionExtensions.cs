@@ -73,8 +73,8 @@ namespace Paramore.Darker.Extensions.DependencyInjection
             ServiceCollectionDecoratorRegistry decoratorRegistry,
             DarkerOptions options)
         {
-            var loggerFactory = provider.GetService<ILoggerFactory>();
-            ApplicationLogging.LoggerFactory = loggerFactory!; // null when the host registers no logging: see #430
+            var loggerFactory = provider.GetService<ILoggerFactory>() ?? NullLoggerFactory.Instance;
+            ApplicationLogging.LoggerFactory = loggerFactory;
 
             var scopeProvider = provider.GetService<IAmAScopeProvider>();
             var affinityRegistration = provider.GetService<ScopeAffinityRegistration>();
