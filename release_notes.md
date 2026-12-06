@@ -7,6 +7,10 @@ refreshes those sections.
 
 ## Master
 
+### Async query fallback respects caller cancellation (#427)
+
+When the caller cancels an async query and the handler throws `OperationCanceledException` (including `TaskCanceledException`), `[FallbackPolicyAttributeAsync]` now propagates the cancellation even when the exception type is explicitly listed. Code that relied on receiving a fallback result after cancelling should handle cancellation at the call site. A timeout inside a policy or handler still follows the configured fallback rules while the caller's token is active.
+
 ### Validate query pipelines when the host starts (spec 016, #305)
 <!-- spec: 016-pipeline_validation -->
 
