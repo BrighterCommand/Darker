@@ -12,6 +12,7 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
             CancellationToken cancellationToken = default)
         {
             Context.Bag.Add("executed", true);
+            cancellationToken.ThrowIfCancellationRequested();
             throw new InvalidOperationException("trigger fallback");
         }
 
