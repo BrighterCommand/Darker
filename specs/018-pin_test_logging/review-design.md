@@ -4,141 +4,95 @@
 **Threshold**: 60
 **Verdict**: NEEDS WORK
 
-4 findings at or above threshold 60. Address these before approving.
+2 findings at or above threshold 60. Address these before approving.
 
 ## Findings
 
-### 1. Pre-binding by reflection on the internal `PipelineBuilder`1` breaks testing.md's no-coupling rule, and a public route was set aside (Score: 72)
+### 1. Moving the ambient-probe tests onto the shared buffer breaks a per-container assertion, so "No assertion changes" cannot hold (Score: 72)
 
-testing.md says the rules in *Test Scope and Isolation*, *Narrow and deep* and *No InternalsVisibleTo* "all forbid the same one thing — coupling a test to the module's implementation details". It also says "It should be possible to refactor implementation details, without breaking tests." The plan resolves ``Paramore.Darker.PipelineBuilder`1`` by its string name from a test project, closes it, and runs its class constructor. That is a direct dependency on an internal type. It is worse than `InternalsVisibleTo`, because no compiler checks it. If `PipelineBuilder<TResult>` is renamed or moved to another namespace, which is a purely internal refactor, the module initializer throws and the whole of `Extensions.Tests` stops working. The ADR admits the coupling ("couples one helper in one file to one internal type name") and treats the loud failure as the mitigation. testing.md accepts no such exception. Under its own rule, the only honest options are to make the type public and record the widening, or to reach the behaviour through existing exports. NFR1 rules out the first. For the second, the ADR itself names a public-surface route: a warm-up query through the public `QueryProcessor`, which closes `PipelineBuilder<TResult>` without naming it. The ADR rejects that route for convenience: it "would need a handler and registry for each type, and it would write log entries at module load". With NFR1 and testing.md pulling against each other, this is a requirements conflict. The ADR resolves it silently in favour of the internal route.
+The ADR moves `TestDoubles/AmbientProbeScenario` and every adoption-warning test onto the shared factory: "replace `AddLogging(b => b.AddProvider(...))` with `services.AddSingleton<ILoggerFactory>(Initializer.Factory)` and read through the fixture". It also promises, under NFR2, "No assertion changes", and lists "Every assertion" as deliberately unchanged.
 
-**Evidence**: ADR:247 ("resolves ``typeof(QueryProcessor).Assembly.GetType("Paramore.Darker.PipelineBuilder`1", throwOnError: true)``"); ADR:298-300 (warm-up query rejected); ADR:302-304; ADR:354. testing.md:109-113 and 137-142. `src/Paramore.Darker/PipelineBuilder.cs:16` (`internal sealed class PipelineBuilder<TResult>`).
+`When_two_containers_share_the_misconfiguration_should_log_one_warning_in_each` builds two scenarios in one fact. It then asserts that each container's own provider saw exactly one Warning:
 
-**Recommendation**: Pre-bind through the public surface. Run one warm-up `Execute`/`ExecuteAsync`/`ExecuteStream` per listed result type through a `QueryProcessor` built with the `Simple*`/`InMemory*` doubles. The loggers have just been pinned to the shared factory, so any entries go to a buffer that every reader clears first. Alternatively, raise the NFR1-versus-testing.md conflict in requirements and get an explicit decision there. Do not record it as a "departure from Brighter".
+```csharp
+first.Logs.Snapshot().Count(e => e.LogLevel == LogLevel.Warning).ShouldBe(1);
+second.Logs.Snapshot().Count(e => e.LogLevel == LogLevel.Warning).ShouldBe(1);
+```
 
----
+The test exists to prove that "the latch belongs to the container, so neither silences the other". Once both containers write to `Initializer.Factory`, there is one buffer, and both containers' warnings land in it. Giving each scenario a fresh provider on the shared factory does not help either, because every provider on that factory receives every entry. So `first.Logs` would see 2.
 
-### 2. The reason the three pipeline-validation tests stay serialised is false; they can leave the collection (Score: 68)
+The only assertions the new route allows are:
+- a total of 2, which is weaker: 2/0 would also pass; or
+- a check after each run, followed by a `Clear()`, which restructures the test.
 
-The collection table keeps a test that "captures through a host whose factory can become the global (the three pipeline-validation tests)". The stated reason is "Static loggers of parallel tests could bind to that host's factory and write into its capture". A host's factory becomes the global only through `BuildQueryProcessor`, which runs only when `IQueryProcessor` is resolved. None of the three hosts resolves it:
-- `DarkerValidationHostedService` calls `_provider.ValidateAll()`.
-- `ValidateAll` resolves only `IAmAPipelineValidator`, `DecoratorOrderingRule` and `ServiceRegistrationSnapshot`.
-- The logger the tests assert on is the injected `ILogger<DarkerValidationHostedService>`.
+Either one is a change NFR2 forbids, or at least must call out. The ADR does not mention it.
 
-So no static logger can ever bind to these hosts' factories. Two of the three also filter their provider to the hosted-service category, so nothing else could reach their capture even if it tried. The ADR moves 10 other `PipelineValidation` host tests, built the same way, out of the collection. That makes this a self-contradiction, not a judgement call. It also means:
-- FR6 and AC5 fail for these three tests: they keep the collection although the logging global was their only reason.
-- NFR4 is understated: 27 files can leave, not 24.
-- The FR3 bullet presents a carve-out instead of flagging that FR3 ("Every log-asserting test captures through the pinned factory") is not met for these tests.
+The root cause is a claim in *Why register the shared factory in capturing containers*: "Its warnings reach the capture only if the container's factory is the shared factory". That claim over-states the case. `AdoptionDiagnostics` creates its logger lazily, at its first warning, from the global. `BuildQueryProcessor` has just set that global to the container's own factory. These tests stay in the serialised collection anyway, so nothing can re-point the global in between. Per-container capture works for them today, and would keep working. What forces the move is FR3's first sentence ("Every log-asserting test captures through the pinned factory"), whose only exception is a host-injected `ILogger<T>`.
 
-**Evidence**: ADR:47, 160, 288. `src/Paramore.Darker.Extensions.DependencyInjection/DarkerValidationHostedService.cs:52,73`; `PipelineValidationExtensions.cs:96-110`; `ServiceCollectionExtensions.cs:31,76-77` (the only place the global is set); `test/.../PipelineValidation/When_validation_finds_only_warnings_should_log_them_and_start.cs` (`AddFilter<CapturingLoggerProvider>((category, _) => category == HOSTED_SERVICE_CATEGORY)`).
+So this is a conflict between FR3 and NFR2, and the ADR does not raise it.
 
-**Recommendation**: Remove row 2 of the collection table. Move the three tests to the "No" row, or give a real, verified reason they must stay. Update the 24/17/25 counts, NFR4, the Positive bullet and the "unchanged" list. Either reword FR3's discharge to cover injected `ILogger<T>` loggers, which never pass through the global, or flag FR3 for amendment in requirements.
+**Evidence**:
+- `test/Paramore.Darker.Extensions.Tests/When_queries_reach_the_probe_together_should_log_the_warning_once.cs:78-91`.
+- `TestDoubles/AmbientProbeScenario.cs:34-36,83-85`, where `Logs` is a per-scenario `CapturingLoggerProvider` added through `AddLogging`.
+- `src/Paramore.Darker.Extensions.DependencyInjection/AdoptionDiagnostics.cs:44-48`, where the logger is created lazily from the global.
+- ADR:53, ADR:290, ADR:311, ADR:332.
+- requirements.md:47 (FR3) and :56 (NFR2).
 
----
-
-### 3. "Met in part" for FR6 and NFR3 is not squared with the requirements or the ACs (Score: 62)
-
-The Scope section declares FR6 and NFR3 "met in part", but does not say whether the requirements should be amended or whether an acceptance criterion now fails.
-- **AC5** requires that "Anything that stays carries a comment saying why", and FR6 says "the reason is recorded next to it". The ADR records the reason only once, in the collection's doc comment. The 25 + 2 files that stay get no comment of their own, apart from the tag doubles.
-- **NFR3/AC8** require the suites to pass "with parallelisation enabled and in any order". Read plainly, the design meets this, because serialised collections still run with parallelisation enabled. Calling it "met in part" leaves a reader unsure whether AC8 passes.
-- **FR6** asks that tests "no longer need a unique result type". The ADR replaces that workaround with a hand-kept pre-bind list and keeps every tag.
-
-The requirements and the ADR now disagree, and the ADR does not say which one changes.
-
-**Evidence**: ADR:50 ("FR6 … met in part"), ADR:54 ("NFR3 … met in part"), ADR:263. requirements.md:50, 57, 85, 88.
-
-**Recommendation**: Decide which document changes. Either amend FR6, NFR3, AC5 and AC8 in requirements.md to state what is now true (capturing tests stay serialised because they share a buffer, and the reason lives in the collection doc comment), or add a one-line reason comment to each file that stays. Then remove "met in part" and state what is met.
+**Recommendation**: Choose one, and record it.
+- (a) Amend FR3 so that a non-static logger read lazily from the global (`AdoptionDiagnostics`) may keep per-container capture in a serialised test. Then drop `AmbientProbeScenario` and the six adoption files from the re-routing, and correct the sentence at ADR:311.
+- (b) Keep the re-route, but name this test as one whose assertions are restructured, say how its per-container claim is kept, and stop saying "No assertion changes".
 
 ---
 
-### 4. The ADR overrides a test convention in Accepted ADR 0026 without saying so (Score: 60)
+### 2. The reason the ADR gives for keeping the Core.Tests tag generics is not true, and the comment already on them says the opposite (Score: 62)
 
-ADR 0026 is Accepted. Its Implementation Approach sets this convention: "Tests that build a host or a provider with real logging carry `[Collection("DarkerHostBootstrap")]`". It also places the `throwOnError` host test "in the DarkerHostBootstrap collection". ADR 0028 removes the collection from 10 `PipelineValidation` files that build a real `Host.CreateApplicationBuilder()` host, including `When_validation_finds_an_error_and_throw_on_error_is_true_should_fail_host_start`. ADR 0028 cites 0026 only for its disposal rule, and says 0026 "refer[s] to it by that name". It never says that it supersedes 0026's membership rule. adr_frontmatter.md requires a partial supersession to be noted in prose.
+Step 1 says the `AsyncReleaseFault*` / `StreamReleaseFault*` tag doubles stay, and that they get a comment saying "they keep each test's pipeline apart in the shared buffer, not apart from another factory". The Negative bullet and the FR6 bullet say the same ("The `Core.Tests` tags were never a binding workaround").
 
-**Evidence**: docs/adr/0026-lifetime-scope-validation.md:352, 368. ADR 0028:164, 263, 276, 393.
+The only test that uses them does not rely on the tag to separate entries:
+- It picks out its entries by exception identity: `ErrorsFor(fault)` filters on `ReferenceEquals(e.Exception, fault)`, and the three-fault fact filters on `faults.Any(f => ReferenceEquals(e.Exception, f))`.
+- Its message assertions use `nameof(AsyncReleaseFaultHandler<HandlerFaultsTag>)`, which is `"AsyncReleaseFaultHandler"` whatever the tag is.
 
-**Recommendation**: In Scope, add a bullet saying that this ADR replaces the collection-membership convention in 0026's Implementation Approach, and that 0026's rule against disposing a real `ILoggerFactory` still holds. Mention the same in References. Consider adding a one-line forward note to 0026.
+ADR Alternative 4 cites this same filter as Core.Tests' way of sharing a buffer.
 
----
+The tag classes also already carry a comment that gives the binding reason the ADR denies: "Closed over a tag type, the query, result and item types are distinct per fact, so the static per-TResult logger in the pipeline is not shared between facts." That comment came in with commit ba340b7, which introduced the tags.
 
-### 5. The ADR gives two different answers on whether unique result types are removed (Score: 50)
+Under the pinned design, Core.Tests has one factory and never re-points it, so that binding reason is gone. FR6/AC5 keep a tag only "where a test needs a closed type of its own", and this test does not. The ADR would add a false comment next to a contradicting one, and keep a workaround that FR6 says to remove.
 
-The Scope section and Consequences both say that no unique result type is removed, and that "The Core.Tests tags were never a binding workaround in a project with one factory." Implementation step 1 then tells the implementor to "Check the history of the `AsyncReleaseFault*` and `StreamReleaseFault*` tag doubles. Collapse them only if logger binding was their sole reason." The ADR states a conclusion and also leaves the same question open as an investigation.
+**Evidence**:
+- ADR:50, 273, 329, 360, 381.
+- `test/Paramore.Darker.Core.Tests/When_the_handler_faults_on_release_in_execute_async_should_release_the_decorators_dispose_the_lifetime_and_log_one_error.cs:41-43,69-77,152-154`.
+- `test/Paramore.Darker.Core.Tests/TestDoubles/HandlerFaultsTag.cs`, `EveryComponentFaultsTag.cs` and `StreamHandlerFaultsTag.cs` (the existing comment).
+- requirements.md:50 and :86.
 
-**Evidence**: ADR:50, 326, 357.
+**Recommendation**:
+- Either remove the Core.Tests tags in step 1, as the binding workaround FR6 retires (no assertion changes, because `nameof` drops the type arguments), and correct "No existing unique result type is removed";
+- or give a reason that is true and verified, and say that it replaces the existing tag comment.
 
-**Recommendation**: Settle it during design. Either check the history now and drop step 1's conditional, or turn the Consequences sentence into an open item.
-
----
-
-### 6. The failure-mode claim for a throwing module initializer is inaccurate (Score: 40)
-
-The ADR says that if a listed type's initializer throws, "Every test in the assembly then fails with that exception". An xunit.v3 test project is an executable, so its module initializer runs before `Main`. A throw there ends the process. The runner reports a crash or a load failure, not per-test failures. In the AspNetCore process, `Extensions.Tests`' initializer runs at the first use of one of its types, for example `CapturingLoggerProvider` in the two adoption tests. There it would surface as a `TypeInitializationException` inside whichever test triggered it.
-
-**Evidence**: ADR:228, 304.
-
-**Recommendation**: Restate the claim: the test process fails to start, which is still loud. Add the cross-assembly case, where it is the first test touching an `Extensions.Tests` type that fails.
+Either way, correct the Negative bullet and the FR6 bullet.
 
 ---
 
-### 7. The decision table does not justify the AspNetCore pin (Score: 40)
+### 3. The round-1 correction batch carries no readability measurements (Score: 35)
 
-The decision table asks two questions. `Extensions.AspNetCore.Tests` answers "No" to the first: it asserts on no static logger. Its only capture is `AdoptionDiagnostics`, which the ADR routes through container registration. By the ADR's own rule ("A project that captures nothing gains nothing from a pin, because its hosts re-point the global anyway"), the pin there buys nothing beyond NFR5 consistency. The table still says "Needs: Pin only" as though the two questions produced that answer. Separately, the two AspNetCore capture tests use `Extensions.Tests`' `CapturingLoggerProvider`. That makes them the trigger for `Extensions.Tests`' initializer, including its reflection pre-binds, running in the AspNetCore process. The Risks row covers the general case, but not that these two tests are where it happens.
+documentation.md § *Correcting an ADR* says: "Measure a batch of corrections … Run *Measure the readability* … at both ends of the batch, and put both figures in the commit message." Commit e018110 rewrote 75 lines of the ADR and touched 0026. Its message lists the issues it worked, but gives no figures. The current document measures well (129 blocks, none over 150 words, longest 118), so this is a process gap, not a readability defect.
 
-**Evidence**: ADR:147, 153, 366. `When_queries_run_inside_a_request_…cs:7,22` (`using Paramore.Darker.Extensions.Tests.Logging; new CapturingLoggerProvider()`).
+**Evidence**: `git show e018110` (commit message); `.agent_instructions/documentation.md:235-238, 305-308`.
 
-**Recommendation**: State that the AspNetCore pin exists for NFR5 consistency. Note in the Risks row that the two capture tests trigger `Extensions.Tests`' initializer.
-
----
-
-### 8. Several survey counts are inaccurate or counted on different bases (Score: 35)
-
-- "24 files via `LoggerCaptureFixture`" in `Core.Tests`: 24 files mention it, but one is `LoggerCaptureFixture.cs` itself, so 23 test files use it.
-- `Extensions.Diagnostics.Tests`, "Yes, 6 host files": 6 files call `AddDarker`, but only 1 resolves `IQueryProcessor`, and resolving it is the only thing that re-points the global.
-- `Validation.*`, "1 host file each": each project has 2 `AddDarker` files, of which 1 resolves `IQueryProcessor`.
-
-So the Diagnostics row and the Validation rows count different things. The other numeric claims check out: 42/9 members, 17/7 leaving, 111 `AddDarker` files, 5 files and 7 types, 18 Caching hosts, the project references, and the two folders with no project file.
-
-**Evidence**: ADR:145, 149, 150.
-
-**Recommendation**: Count every row on one basis, files that resolve `IQueryProcessor`, and correct 24 to 23.
+**Recommendation**: Put the before/after figures in the commit that works this round.
 
 ---
 
-### 9. The Context opening and the problem section carry type names and citations inside argument prose (Score: 30)
+### 4. NFR4 is asserted by construction and never measured (Score: 30)
 
-Context opens with `static readonly ILogger` and `ApplicationLogging.LoggerFactory` before the reader learns the problem: log-asserting tests pass or fail depending on test order. The problem section's mechanism paragraph puts two `file:line` citations into argument prose (`ApplicationLogging.cs:7`, `ServiceCollectionExtensions.cs:76-77`). documentation.md puts citation density in Implementation Approach.
+NFR4 says that removing serialisation "should keep the wall-clock time … the same or lower it". The ADR discharges it with "27 test files move from serialised to parallel execution, and no test moves the other way". The stability check in step 5 runs the suites repeatedly, but records no timings. The design also adds work to every run:
+- the shared factory now passes Debug and above;
+- every bound logger in every parallel test writes to the fixture's provider.
 
-**Evidence**: ADR:25, 81, 83.
+**Evidence**: ADR:55, 338, 358.
 
-**Recommendation**: Open Context with the symptom in user terms. Move the citations to Implementation Approach, or to the Where-each-type-is-touched table.
-
----
-
-### 10. Roles table: the classifiers do not match the prose, and one row names a line of code as its type (Score: 25)
-
-The prose says "`Initializer` decides where loggers bind", but its classifier lists only knowing and doing. The "Routes container-resolved logging" row gives a line of code, `services.AddSingleton<ILoggerFactory>(Initializer.Factory)`, as its Type.
-
-**Evidence**: ADR:212, 216, 219.
-
-**Recommendation**: Either add **deciding** to `Initializer`'s classifier or reword the prose. Name the role's holder as "each capturing host test" and put the line of code under Responsibilities.
+**Recommendation**: In step 5, record the wall-clock time of each affected project before and after.
 
 ---
-
-Verified as correct, so no finding:
-- Both mermaid diagrams render with mmdc@11 (exit 0, SVG produced). The sequence diagram, rendered to PNG at 1600px wide, reads clearly.
-- No HTML entities in the file (count 0).
-- Headings match the 0026 and 0027 skeleton in wording, order and nesting.
-- Frontmatter: `id` matches the file name, status matches the body, the tags come from the taxonomy, and the index is regenerated.
-- No references to participants in the authoring conversation, and no references to ephemeral state.
-- Technical claims that hold:
-  - `LoggerFactory.AddProvider` adds the provider to loggers it already created, and there is no remove.
-  - `LoggerFilterOptions` defaults pass Trace and above, and `AddLogging` passes Information and above.
-  - An instance registered with `AddSingleton` is not disposed by the container.
-  - `AdoptionDiagnostics` reads the global lazily (line 46).
-  - `DarkerValidationHostedService` takes an `ILogger<T>`.
-  - The seven pre-bind types, the five excluded override types, and the claim that `Core.Tests` has no `AddDarker` call and no assignment to the global outside the fixture.
-- No release-notes section is needed, because nothing outside the tests changes.
 
 ## Summary
 
@@ -146,8 +100,48 @@ Verified as correct, so no finding:
 |-------------|-------|
 | 90-100 (Critical) | 0 |
 | 70-89 (High) | 1 |
-| 50-69 (Medium) | 4 |
-| 0-49 (Low) | 5 |
+| 50-69 (Medium) | 1 |
+| 0-49 (Low) | 2 |
 
-**Total findings**: 10
-**Findings at or above threshold (60)**: 4
+**Total findings**: 4
+**Findings at or above threshold (60)**: 2
+
+Verified as correct, so no finding:
+- **Diagrams.** Both mermaid blocks render with mmdc@11 (exit 0, SVG produced). Entity count is 0. The diagrams agree with the corrected prose: AspNetCore is "pin only", and no pipeline-validation serialisation is implied.
+- **Headings.** They match the 0026 skeleton in wording, order and nesting.
+- **Citations.** `file:line` references appear only in Implementation Approach, and the line ranges are accurate.
+- **Tone.** There are no references to participants in the authoring conversation, and none to review rounds.
+- **Frontmatter.** It is valid, and the index row matches the summary. No release notes are needed.
+- **Collection counts.**
+  - 42/9 members in total.
+  - Extensions.Tests stay: 9 `Logging/` files (5 capture + 3 throwing + #430), 6 adoption files and 7 `AmbientProbeScenario` users, making 22.
+  - Extensions.Tests leave: 13 `PipelineValidation` and 7 others, making 20 (17 host-only + 3 PV capture).
+  - AspNetCore: 7 leave and 2 stay.
+- **Every leaver meets a "No" row.**
+  - None resolves `IQueryProcessor` with a real factory and then disposes it. The 7 non-PV leavers and the AspNetCore leavers register `NullLoggerFactory.Instance` or no logging, and the PV hosts are left undisposed.
+  - None touches `QueryLoggingJsonOptions`, `DarkerActivitySource` or `DarkerMeter`.
+  - Extensions.Tests has no mutable statics.
+  - The 3 PV capture tests never resolve `IQueryProcessor`.
+- **Other numbers.**
+  - 23 Core.Tests fixture users (24 files, less the fixture itself).
+  - Files resolving `IQueryProcessor`: Caching 18, Diagnostics 1, Validation.* 1 each, Validation.Tests 0.
+  - The fixture is the only place Core.Tests assigns the global.
+  - AspNetCore runs three extra providers per run (two files, one of them a two-row theory).
+- **Tag doubles.** The `LoggingFault*` and `DebugLogFault*` tag doubles exist, and `DebugLogFaultQuery` carries the comment the ADR cites.
+- **C5.** The reflection use stays inside C5's bounds: initializer only, `throwOnError: true`, recorded in testing.md in step 4.
+- **ADR 0026.** Its forward note is consistent with 0028 and keeps the no-dispose rule. 0026 stays Accepted, as a partial supersession requires.
+
+## Round-1 findings
+
+| # | Finding | Status |
+|---|---------|--------|
+| 1 | Internal `PipelineBuilder` by reflection | Holds: covered by C5, with FR7/step 4 recording it in testing.md |
+| 2 | Pipeline-validation tests wrongly serialised | Holds: they move to a "No" row; 27 = 20 + 7, verified |
+| 3 | "Met in part" for FR6/NFR3 | Holds: requirements amended (FR6, NFR3, AC5, AC8) and the ADR states what is met |
+| 4 | Override of 0026's convention unstated | Holds: Scope bullet, References entry and the 0026 forward note |
+| 5 | Two answers on whether tags are removed | Holds for consistency, but the single answer it chose rests on a false reason (new finding 2) |
+| 6 | Failure mode of a throwing initializer | Holds: the process fails to start; a referencing process gets `TypeInitializationException` |
+| 7 | AspNetCore pin unjustified | Holds: "Pin only, for NFR5 consistency", and the Risks row names the two triggering tests |
+| 8 | Counts on mixed bases | Holds: 23 fixture users, and every row counts files that resolve `IQueryProcessor` |
+| 9 | Context opening and citations in prose | Holds: Context opens with the symptom, and the citations moved to Implementation Approach |
+| 10 | Roles table classifier and type cell | Holds: **deciding** added; the role holder is "Each capturing host test" |

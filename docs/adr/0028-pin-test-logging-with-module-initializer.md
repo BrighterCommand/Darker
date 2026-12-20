@@ -5,7 +5,7 @@ status: Proposed
 author:
   - "Ian Cooper"
 created: 2026-12-20
-summary: "Core.Tests, Extensions.Tests and Extensions.AspNetCore.Tests each get a Brighter-style Initializer whose [ModuleInitializer] sets ApplicationLogging.LoggerFactory to one shared factory; Extensions.Tests also pre-binds its seven log-asserted closed types with RunClassConstructor, resolving the internal PipelineBuilder by name. Capturing tests attach to the shared factory, register it as their container's ILoggerFactory, and stay in the DarkerHostBootstrap collection because they share a buffer, while 27 test files that neither read the shared buffer nor override the global leave it."
+summary: "Core.Tests, Extensions.Tests and Extensions.AspNetCore.Tests each get a Brighter-style Initializer whose [ModuleInitializer] sets ApplicationLogging.LoggerFactory to one shared factory; Extensions.Tests also pre-binds its seven log-asserted closed types with RunClassConstructor, resolving the internal PipelineBuilder by name. Static-logger capture tests read a provider on the shared factory and stay in the DarkerHostBootstrap collection, because they share a buffer. AdoptionDiagnostics tests keep per-container capture. 27 test files that neither read the shared buffer nor override the global leave the collection."
 tags:
   - "testing"
   - "logging"
@@ -44,16 +44,16 @@ Tests work around this today in three ways. They serialise every host-building t
 
 - **FR1 (pinned factory).** `Paramore.Darker.Core.Tests`, `Paramore.Darker.Extensions.Tests` and `Paramore.Darker.Extensions.AspNetCore.Tests` each get an `Initializer` with a `[ModuleInitializer]` that pins the global. The decision table under *The mechanism, end to end* shows why no other test project needs one.
 - **FR2 (deterministic binding).** `Extensions.Tests` pre-binds the seven closed types whose static loggers its tests assert on. `Core.Tests` and `Extensions.AspNetCore.Tests` have nothing that needs pre-binding. Core.Tests never re-points the global, and AspNetCore.Tests asserts on no static logger.
-- **FR3 (one capture route).** Capturing tests that build a container register the shared factory as the container's `ILoggerFactory`, and they read a provider that is attached to the shared factory. The three pipeline-validation capture tests assert on an `ILogger<T>` that the host injects from its own container, so FR3 lets them keep host-local capture.
+- **FR3 (one capture route).** Tests that assert on a static logger read the fixture's provider, which is attached to the shared factory. Two kinds of logger never take the static route, and FR3 lets their tests keep capturing through their own container. The three pipeline-validation capture tests assert on an `ILogger<T>` their host injects. The adoption-warning tests assert on `AdoptionDiagnostics`, which creates its logger from the global at its first warning, and they stay in the serialised collection.
 - **FR4 (deliberate overrides).** The three `When_the_logging_provider_throws_*` files and the #430 regression test restore `Initializer.Factory` instead of whatever factory they found. The closed types they use stay off every pre-bind list.
 - **FR5 (one mechanism).** Both `LoggerCaptureFixture` classes are rebuilt over the shared factory. They add their provider to it and no longer replace or restore the global.
-- **FR6 (remove workarounds).** 20 of 42 `DarkerHostBootstrap` members in `Extensions.Tests` and 7 of 9 in `Extensions.AspNetCore.Tests` leave the collection. The rest stay, and the collection's doc comment gives the reason once for all of them: a shared capture buffer or a deliberate override. No existing unique result type is removed. Each tag-generic double that stays, in `Core.Tests` and `Extensions.Tests`, gets a comment saying why.
+- **FR6 (remove workarounds).** 20 of 42 `DarkerHostBootstrap` members in `Extensions.Tests` and 7 of 9 in `Extensions.AspNetCore.Tests` leave the collection. The rest stay, and the collection's doc comment gives the reason once for all of them: a shared capture buffer, per-container capture of `AdoptionDiagnostics`, or a deliberate override. The `Core.Tests` tag doubles collapse to plain types, because their only reason was logger binding. The `Extensions.Tests` tag doubles stay, and each gets a comment saying why.
 - **FR7 (documentation).** The `Initializer`, fixture and collection doc comments are updated, and `.agent_instructions/testing.md` gains a section on testing log output.
 - **NFR1 (no production change).** Nothing under `src/` changes. The internal `PipelineBuilder<TResult>` is pre-bound by reflection, not by widening it.
-- **NFR2 (behaviour-preserving).** No assertion changes. There is one `refactor:` commit per test project, and the full suite runs before and after each one.
-- **NFR3 (stable across orders).** Binding no longer depends on order. Capturing tests stay in a non-parallel collection because they share a buffer, which NFR3 counts as running with parallelisation enabled.
-- **NFR4 (suite time).** 27 test files move from serialised to parallel execution, and no test moves the other way.
-- **NFR5 (consistency with Brighter).** Every project uses the same `Initializer` / `Factory` / `[ModuleInitializer]` shape. Each departure from Brighter is recorded under *Technology Choices*.
+- **NFR2 (behaviour-preserving).** No assertion changes what it checks. There is one `refactor:` commit per test project, and the full suite runs before and after each one.
+- **NFR3 (stable across orders).** Binding no longer depends on order. Capturing tests stay in a non-parallel collection, which NFR3 counts as running with parallelisation enabled.
+- **NFR4 (suite time).** 27 test files move from serialised to parallel execution, and no test moves the other way. Implementation step 5 records the wall-clock time before and after.
+- **NFR5 (consistency with Brighter).** Every project uses the same `Initializer` / `Factory` / `[ModuleInitializer]` shape. Each departure from Brighter is recorded under *Technology Choices*, except the choice not to register the shared factory in every container, which Alternative 2 records.
 - **C5 (internal type by reflection).** The `Extensions.Tests` initializer names the internal `PipelineBuilder<TResult>` by reflection, only to run its class constructor. C5 allows this one exception to `testing.md`, and `testing.md` records it.
 - **Collection membership.** This ADR replaces the test convention in [0026-lifetime-scope-validation](0026-lifetime-scope-validation.md)'s Implementation Approach that every test building a host with real logging joins `DarkerHostBootstrap`. Membership now follows the collection table under *The mechanism, end to end*. The rule in ADR 0026 that a test never disposes a provider whose `ILoggerFactory` is real still holds.
 
@@ -89,7 +89,7 @@ Two other loggers matter because they are not static. `AdoptionDiagnostics` read
 - **No production change.** Requirement NFR1 fixes `ApplicationLogging`, the static fields and `BuildQueryProcessor` as they are. Whatever pins the loggers must work from the test side.
 - **Hosts still re-point the global.** A host test resolves `IQueryProcessor` and replaces the global, and nothing in the test assembly can stop it (requirement A3). Only a logger that bound before the first host ran is safe.
 - **`PipelineBuilder<TResult>` is internal.** Most of the asserted output comes from it, and a test project cannot name it with `typeof`. `InternalsVisibleTo` is forbidden by `.agent_instructions/testing.md`. Requirement C5 allows the initializer, and only the initializer, to name it by reflection.
-- **Some capture does not come from a static logger.** `AdoptionDiagnostics` reads the global at first use. Its warnings reach the shared factory only if that factory is the global at that moment.
+- **Some capture does not come from a static logger.** `AdoptionDiagnostics` creates its logger from the global at its first warning. That happens just after `BuildQueryProcessor` has set the global to the test's own container factory, so a provider in that container sees the warning, unless a parallel host re-points the global in between.
 - **Deliberate overrides need unbound types.** A throwing-provider test proves nothing if its logger is already bound to a factory that does not throw.
 - **`LoggerFactory` cannot remove a provider.** `ILoggerFactory` has `CreateLogger`, `AddProvider` and `Dispose`, and nothing else. A provider added to the shared factory stays for the life of the process.
 - **Test projects reference each other.** `Extensions.Tests` references `Core.Tests`, and `Extensions.AspNetCore.Tests` references `Extensions.Tests`. A referenced assembly's module initializer runs in the referencing process at first use.
@@ -99,7 +99,7 @@ Two other loggers matter because they are not static. `AdoptionDiagnostics` read
 
 **Each affected test project pins `ApplicationLogging.LoggerFactory` to one shared factory in a module initializer, and pre-binds every closed type whose static logger its tests assert on, wherever something in that process can re-point the global.**
 
-Each project gets a Brighter-shaped `Initializer` that holds a `Factory` and has one `[ModuleInitializer]` method. That method pins the global and, where the project needs it, runs the listed type initializers. Capture moves onto the shared factory. A capturing test attaches a provider to that factory, and if it builds a container, it registers the shared factory as that container's `ILoggerFactory`. Tests that share one capture buffer stay serialised. Tests that only build hosts no longer need serialising.
+Each project gets a Brighter-shaped `Initializer` that holds a `Factory` and has one `[ModuleInitializer]` method. That method pins the global and, where the project needs it, runs the listed type initializers. Static-logger capture moves onto the shared factory: a capturing test reads a provider attached to it. Tests that assert on `AdoptionDiagnostics` keep capturing through their own container. Tests that share one capture buffer stay serialised. Tests that only build hosts no longer need serialising.
 
 ### The mechanism, end to end
 
@@ -123,7 +123,7 @@ sequenceDiagram
     Note over Global: an unlisted type used for the first time now binds to that container
     Note over Listed: pre-bound loggers keep Initializer.Factory
     Cap->>Fixture: Clear()
-    Cap->>Global: BuildQueryProcessor sets Initializer.Factory, registered in the container
+    Cap->>Global: BuildQueryProcessor re-points the global to a container or null factory
     Cap->>Listed: Execute, the logger writes to Initializer.Factory
     Listed->>Fixture: entry recorded
     Cap->>Fixture: CapturedLogs, then assert
@@ -134,7 +134,7 @@ The sequence rests on four invariants.
 1. The initializer runs before any code in the module. A module initializer runs before the first access to any type or method that the module defines. No test, fixture or static field initializer in the assembly can use a static logger first.
 2. A pre-bound logger ignores later re-pointing. Its binding has already happened, so `BuildQueryProcessor` and deliberate overrides do not reach it.
 3. A provider added later still receives entries. `LoggerFactory.AddProvider` adds the new provider to every logger the factory has already created. So the fixture can attach its provider after the initializer has pre-bound the listed loggers. This confirms requirement assumption A1 for `Microsoft.Extensions.Logging.LoggerFactory`, the type used for the shared factory.
-4. Registering the shared factory in a container makes re-pointing harmless for that container. `BuildQueryProcessor` assigns the same object that is already pinned. `AdoptionDiagnostics` then reads the shared factory at its first warning.
+4. Per-container capture still works for `AdoptionDiagnostics`. Its logger is created from the global at its first warning, just after `BuildQueryProcessor` has set the global to the test's own container factory. The serialised collection stops other hosts from re-pointing the global in between.
 
 The rule that results is one sentence. It goes into the `Initializer` doc comment and into `testing.md`.
 
@@ -159,11 +159,12 @@ The `DarkerHostBootstrap` collection keeps a test when one of these holds:
 | Situation | Stays serialised | Reason |
 | --- | --- | --- |
 | Reads a provider attached to the shared factory, by count or emptiness | Yes | Every logger bound to the shared factory writes to that provider, so another test's entries would land in it |
+| Captures `AdoptionDiagnostics` warnings through its own container | Yes | A parallel host could re-point the global before the first warning, and the warning would go to that host's factory |
 | Re-points the global on purpose (deliberate overrides, #430) | Yes | A parallel test's logger could bind to the throwing or null factory |
 | Builds a host, captures nothing, overrides nothing, and does not dispose a container that owns a real `ILoggerFactory` | No | The re-pointing affects only unlisted types, and no test asserts on those |
 | Captures only through an `ILogger<T>` its own host injects, and never resolves `IQueryProcessor` (the three pipeline-validation capture tests) | No | The host's factory never becomes the global, so no other test's logger can reach that capture |
 
-The third row needs its disposal condition. If a test disposed a container that owned a real `ILoggerFactory` while the global pointed at it, the next first-use of a static logger anywhere would call `CreateLogger` on a disposed factory and throw. Every test that leaves the collection either registers no logging or leaves its host undisposed, as ADR 0026 already requires.
+The host-only row needs its disposal condition. If a test disposed a container that owned a real `ILoggerFactory` while the global pointed at it, the next first-use of a static logger anywhere would call `CreateLogger` on a disposed factory and throw. Every test that leaves the collection either registers no logging or leaves its host undisposed, as ADR 0026 already requires.
 
 ### Where the pieces live
 
@@ -215,10 +216,9 @@ Arrows point from user to dependency. Nothing in `src/` gains a reference to any
 | Hands tests the shared capture buffer | `LoggerCaptureFixture` (`Core.Tests`, `Extensions.Tests`) | Attaches one `CapturingLoggerProvider` to the shared factory once. Exposes a snapshot. Clears the buffer | **knowing** (entries), **doing** (attach, clear) | `Initializer.Factory`, `CapturingLoggerProvider` |
 | Records log entries | `CapturingLoggerProvider` (unchanged) | Stores every entry its loggers receive | **knowing** | `CapturingLogger` |
 | Keeps buffer readers and overrides apart from each other | `DarkerHostBootstrapCollection` | Runs its members one at a time, after the parallel tests | **deciding** | xunit.v3 |
-| Routes container-resolved logging to the shared factory | Each capturing host test | Registers `services.AddSingleton<ILoggerFactory>(Initializer.Factory)`, so `BuildQueryProcessor` and `AdoptionDiagnostics` use the shared factory | **doing** | `BuildQueryProcessor`, `AdoptionDiagnostics` |
 | Replaces the global for one test | Deliberate-override tests | Installs a throwing or null factory, uses only unlisted closed types, and restores `Initializer.Factory` in `finally` | **doing** | `ApplicationLogging`, `Initializer.Factory` |
 
-The split runs along one line. `Initializer` decides where loggers bind, and does nothing else. The fixture owns what a test reads. Neither type knows about containers. The container registration is one line in the test that builds the container, which is how Brighter's `Extensions.Tests` writes it.
+The split runs along one line. `Initializer` decides where loggers bind, and does nothing else. The fixture owns what a test reads. Neither type knows about containers.
 
 #### `Initializer`
 
@@ -257,12 +257,12 @@ The fixture is still registered with `[assembly: AssemblyFixture]` and still inj
 | constructor | none | One `CapturingLoggerProvider` added to `Initializer.Factory` | None. The fixture no longer reads or writes the global |
 | `CapturedLogs` | none | A snapshot of entries received since the last `Clear()` | None. It includes entries from every logger bound to the shared factory, so callers filter |
 | `Clear()` | none | Empty buffer | None |
-| `Provider` (`Extensions.Tests` only) | none | Removed once no test routes it through a container | None |
+| `Provider` (`Extensions.Tests` only) | none | Removed. The five static-logger capture tests read the fixture instead of adding `Provider` to a container | None |
 | `Dispose()` | none | Removed. There is no previous factory to restore, and `LoggerFactory` cannot detach a provider | None |
 
 #### `DarkerHostBootstrapCollection`
 
-The collection name stays the same. ADRs 0026 and 0027 refer to it by that name. The doc comment changes from "hosts race on the global" to: "Serialises tests that read a provider attached to the shared logger factory, or that re-point `ApplicationLogging.LoggerFactory` on purpose. Host tests that do none of these do not belong here."
+The collection name stays the same. ADRs 0026 and 0027 refer to it by that name. The doc comment changes from "hosts race on the global" to: "Serialises tests that read a provider attached to the shared logger factory, capture `AdoptionDiagnostics` warnings through their own container, or re-point `ApplicationLogging.LoggerFactory` on purpose. Host tests that do none of these do not belong here."
 
 #### Where each type is touched
 
@@ -270,16 +270,15 @@ The collection name stays the same. ADRs 0026 and 0027 refer to it by that name.
 | --- | --- | --- |
 | `Paramore.Darker.Core.Tests` | `Initializer` | New. Pin only |
 | `Paramore.Darker.Core.Tests` | `Logging/LoggerCaptureFixture` | Attaches to `Initializer.Factory`. Global swap and restore removed |
-| `Paramore.Darker.Core.Tests` | `AsyncReleaseFault*` and `StreamReleaseFault*` tag doubles | A comment saying why the tag stays |
+| `Paramore.Darker.Core.Tests` | `AsyncReleaseFault*` and `StreamReleaseFault*` doubles, and the three facts in `AsyncTeardownReleaseFaultTests` that use them | Collapsed to plain types. `HandlerFaultsTag`, `EveryComponentFaultsTag` and `StreamHandlerFaultsTag` are deleted |
 | `Paramore.Darker.Extensions.Tests` | `Initializer` | New. Pin and seven pre-binds |
 | `Paramore.Darker.Extensions.Tests` | `Logging/LoggerCaptureFixture` | Attaches to `Initializer.Factory`. Swap, restore and `Provider` removed |
-| `Paramore.Darker.Extensions.Tests` | 5 static-logger capture files, 6 adoption-warning files, `TestDoubles/AmbientProbeScenario` | `AddLogging(b => b.AddProvider(...))` replaced with the fixture plus `AddSingleton<ILoggerFactory>(Initializer.Factory)` |
+| `Paramore.Darker.Extensions.Tests` | 5 static-logger capture files | `AddLogging(b => b.AddProvider(fixture.Provider))` removed. The test reads the fixture |
 | `Paramore.Darker.Extensions.Tests` | 3 deliberate-override files, #430 regression test | Restore `Initializer.Factory`. Container-based overrides gain a `finally` that restores it |
 | `Paramore.Darker.Extensions.Tests` | `LoggingFault*` tag doubles | A comment saying why the tag must stay, matching the one on `DebugLogFaultQuery` |
 | `Paramore.Darker.Extensions.Tests` | 17 host-only test files and the 3 pipeline-validation capture files | `[Collection("DarkerHostBootstrap")]` removed |
 | `Paramore.Darker.Extensions.Tests` | `Logging/DarkerHostBootstrapCollection` | Doc comment |
 | `Paramore.Darker.Extensions.AspNetCore.Tests` | `Initializer` | New. Pin only |
-| `Paramore.Darker.Extensions.AspNetCore.Tests` | 2 adoption-warning files | A fresh provider added to `Initializer.Factory`, plus the container registration |
 | `Paramore.Darker.Extensions.AspNetCore.Tests` | 7 host-only files, `DarkerHostBootstrapCollection` | Collection attribute removed. Doc comment updated |
 | `.agent_instructions` | `testing.md` | New *Testing log output* section |
 
@@ -288,6 +287,7 @@ Several things are deliberately unchanged:
 - Everything under `src/`.
 - `CapturingLoggerProvider`, `CapturingLogger` and `CapturedLogEntry`.
 - Every assertion.
+- The capture route of the adoption-warning tests in both projects and of `TestDoubles/AmbientProbeScenario`, which keep per-container capture and their collection membership.
 - The capture route of the three pipeline-validation capture tests, which keep host-local capture through their host's injected `ILogger<T>`.
 - The `Core.Tests` collections for `QueryLoggingJsonOptions` and `DarkerActivitySource`.
 - Every project in the "Nothing" rows of the decision table.
@@ -306,9 +306,9 @@ Running a probe query through each pipeline would also bind the loggers. It woul
 
 The type is `internal sealed`. Brighter's equivalent is public, so Brighter writes `typeof(PipelineBuilder<T>)`, and Darker cannot. Two other routes exist. Making the type public breaks NFR1. `InternalsVisibleTo` is forbidden by `testing.md`, because it makes `internal` a lie. Requirement C5 allows this one exception to `testing.md`, inside the initializer only. Resolving by name couples one helper in one file to one internal type name. If that name changes, the run fails at once, as the `Initializer` contract describes, so the coupling cannot go unnoticed.
 
-#### Why register the shared factory in capturing containers when pre-binding exists?
+#### Why do the adoption-warning tests keep per-container capture?
 
-Pre-binding covers static loggers only. `AdoptionDiagnostics` reads the global when it first warns, after `BuildQueryProcessor` has re-pointed it. Its warnings reach the capture only if the container's factory is the shared factory. Brighter's `Extensions.Tests` uses the same line, `services.AddSingleton<ILoggerFactory>(Initializer.Factory)`. The container did not create the instance, so it does not dispose it. A capturing test can therefore dispose its container.
+`AdoptionDiagnostics` is not a static logger, so pinning does not reach it. It creates its logger from the global at its first warning, which comes just after `BuildQueryProcessor` has set the global to the test's own container factory. A provider in that container therefore sees the warning, as long as no parallel host re-points the global in between, and the serialised collection ensures none does. Moving these tests onto the shared factory would merge every container's warnings into one buffer. `When_two_containers_share_the_misconfiguration_should_log_one_warning_in_each` asserts one warning per container, and it could not keep that assertion (NFR2).
 
 #### Why does `Core.Tests` pin only, when Brighter's `Core.Tests` pre-binds?
 
@@ -316,26 +316,26 @@ Nothing in Darker's `Core.Tests` re-points the global. With nothing to defend ag
 
 #### Why does `Extensions.AspNetCore.Tests` not copy Brighter's assembly-wide serialisation and `[ResetApplicationLogging]`?
 
-Its two capturing tests register the shared factory, so their capture does not depend on what earlier tests left in the global. Resetting the global after each test would not close the window for parallel tests anyway. Serialising the whole assembly to protect two tests costs more than keeping those two in a collection. These two tests attach a fresh provider each instead of a fixture. Each provider still receives every entry written to the shared factory, so the two tests stay in the collection. That bounds the extra providers to three per run (two files, one with two theory rows), and it avoids adding a fixture type to a project that has only two readers.
+Its two capturing tests capture `AdoptionDiagnostics` warnings through their own containers, and stay in the collection so that no parallel host re-points the global before the first warning. Resetting the global after each test would not close that window for parallel tests anyway. Serialising the whole assembly to protect two tests costs more than keeping those two in a collection.
 
 #### Why keep one shared provider in `Extensions.Tests` and not one per test?
 
-`LoggerFactory` cannot remove a provider. A provider per test would stay attached for the rest of the run and copy every later entry from every bound logger. There are about twenty capturing tests in this project, and the shared factory records Debug entries. One fixture-owned provider, cleared at the start of each reading test, holds one buffer instead of twenty.
+`LoggerFactory` cannot remove a provider. A provider per test would stay attached for the rest of the run and copy every later entry from every bound logger. Five files in this project, with eight facts, read the shared factory, and it records Debug entries. One fixture-owned provider, cleared at the start of each reading test, holds one buffer instead of eight.
 
 ### Implementation Approach
 
 Each step is a structural change made with `/refactor:tidy-first`. The full suite (`dotnet test Darker.Filter.slnf -c Release`) runs green before and after each commit, and test counts per project stay the same (requirement C1).
 
-1. **`refactor:` Core.Tests.** Add `test/Paramore.Darker.Core.Tests/Initializer.cs` (pin only). Rebuild `test/Paramore.Darker.Core.Tests/Logging/LoggerCaptureFixture.cs:31-42` so the constructor calls `Initializer.Factory.AddProvider(_provider)`, and remove the global swap and `Dispose` restore. Keep the `AsyncReleaseFault*` and `StreamReleaseFault*` tag doubles, and add a comment to each saying why: they keep each test's pipeline apart in the shared buffer, not apart from another factory.
+1. **`refactor:` Core.Tests.** Add `test/Paramore.Darker.Core.Tests/Initializer.cs` (pin only). Rebuild `test/Paramore.Darker.Core.Tests/Logging/LoggerCaptureFixture.cs:31-42` so the constructor calls `Initializer.Factory.AddProvider(_provider)`, and remove the global swap and `Dispose` restore. Collapse the `AsyncReleaseFault*` and `StreamReleaseFault*` doubles to plain types, and delete `HandlerFaultsTag`, `EveryComponentFaultsTag` and `StreamHandlerFaultsTag`. Their only reason was to stop a static logger binding to another factory, and the tests already pick out their entries by exception identity. The helper `AsyncProcessor<TTag>` becomes non-generic. No asserted value changes, because `nameof` ignores type arguments.
 2. **`refactor:` Extensions.Tests.** Add `test/Paramore.Darker.Extensions.Tests/Initializer.cs` with the pin and the seven pre-binds listed under *Key Components*. Resolve `PipelineBuilder<TResult>` by name in one private helper. Then:
    - Rebuild `test/Paramore.Darker.Extensions.Tests/Logging/LoggerCaptureFixture.cs:27-47` over the shared factory, and remove `Provider` and the restore.
-   - In the static-logger capture files, the adoption-warning files and `TestDoubles/AmbientProbeScenario.cs`, replace `AddLogging(b => b.AddProvider(...))` with `services.AddSingleton<ILoggerFactory>(Initializer.Factory)` and read through the fixture.
+   - In the five static-logger capture files, remove `AddLogging(b => b.AddProvider(fixture.Provider))` and read through the fixture. Leave the adoption-warning files and `TestDoubles/AmbientProbeScenario.cs` as they are.
    - In the three `When_the_logging_provider_throws_*` files and `When_the_container_registers_no_logger_factory_should_fall_back_to_the_null_logger_factory.cs`, restore `Initializer.Factory` in `finally`.
    - Remove `[Collection("DarkerHostBootstrap")]` from each host-only file and each pipeline-validation capture file that meets a "No" row of the collection table. Confirm each file by reading it, not by grep alone. Requirement A2 also asks whether the file touches other process-wide state.
    - Update the doc comment in `test/Paramore.Darker.Extensions.Tests/Logging/DarkerHostBootstrapCollection.cs`.
-3. **`refactor:` Extensions.AspNetCore.Tests.** Add `test/Paramore.Darker.Extensions.AspNetCore.Tests/Initializer.cs` (pin only). In the two adoption-warning files, add a fresh `CapturingLoggerProvider` to `Initializer.Factory` and register the shared factory in the container. Remove the collection attribute from the seven host-only files, and update `test/Paramore.Darker.Extensions.AspNetCore.Tests/DarkerHostBootstrapCollection.cs`.
-4. **`docs:` testing guidance.** Add a *Testing log output* section to `.agent_instructions/testing.md`. It states the pre-bind rule sentence, the two-line capture route (fixture plus container registration), and when a test still belongs in `DarkerHostBootstrap`. It also records the C5 exception: an `Initializer` may name an internal type by reflection only to run its class constructor.
-5. **Stability check (NFR3).** Run each affected project several times in a row with parallelisation enabled. Where xunit.v3 allows it, also run once with a changed test order. Confirm that xunit.v3 still runs `DisableParallelization` collections after the parallel tests.
+3. **`refactor:` Extensions.AspNetCore.Tests.** Add `test/Paramore.Darker.Extensions.AspNetCore.Tests/Initializer.cs` (pin only). Remove the collection attribute from the seven host-only files, and update `test/Paramore.Darker.Extensions.AspNetCore.Tests/DarkerHostBootstrapCollection.cs`.
+4. **`docs:` testing guidance.** Add a *Testing log output* section to `.agent_instructions/testing.md`. It states the pre-bind rule sentence, the capture route for static loggers (the fixture), the per-container route for `AdoptionDiagnostics`, and when a test still belongs in `DarkerHostBootstrap`. It also records the C5 exception: an `Initializer` may name an internal type by reflection only to run its class constructor.
+5. **Stability check (NFR3).** Run each affected project several times in a row with parallelisation enabled. Where xunit.v3 allows it, also run once with a changed test order. Confirm that xunit.v3 still runs `DisableParallelization` collections after the parallel tests. Record the wall-clock time of each affected project before step 1 and after step 3 (NFR4).
 
 ## Consequences
 
@@ -343,28 +343,28 @@ Each step is a structural change made with `/refactor:tidy-first`. The full suit
 
 - Binding no longer depends on test order. A pre-bound logger writes to the shared factory whatever ran before it (FR2).
 - New capturing tests no longer need a unique result type, as long as their types are on the list (FR6).
+- The `Core.Tests` tag doubles collapse to plain types (FR6).
 - 27 test files leave serialised execution: 20 in `Extensions.Tests` and 7 in `Extensions.AspNetCore.Tests` (FR6, NFR4).
 - Negative assertions become meaningful. "No Error was logged" now reads the factory the logger actually uses (NFR3).
 - Deliberate overrides leave the global as they found it. Today the container-based throwing tests leave a throwing factory behind (FR4).
 - Each project has one bootstrap mechanism. Only the `Initializer` sets the global outside deliberate-override tests (FR5).
-- Capturing tests may dispose their containers, because the container no longer owns the factory.
 
 ### Negative
 
 - The pre-bind list is maintained by hand. A contributor who adds a capturing test must also edit `Initializer` (`test/Paramore.Darker.Extensions.Tests/Initializer.cs`).
 - A missing list entry is hard to see. A positive assertion fails only when some earlier test used the closed type under another factory. A negative assertion passes without checking anything. No cheap check catches this: the static field is private, reading it by reflection would run the initializer, and `Logger` does not expose its factory.
-- 22 `Extensions.Tests` files and 2 AspNetCore files stay serialised. The global race is no longer the reason. The shared buffer and the deliberate overrides are.
+- 22 `Extensions.Tests` files and 2 AspNetCore files stay serialised. Their reasons are the shared buffer, the deliberate overrides, and the window before `AdoptionDiagnostics` first reads the global.
 - One test helper depends on the internal name ``Paramore.Darker.PipelineBuilder`1``, under the C5 exception to `testing.md`.
 - The shared factory uses `LoggerFilterOptions` defaults, which pass Trace and above. `AddLogging` passes Information and above. Buffers now also hold Debug entries, and assertions must keep filtering by level or message.
 - Hosts still re-point the global (requirement A3). An unlisted type used for the first time after a host test binds to that host's factory, so its output stays unpredictable and must not be asserted on.
-- No existing unique result type is removed. The `Extensions.Tests` tags belong to deliberate overrides, which need unbound types. The `Core.Tests` tags were never a binding workaround, because that project has one factory. They keep each test's pipeline apart in the shared buffer.
+- The `Extensions.Tests` tag doubles stay, because the deliberate overrides need closed types that no other test has bound.
 
 ### Risks and Mitigations
 
 | Risk | Mitigation |
 | --- | --- |
 | A contributor asserts on a static logger whose type is not listed | The `Initializer` doc comment states the rule, `testing.md` repeats it, and the collection doc comment points to it. The NFR3 repeated and reordered runs give a missed entry the chance to show |
-| A capturing test forgets to register the shared factory in its container | `AdoptionDiagnostics` then writes to `NullLoggerFactory`. A positive warning count fails every time. A "no warning" test passes without checking. `testing.md` names both lines together, and review checks them together |
+| An adoption-warning test leaves the collection | A parallel host can re-point the global before the first warning. A positive warning count then fails intermittently, and a "no warning" test passes without checking. The collection doc comment names this reason |
 | A deliberate-override type is added to the pre-bind list | The override test then passes without checking anything. The list's doc comment names the override types as excluded, and the tag doubles carry a comment saying why |
 | A referenced test assembly's `Initializer` runs in the referencing process and re-points the global | That only happens at first use of a type from that assembly. In `Extensions.AspNetCore.Tests`, the two adoption-warning tests trigger it, because they use `Extensions.Tests`' `CapturingLoggerProvider`. It sets the global to a live, never-disposed factory, so it is one more re-pointing that pre-bound loggers ignore. Capturing tests restore their factory through `BuildQueryProcessor` in the serialised phase, where nothing runs beside them. If this ever matters, the initializer can return early when `Assembly.GetEntryAssembly()` is not its own assembly |
 | A host-only test that left the collection disposes a container that owns a real `ILoggerFactory` | The leave-the-collection rule excludes such tests, and ADR 0026 already forbids disposing them |
@@ -374,9 +374,9 @@ Each step is a structural change made with `/refactor:tidy-first`. The full suit
 
 **1. Do nothing.** Keep the fixtures, route capture through containers, and serialise host tests. **Rejected because** order still decides which factory a logger uses. Negative assertions stay vacuous, and every new capturing test still needs a unique type.
 
-**2. Register the shared factory as `ILoggerFactory` in every host test, and pre-bind nothing.** `BuildQueryProcessor` would then re-point the global to the object already pinned, and there would be no type list. **Rejected because** every host-building test, including the 111 `AddDarker` files in `Extensions.Tests`, would have to remember one line. A single `AddLogging` added without it silently brings back the order dependence, and nothing would detect that. It also departs from Brighter, which pre-binds where order matters (NFR5). Capturing tests still use the line, for `AdoptionDiagnostics`, but correct binding does not depend on it.
+**2. Register the shared factory as `ILoggerFactory` in every host test, and pre-bind nothing.** `BuildQueryProcessor` would then re-point the global to the object already pinned, and there would be no type list. **Rejected because** every host-building test, including the 111 `AddDarker` files in `Extensions.Tests`, would have to remember one line. A single `AddLogging` added without it silently brings back the order dependence, and nothing would detect that. Brighter's `Extensions.Tests` takes this route, but Brighter's `Core.Tests` pre-binds where order matters, and Darker's `Extensions.Tests` is where order matters (NFR5).
 
-**3. Do both: pre-bind, and register the shared factory in every host test.** **Rejected because** it carries the hand-kept list of option 4 and the every-test discipline of option 2. The second half adds protection only for types no test asserts on.
+**3. Do both: pre-bind, and register the shared factory in every host test.** **Rejected because** it carries the hand-kept pre-bind list of this decision and the every-test discipline of option 2. The second half adds protection only for types no test asserts on.
 
 **4. Share the factory, and let capturing tests run in parallel by filtering on a marker only they produce.** `Core.Tests` already does this for some tests: it filters on `ReferenceEquals(e.Exception, fault)`. **Rejected for `Extensions.Tests` and AspNetCore** for three reasons. First, the adoption tests count Warning entries, and the warning text depends on the reason, not on the test, so two parallel tests with the same reason produce the same entry. Second, each of about twenty tests would need its own marker, and its filter would have to be right in every assertion. Third, providers cannot be removed from a `LoggerFactory`, so per-test providers would pile up for the rest of the run. `Core.Tests` keeps its existing filters unchanged.
 
