@@ -51,7 +51,7 @@ Phase 2 must come after Phase 1. `Extensions.Tests` references `Core.Tests`, so 
 
 ## Phase 1 — Core.Tests
 
-- [ ] **STRUCTURAL: T1.1 — Core.Tests pins the logging global at module load and collapses its logger-binding tag doubles (ADR 0028 step 1; FR1, FR5, FR6, FR7, NFR5, C2–C4; AC1, AC4)**
+- [x] **STRUCTURAL: T1.1 — Core.Tests pins the logging global at module load and collapses its logger-binding tag doubles (ADR 0028 step 1; FR1, FR5, FR6, FR7, NFR5, C2–C4; AC1, AC4)**
   - **USE COMMAND**: `/refactor:tidy-first Pin ApplicationLogging in Core.Tests with an Initializer, rebuild LoggerCaptureFixture over Initializer.Factory, and collapse the AsyncReleaseFault/StreamReleaseFault tag doubles`
   - Checklist (one commit):
     1. **Add `test/Paramore.Darker.Core.Tests/Initializer.cs`** (new file) with the MIT licence header:
