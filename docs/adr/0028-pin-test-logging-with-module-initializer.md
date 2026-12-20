@@ -89,7 +89,7 @@ Two other loggers matter because they are not static. `AdoptionDiagnostics` read
 - **No production change.** Requirement NFR1 fixes `ApplicationLogging`, the static fields and `BuildQueryProcessor` as they are. Whatever pins the loggers must work from the test side.
 - **Hosts still re-point the global.** A host test resolves `IQueryProcessor` and replaces the global, and nothing in the test assembly can stop it (requirement A3). Only a logger that bound before the first host ran is safe.
 - **`PipelineBuilder<TResult>` is internal.** Most of the asserted output comes from it, and a test project cannot name it with `typeof`. `InternalsVisibleTo` is forbidden by `.agent_instructions/testing.md`. Requirement C5 allows the initializer, and only the initializer, to name it by reflection.
-- **Some capture does not come from a static logger.** `AdoptionDiagnostics` creates its logger from the global at its first warning. That happens just after `BuildQueryProcessor` has set the global to the test's own container factory, so a provider in that container sees the warning, unless a parallel host re-points the global in between.
+- **Some capture does not come from a static logger.** `AdoptionDiagnostics` creates its logger from the global at its first warning, so neither pinning nor pre-binding reaches it.
 - **Deliberate overrides need unbound types.** A throwing-provider test proves nothing if its logger is already bound to a factory that does not throw.
 - **`LoggerFactory` cannot remove a provider.** `ILoggerFactory` has `CreateLogger`, `AddProvider` and `Dispose`, and nothing else. A provider added to the shared factory stays for the life of the process.
 - **Test projects reference each other.** `Extensions.Tests` references `Core.Tests`, and `Extensions.AspNetCore.Tests` references `Extensions.Tests`. A referenced assembly's module initializer runs in the referencing process at first use.
@@ -134,7 +134,7 @@ The sequence rests on four invariants.
 1. The initializer runs before any code in the module. A module initializer runs before the first access to any type or method that the module defines. No test, fixture or static field initializer in the assembly can use a static logger first.
 2. A pre-bound logger ignores later re-pointing. Its binding has already happened, so `BuildQueryProcessor` and deliberate overrides do not reach it.
 3. A provider added later still receives entries. `LoggerFactory.AddProvider` adds the new provider to every logger the factory has already created. So the fixture can attach its provider after the initializer has pre-bound the listed loggers. This confirms requirement assumption A1 for `Microsoft.Extensions.Logging.LoggerFactory`, the type used for the shared factory.
-4. Per-container capture still works for `AdoptionDiagnostics`. Its logger is created from the global at its first warning, just after `BuildQueryProcessor` has set the global to the test's own container factory. The serialised collection stops other hosts from re-pointing the global in between.
+4. Per-container capture still works for `AdoptionDiagnostics`, for the reason given under *Why do the adoption-warning tests keep per-container capture?*
 
 The rule that results is one sentence. It goes into the `Initializer` doc comment and into `testing.md`.
 
@@ -346,7 +346,7 @@ Each step is a structural change made with `/refactor:tidy-first`. The full suit
 - The `Core.Tests` tag doubles collapse to plain types (FR6).
 - 27 test files leave serialised execution: 20 in `Extensions.Tests` and 7 in `Extensions.AspNetCore.Tests` (FR6, NFR4).
 - Negative assertions become meaningful. "No Error was logged" now reads the factory the logger actually uses (NFR3).
-- Deliberate overrides leave the global as they found it. Today the container-based throwing tests leave a throwing factory behind (FR4).
+- Deliberate overrides leave the global pinned to the shared factory. Today the container-based throwing tests leave a throwing factory behind (FR4).
 - Each project has one bootstrap mechanism. Only the `Initializer` sets the global outside deliberate-override tests (FR5).
 
 ### Negative
@@ -366,7 +366,7 @@ Each step is a structural change made with `/refactor:tidy-first`. The full suit
 | A contributor asserts on a static logger whose type is not listed | The `Initializer` doc comment states the rule, `testing.md` repeats it, and the collection doc comment points to it. The NFR3 repeated and reordered runs give a missed entry the chance to show |
 | An adoption-warning test leaves the collection | A parallel host can re-point the global before the first warning. A positive warning count then fails intermittently, and a "no warning" test passes without checking. The collection doc comment names this reason |
 | A deliberate-override type is added to the pre-bind list | The override test then passes without checking anything. The list's doc comment names the override types as excluded, and the tag doubles carry a comment saying why |
-| A referenced test assembly's `Initializer` runs in the referencing process and re-points the global | That only happens at first use of a type from that assembly. In `Extensions.AspNetCore.Tests`, the two adoption-warning tests trigger it, because they use `Extensions.Tests`' `CapturingLoggerProvider`. It sets the global to a live, never-disposed factory, so it is one more re-pointing that pre-bound loggers ignore. Capturing tests restore their factory through `BuildQueryProcessor` in the serialised phase, where nothing runs beside them. If this ever matters, the initializer can return early when `Assembly.GetEntryAssembly()` is not its own assembly |
+| A referenced test assembly's `Initializer` runs in the referencing process and re-points the global | That only happens at first use of a type from that assembly. In `Extensions.AspNetCore.Tests`, the two adoption-warning tests trigger it, because they use `Extensions.Tests`' `CapturingLoggerProvider`. In `Extensions.Tests`, parallel host-only tests that use `Core.Tests` types trigger the `Core.Tests` initializer, and no serialised test uses a `Core.Tests` type. It sets the global to a live, never-disposed factory, so it is one more re-pointing that pre-bound loggers ignore. Capturing tests restore their factory through `BuildQueryProcessor` in the serialised phase, where nothing runs beside them. If this ever matters, the initializer can return early when `Assembly.GetEntryAssembly()` is not its own assembly |
 | A host-only test that left the collection disposes a container that owns a real `ILoggerFactory` | The leave-the-collection rule excludes such tests, and ADR 0026 already forbids disposing them |
 | Serialised collections stop running after the parallel ones in a future xunit release | The collection runs its own members one at a time, so they cannot overlap each other. Only overlap with parallel tests would change, and that touches only unlisted types |
 
@@ -374,7 +374,7 @@ Each step is a structural change made with `/refactor:tidy-first`. The full suit
 
 **1. Do nothing.** Keep the fixtures, route capture through containers, and serialise host tests. **Rejected because** order still decides which factory a logger uses. Negative assertions stay vacuous, and every new capturing test still needs a unique type.
 
-**2. Register the shared factory as `ILoggerFactory` in every host test, and pre-bind nothing.** `BuildQueryProcessor` would then re-point the global to the object already pinned, and there would be no type list. **Rejected because** every host-building test, including the 111 `AddDarker` files in `Extensions.Tests`, would have to remember one line. A single `AddLogging` added without it silently brings back the order dependence, and nothing would detect that. Brighter's `Extensions.Tests` takes this route, but Brighter's `Core.Tests` pre-binds where order matters, and Darker's `Extensions.Tests` is where order matters (NFR5).
+**2. Register the shared factory as `ILoggerFactory` in every host test, and pre-bind nothing.** `BuildQueryProcessor` would then re-point the global to the object already pinned, and there would be no type list. **Rejected because** every host-building test, including the 106 files in `Extensions.Tests` that call `AddDarker`, would have to remember one line. A single `AddLogging` added without it silently brings back the order dependence, and nothing would detect that. Brighter's `Extensions.Tests` takes this route, but Brighter's `Core.Tests` pre-binds where order matters, and Darker's `Extensions.Tests` is where order matters (NFR5).
 
 **3. Do both: pre-bind, and register the shared factory in every host test.** **Rejected because** it carries the hand-kept pre-bind list of this decision and the every-test discipline of option 2. The second half adds protection only for types no test asserts on.
 
