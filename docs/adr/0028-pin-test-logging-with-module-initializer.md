@@ -1,7 +1,7 @@
 ---
 id: 0028-pin-test-logging-with-module-initializer
 title: "Pin Test Logging with a Module Initializer"
-status: Proposed
+status: Accepted
 author:
   - "Ian Cooper"
 created: 2026-12-20
@@ -18,7 +18,7 @@ Date: 2026-12-20
 
 ## Status
 
-Proposed
+Accepted
 
 ## Context
 

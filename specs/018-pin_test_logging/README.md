@@ -16,8 +16,8 @@ Proposal: adopt Brighter's pattern. A `[ModuleInitializer]` in each affected tes
 ## Status Checklist
 
 - [x] **Requirements** — Define WHAT the feature must do (`/spec:requirements`)
-- [ ] **Design (ADR)** — Technical design decisions (`/spec:design`)
-- [ ] **Adversarial Review** — Multiple rounds of critical review (`/spec:review`)
+- [x] **Design (ADR)** — Technical design decisions (`/spec:design`)
+- [x] **Adversarial Review** — Multiple rounds of critical review (`/spec:review`)
 - [ ] **Tasks** — Break the design into implementation tasks (`/spec:tasks`)
 - [ ] **Implementation** — Tidy-first implementation of tasks (`/spec:implement`)
 
@@ -26,7 +26,7 @@ Proposal: adopt Brighter's pattern. A `[ModuleInitializer]` in each affected tes
 | Phase | File | Status |
 |-------|------|--------|
 | Requirements | `requirements.md` | Approved |
-| Design | ADRs (`.adr-list`) | ADR 0028 proposed |
+| Design | ADRs (`.adr-list`) | ADR 0028 accepted |
 | Tasks | `tasks.md` | Not started |
 
 ## Notes
