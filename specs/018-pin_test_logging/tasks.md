@@ -87,7 +87,7 @@ Phase 2 must come after Phase 1. `Extensions.Tests` references `Core.Tests`, so 
 
 ## Phase 2 — Extensions.Tests
 
-- [ ] **STRUCTURAL: T2.1 — Extensions.Tests pins and pre-binds its asserted static loggers, captures through the shared factory, and frees its host-only tests from serialisation (ADR 0028 step 2; FR1–FR7, NFR2, NFR3, NFR5, C5, A1–A3; AC1–AC5)**
+- [x] **STRUCTURAL: T2.1 — Extensions.Tests pins and pre-binds its asserted static loggers, captures through the shared factory, and frees its host-only tests from serialisation (ADR 0028 step 2; FR1–FR7, NFR2, NFR3, NFR5, C5, A1–A3; AC1–AC5)**
   - Depends on T1.1.
   - **USE COMMAND**: `/refactor:tidy-first Pin and pre-bind ApplicationLogging in Extensions.Tests with an Initializer, move static-logger capture onto Initializer.Factory, restore Initializer.Factory in deliberate overrides, and remove DarkerHostBootstrap from host-only tests`
   - This is one task and one `refactor:` commit (C1). The sub-steps cannot be committed separately anyway: step 2 removes `LoggerCaptureFixture.Provider`, which the five capture files use, so steps 2 and 3 must land together. Run the project's tests after step 5, as an intermediate check only, before you remove any collection attributes. Because of its size, this task is better run under `/spec:implement` than under an unattended loop; either way, run the project's tests after each later numbered step, without committing.
