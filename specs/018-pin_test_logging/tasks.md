@@ -37,7 +37,7 @@ Phase 2 must come after Phase 1. `Extensions.Tests` references `Core.Tests`, so 
 
 ## Phase 0 — Baseline
 
-- [ ] **VERIFY: T0.1 — Record the green baseline, test counts and wall-clock time before any change (C1, AC8, NFR4; ADR 0028 step 5 "before step 1")**
+- [x] **VERIFY: T0.1 — Record the green baseline, test counts and wall-clock time before any change (C1, AC8, NFR4; ADR 0028 step 5 "before step 1")**
   1. On `feature/435-pin_test_logging`, with a clean tree, run the build and the full suite. Both must be green. If not, stop: the work below assumes a green starting point.
   2. Record the passed, failed and skipped counts for each framework of `Paramore.Darker.Core.Tests`, `Paramore.Darker.Extensions.Tests` and `Paramore.Darker.Extensions.AspNetCore.Tests`. Also record the solution total.
   3. Record the wall-clock time of each of the three projects. Use `time dotnet test test/<Project>/<Project>.csproj -c Release --no-build` on an otherwise idle machine. Run each project three times and keep the median.
