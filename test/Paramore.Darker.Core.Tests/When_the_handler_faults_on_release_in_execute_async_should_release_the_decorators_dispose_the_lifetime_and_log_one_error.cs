@@ -26,13 +26,13 @@ namespace Paramore.Darker.Core.Tests
             var handlerFault = new InvalidOperationException("handler release failed asynchronously");
             var lifetimeItem = new RecordingScope();
             var created = new List<IRecordsAsyncDisposal>();
-            var processor = AsyncProcessor<HandlerFaultsTag>(handlerFault, new Exception?[] { null, null }, lifetimeItem, created);
+            var processor = AsyncProcessor(handlerFault, new Exception?[] { null, null }, lifetimeItem, created);
 
             // Act
-            var result = await processor.ExecuteAsync(new AsyncReleaseFaultQuery<HandlerFaultsTag>(), cancellationToken: TestContext.Current.CancellationToken);
+            var result = await processor.ExecuteAsync(new AsyncReleaseFaultQuery(), cancellationToken: TestContext.Current.CancellationToken);
 
             // Assert — the result returns, every component was released, and the lifetime was disposed
-            result.Value.ShouldBe(AsyncReleaseFaultHandler<HandlerFaultsTag>.RESULT);
+            result.Value.ShouldBe(AsyncReleaseFaultHandler.RESULT);
             created.Count.ShouldBe(3);
             created.ShouldAllBe(c => c.DisposeAsyncCount == 1);
             lifetimeItem.DisposeAsyncCount.ShouldBe(1);
@@ -40,7 +40,7 @@ namespace Paramore.Darker.Core.Tests
             // Assert — one Error, naming the handler type
             var errors = ErrorsFor(handlerFault);
             errors.Count.ShouldBe(1);
-            errors[0].RenderedMessage.ShouldContain(nameof(AsyncReleaseFaultHandler<HandlerFaultsTag>));
+            errors[0].RenderedMessage.ShouldContain(nameof(AsyncReleaseFaultHandler));
         }
 
         [Fact]
@@ -52,14 +52,14 @@ namespace Paramore.Darker.Core.Tests
             var secondDecoratorFault = new InvalidOperationException("second decorator release failed asynchronously");
             var lifetimeItem = new RecordingScope();
             var created = new List<IRecordsAsyncDisposal>();
-            var processor = AsyncProcessor<EveryComponentFaultsTag>(
+            var processor = AsyncProcessor(
                 handlerFault, new Exception[] { firstDecoratorFault, secondDecoratorFault }, lifetimeItem, created);
 
             // Act
-            var result = await processor.ExecuteAsync(new AsyncReleaseFaultQuery<EveryComponentFaultsTag>(), cancellationToken: TestContext.Current.CancellationToken);
+            var result = await processor.ExecuteAsync(new AsyncReleaseFaultQuery(), cancellationToken: TestContext.Current.CancellationToken);
 
             // Assert — the result returns, every component was released, and the lifetime was disposed
-            result.Value.ShouldBe(AsyncReleaseFaultHandler<EveryComponentFaultsTag>.RESULT);
+            result.Value.ShouldBe(AsyncReleaseFaultHandler.RESULT);
             created.Count.ShouldBe(3);
             created.ShouldAllBe(c => c.DisposeAsyncCount == 1);
             lifetimeItem.DisposeAsyncCount.ShouldBe(1);
@@ -71,7 +71,7 @@ namespace Paramore.Darker.Core.Tests
                 .ToList();
             errors.Count.ShouldBe(3);
             errors.Single(e => ReferenceEquals(e.Exception, handlerFault)).RenderedMessage
-                .ShouldContain(nameof(AsyncReleaseFaultHandler<EveryComponentFaultsTag>));
+                .ShouldContain(nameof(AsyncReleaseFaultHandler));
             errors.Single(e => ReferenceEquals(e.Exception, firstDecoratorFault)).RenderedMessage
                 .ShouldContain(nameof(FaultOnDisposeAsyncDecorator<IQuery<int>, int>));
             errors.Single(e => ReferenceEquals(e.Exception, secondDecoratorFault)).RenderedMessage
@@ -86,23 +86,23 @@ namespace Paramore.Darker.Core.Tests
             var lifetimeItem = new RecordingScope();
             var created = new List<IRecordsAsyncDisposal>();
 
-            Func<Type, IQueryHandler> createHandler = _ => Track(created, new StreamReleaseFaultHandler<StreamHandlerFaultsTag>(handlerFault));
+            Func<Type, IQueryHandler> createHandler = _ => Track(created, new StreamReleaseFaultHandler(handlerFault));
             var handlerFactory = new LifetimeAttachingHandlerFactory(createHandler, lifetimeItem);
             var decoratorFactory = DecoratorFactory(new Exception?[] { null, null }, created);
 
             var registryStream = new StreamQueryHandlerRegistry();
-            registryStream.Register<StreamReleaseFaultQuery<StreamHandlerFaultsTag>, StreamReleaseFaultItem<StreamHandlerFaultsTag>,
-                StreamReleaseFaultHandler<StreamHandlerFaultsTag>>();
+            registryStream.Register<StreamReleaseFaultQuery, StreamReleaseFaultItem,
+                StreamReleaseFaultHandler>();
 
             var config = new HandlerConfiguration(
                 new QueryHandlerRegistry(), handlerFactory, new InMemoryDecoratorRegistry(), decoratorFactory,
                 new QueryHandlerRegistryAsync(), handlerFactory, new InMemoryDecoratorRegistry(), decoratorFactory,
                 registryStream);
             var processor = new QueryProcessor(config, new InMemoryQueryContextFactory());
-            var items = new List<StreamReleaseFaultItem<StreamHandlerFaultsTag>>();
+            var items = new List<StreamReleaseFaultItem>();
 
             // Act
-            await foreach (var item in processor.ExecuteStream(new StreamReleaseFaultQuery<StreamHandlerFaultsTag>(), cancellationToken: TestContext.Current.CancellationToken))
+            await foreach (var item in processor.ExecuteStream(new StreamReleaseFaultQuery(), cancellationToken: TestContext.Current.CancellationToken))
                 items.Add(item);
 
             // Assert — every item was yielded, every component was released, and the lifetime was disposed
@@ -114,18 +114,18 @@ namespace Paramore.Darker.Core.Tests
             // Assert — one Error, naming the handler type
             var errors = ErrorsFor(handlerFault);
             errors.Count.ShouldBe(1);
-            errors[0].RenderedMessage.ShouldContain(nameof(StreamReleaseFaultHandler<StreamHandlerFaultsTag>));
+            errors[0].RenderedMessage.ShouldContain(nameof(StreamReleaseFaultHandler));
         }
 
-        private static QueryProcessor AsyncProcessor<TTag>(
+        private static QueryProcessor AsyncProcessor(
             Exception handlerFault, Exception?[] decoratorFaults, RecordingScope lifetimeItem, List<IRecordsAsyncDisposal> created)
         {
-            Func<Type, IQueryHandler> createHandler = _ => Track(created, new AsyncReleaseFaultHandler<TTag>(handlerFault));
+            Func<Type, IQueryHandler> createHandler = _ => Track(created, new AsyncReleaseFaultHandler(handlerFault));
             var handlerFactory = new LifetimeAttachingHandlerFactory(createHandler, lifetimeItem);
             var decoratorFactory = DecoratorFactory(decoratorFaults, created);
 
             var registryAsync = new QueryHandlerRegistryAsync();
-            registryAsync.Register<AsyncReleaseFaultQuery<TTag>, AsyncReleaseFaultResult<TTag>, AsyncReleaseFaultHandler<TTag>>();
+            registryAsync.Register<AsyncReleaseFaultQuery, AsyncReleaseFaultResult, AsyncReleaseFaultHandler>();
 
             var config = new HandlerConfiguration(
                 new QueryHandlerRegistry(), handlerFactory, new InMemoryDecoratorRegistry(), decoratorFactory,
