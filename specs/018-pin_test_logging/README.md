@@ -27,7 +27,7 @@ Proposal: adopt Brighter's pattern. A `[ModuleInitializer]` in each affected tes
 |-------|------|--------|
 | Requirements | `requirements.md` | Approved |
 | Design | ADRs (`.adr-list`) | ADR 0028 accepted |
-| Tasks | `tasks.md` | Not started |
+| Tasks | `tasks.md` | Draft |
 
 ## Notes
 
