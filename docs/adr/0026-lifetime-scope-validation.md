@@ -349,7 +349,7 @@ Test conventions for every step:
 - Prefer Real, then Simple, then InMemory doubles. Use no mocks. Doubles go in `TestDoubles/`, and each test registers its handler doubles explicitly. No scan targets this assembly. Handler doubles in this project are public, as ADR 0025 step 11 sets, so a host that starts with `throwOnError` true does not also fail on `HandlerPublic`.
 - Every rule test asserts the `RuleId` against a `ValidationRuleId` built from the rule's string, the severity, the offender's name in the message, and the README anchor. A test asserts only on its own rule's findings, never on total counts.
 - Pass `TestContext.Current.CancellationToken` to every host start and stop.
-- Tests that build a host or a provider with real logging carry `[Collection("DarkerHostBootstrap")]` (`test/Paramore.Darker.Extensions.Tests/Logging/DarkerHostBootstrapCollection.cs:10`). They never dispose a provider whose `ILoggerFactory` is real, because `BuildQueryProcessor` stores the factory in the static `ApplicationLogging` (`ServiceCollectionExtensions.cs:75-76`).
+- Tests that build a host or a provider with real logging carry `[Collection("DarkerHostBootstrap")]` (`test/Paramore.Darker.Extensions.Tests/Logging/DarkerHostBootstrapCollection.cs:10`). [ADR 0028](0028-pin-test-logging-with-module-initializer.md) (proposed) replaces this membership convention, including for the `throwOnError` host test in step 3. Tests never dispose a provider whose `ILoggerFactory` is real, because `BuildQueryProcessor` stores the factory in the static `ApplicationLogging` (`ServiceCollectionExtensions.cs:75-76`).
 
 Steps, in commit order:
 
