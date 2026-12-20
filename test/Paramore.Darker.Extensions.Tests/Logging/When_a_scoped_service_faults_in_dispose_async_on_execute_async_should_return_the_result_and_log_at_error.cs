@@ -26,7 +26,6 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             // Arrange — a Scoped service whose DisposeAsync faults, resolved inside the per-query scope
             _logs.Clear();
             var services = new ServiceCollection();
-            services.AddLogging(b => b.AddProvider(_logs.Provider));
             services.AddScoped<FaultingAsyncDisposeDependency>();
             services.AddTransient<FaultingAsyncDisposeQueryHandler>();
             services.AddDarker(options => options.HandlerLifetime = ServiceLifetime.Scoped)
@@ -54,7 +53,6 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             // Arrange — a Scoped service whose DisposeAsync faults, resolved inside the per-query scope
             _logs.Clear();
             var services = new ServiceCollection();
-            services.AddLogging(b => b.AddProvider(_logs.Provider));
             services.AddScoped<FaultingAsyncDisposeDependency>();
             services.AddTransient<FaultingAsyncDisposeStreamQueryHandler>();
             services.AddDarker(options => options.HandlerLifetime = ServiceLifetime.Scoped)

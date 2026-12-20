@@ -14,7 +14,6 @@ namespace Paramore.Darker.Extensions.Tests.Logging
         public void When_the_container_registers_no_logger_factory_should_fall_back_to_the_null_logger_factory()
         {
             // Arrange — a bare container: no AddLogging(), no ILoggerFactory
-            var previousFactory = ApplicationLogging.LoggerFactory;
             var services = new ServiceCollection();
             services.AddDarker();
             using var provider = services.BuildServiceProvider();
@@ -29,8 +28,8 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             }
             finally
             {
-                // The factory is process-global; leave it as the other tests found it
-                ApplicationLogging.LoggerFactory = previousFactory;
+                // The factory is process-global; put back the one Initializer pinned
+                ApplicationLogging.LoggerFactory = Initializer.Factory;
             }
         }
     }

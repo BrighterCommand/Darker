@@ -67,10 +67,7 @@ namespace Paramore.Darker.Extensions.Tests.Logging
 
                 var query = new ExtensionsLoggingTestQuery { Id = Guid.NewGuid(), Name = "Linus" };
 
-                // Route the container's logging through the fixture's capturing provider, because
-                // AddDarker resets ApplicationLogging.LoggerFactory from the container's ILoggerFactory.
                 var services = new ServiceCollection();
-                services.AddLogging(b => b.AddProvider(_logs.Provider));
                 services.AddDarker()
                     .AddHandlers(r => r.Register<ExtensionsLoggingTestQuery, ExtensionsLoggingTestQuery.Result, ExtensionsLoggingTestQueryHandler>())
                     .AddJsonQueryLogging();
