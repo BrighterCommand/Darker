@@ -199,7 +199,7 @@ Phase 2 must come after Phase 1. `Extensions.Tests` references `Core.Tests`, so 
 
 ## Phase 3 — Extensions.AspNetCore.Tests
 
-- [ ] **STRUCTURAL: T3.1 — Extensions.AspNetCore.Tests pins the logging global and frees its host-only tests from serialisation (ADR 0028 step 3; FR1, FR6, FR7, NFR5; AC1, AC5)**
+- [x] **STRUCTURAL: T3.1 — Extensions.AspNetCore.Tests pins the logging global and frees its host-only tests from serialisation (ADR 0028 step 3; FR1, FR6, FR7, NFR5; AC1, AC5)**
   - Depends on T2.1.
   - **USE COMMAND**: `/refactor:tidy-first Pin ApplicationLogging in Extensions.AspNetCore.Tests with an Initializer and remove DarkerHostBootstrap from its seven host-only tests`
   - Checklist (one commit):
