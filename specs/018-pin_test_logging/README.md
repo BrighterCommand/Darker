@@ -66,3 +66,12 @@ Other test projects (each identical on all four frameworks): `Caching.Tests` 26,
 - `LoggerCaptureFixture` is used by **23** `Core.Tests` files. A raw grep finds 24, because it also matches `Logging/LoggerCaptureFixture.cs`, the fixture itself.
 - No `Core.Tests` file other than `Logging/LoggerCaptureFixture.cs` assigns `ApplicationLogging.LoggerFactory`. That file does so at lines 33 (set) and 42 (restore in `Dispose`).
 - No `Core.Tests` file resolves `IQueryProcessor` from a container. There are no hits for `ServiceCollection`, `IServiceCollection`, `ServiceProvider`, `GetService`, `GetRequiredService`, `AddDarker` or `Microsoft.Extensions.DependencyInjection`. The `IQueryProcessor` mentions are fields built from `QueryProcessor` directly. This confirms the premise behind pinning only in `Core.Tests`.
+
+## Stability
+
+Recorded after Phases 1–4 (T5.2), on `feature/435-pin_test_logging`, with the build from `dotnet build Darker.Filter.slnf -c Release`. Nothing was changed to take these figures.
+
+- **Parallelisation is on.** No `xunit.runner.json` exists in any test project, and no assembly attribute or `DisableTestParallelization` setting turns it off. A run reports `parallel test collections = on [8 threads]`.
+- **Repeated runs.** Each of `Core.Tests`, `Extensions.Tests` and `Extensions.AspNetCore.Tests` ran five times in a row with `dotnet test test/<Project>/<Project>.csproj -c Release --no-build`, covering net8.0, net9.0, net10.0 and net11.0. All 60 framework runs were green, with counts identical to the baseline (423, 182 and 14).
+- **Changed order.** xunit.v3 3.2.2 has a seed option: the first runner argument `:<seed>` randomises test order, and a run reports `seed = <n>`. Each project ran with seeds **1234** and **98765** on every framework (`dotnet run --project test/<Project> -c Release -f <tfm> --no-build -- :<seed>`). All 24 runs were green, with no failures, errors or skips.
+- **Collection scheduling.** The `-reporter verbose` event stream for `Extensions.Tests` (net9.0) shows every matched `DarkerHostBootstrap` member starting after the last non-member test finished: 33 member tests, 131 non-member tests, and the first member `STARTING` event comes immediately after the last non-member `FINISHED` event. Serialised collections still run after the parallel tests. The pattern did not match 18 of the 182 tests (probably theory cases with arguments in their names), so this covers the 164 matched tests. If the order ever changes, ADR 0028 Risks says only types not on the pre-bind list are affected.
