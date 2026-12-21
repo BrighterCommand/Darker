@@ -233,7 +233,7 @@ Phase 2 must come after Phase 1. `Extensions.Tests` references `Core.Tests`, so 
 
 ## Phase 4 — Documentation
 
-- [ ] **DOC: T4.1 — `testing.md` explains how to test log output and records the C5 exception (ADR 0028 step 4; FR7, C5; AC6)**
+- [x] **DOC: T4.1 — `testing.md` explains how to test log output and records the C5 exception (ADR 0028 step 4; FR7, C5; AC6)**
   - Depends on T3.1.
   - Add a *Testing log output* section to `.agent_instructions/testing.md`. Place it after *No InternalsVisibleTo* and before *Exploratory Tests for Implementation Details*, or wherever the existing structure reads best. It states:
     1. The pin: each affected project has an `Initializer` whose `[ModuleInitializer]` sets `ApplicationLogging.LoggerFactory` to `Initializer.Factory`. The factory is never disposed.
