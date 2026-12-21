@@ -247,7 +247,7 @@ Phase 2 must come after Phase 1. `Extensions.Tests` references `Core.Tests`, so 
 
 ## Phase 5 — Verification
 
-- [ ] **VERIFY: T5.1 — No production change across the work (NFR1; AC7)**
+- [x] **VERIFY: T5.1 — No production change across the work (NFR1; AC7)**
   - Depends on T4.1.
   - Run `git diff master...HEAD -- src/`. It must be empty.
   - Also run `git diff master...HEAD --stat`. Confirm the only changed paths are under the three test projects, `.agent_instructions/testing.md` and `specs/018-pin_test_logging/`, plus the ADR and spec commits already on the branch.
