@@ -252,7 +252,7 @@ Phase 2 must come after Phase 1. `Extensions.Tests` references `Core.Tests`, so 
   - Run `git diff master...HEAD -- src/`. It must be empty.
   - Also run `git diff master...HEAD --stat`. Confirm the only changed paths are under the three test projects, `.agent_instructions/testing.md` and `specs/018-pin_test_logging/`, plus the ADR and spec commits already on the branch.
 
-- [ ] **VERIFY: T5.2 — The log-asserting suites are stable across repeated runs, a changed order and parallel execution (NFR3; AC8; ADR 0028 step 5)**
+- [x] **VERIFY: T5.2 — The log-asserting suites are stable across repeated runs, a changed order and parallel execution (NFR3; AC8; ADR 0028 step 5)**
   - Depends on T4.1.
   1. Confirm that parallelisation is on. No `xunit.runner.json` or assembly attribute should disable it in the three projects (none exists at T0.1).
   2. Run each of `Core.Tests`, `Extensions.Tests` and `Extensions.AspNetCore.Tests` **five times in a row** with `dotnet test test/<Project>/<Project>.csproj -c Release --no-build`, on every framework. Every run must be green. Record any failure with the test name and framework. A failure here is a finding to fix before the PR, not a flaky test to ignore.
