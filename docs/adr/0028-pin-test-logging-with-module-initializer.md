@@ -239,7 +239,9 @@ The `Extensions.Tests` pre-bind list holds exactly these seven types:
 | `PipelineBuilder<AsyncTeardownStreamItem>` | the same file, stream case |
 | `PipelineBuilder<FaultingAsyncDisposeResult>` | `When_a_scoped_service_faults_in_dispose_async_on_execute_async_…` |
 | `PipelineBuilder<FaultingAsyncDisposeStreamItem>` | the same file, stream case |
-| `QueryLoggingDecorator<ExtensionsLoggingTestQuery, ExtensionsLoggingTestQuery.Result>` | `When_AddJsonQueryLogging_called_should_configure_json_options` |
+| `QueryLoggingDecorator<IQuery<ExtensionsLoggingTestQuery.Result>, ExtensionsLoggingTestQuery.Result>` | `When_AddJsonQueryLogging_called_should_configure_json_options` |
+
+The decorator's query argument is `IQuery<ExtensionsLoggingTestQuery.Result>`, not the concrete query, because `PipelineBuilder` closes every decorator over `IQuery<TResult>`. Pre-binding the concrete closed type binds a logger that nothing uses.
 
 Some types are deliberately left off the list:
 

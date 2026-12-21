@@ -102,7 +102,7 @@ Phase 2 must come after Phase 1. `Extensions.Tests` references `Core.Tests`, so 
          - `PipelineBuilder<AsyncTeardownStreamItem>`
          - `PipelineBuilder<FaultingAsyncDisposeResult>`
          - `PipelineBuilder<FaultingAsyncDisposeStreamItem>`
-         - `QueryLoggingDecorator<ExtensionsLoggingTestQuery, ExtensionsLoggingTestQuery.Result>` (public, so use `typeof`)
+         - `QueryLoggingDecorator<IQuery<ExtensionsLoggingTestQuery.Result>, ExtensionsLoggingTestQuery.Result>` (public, so use `typeof`; the query argument is `IQuery<TResult>` because `PipelineBuilder` closes every decorator over it)
 
        Build each `PipelineBuilder` entry through one private helper. The helper resolves ``typeof(QueryProcessor).Assembly.GetType("Paramore.Darker.PipelineBuilder`1", throwOnError: true)`` and calls `MakeGenericType(result)`. A rename then fails the run at once (C5).
 
