@@ -262,7 +262,7 @@ Phase 2 must come after Phase 1. `Extensions.Tests` references `Core.Tests`, so 
   4. **Collection scheduling.** Confirm that xunit.v3 still runs `DisableParallelization` collections after the parallel tests. Check the xunit.v3 documentation or release notes for 3.2.x. Alternatively, run once with diagnostic messages on (`-diagnostics`, or `"diagnosticMessages": true` passed on the command line, not committed) and look at the start and end timestamps of `DarkerHostBootstrap` members against the parallel tests. Record what you found. If the order has changed, note that ADR 0028 Risks says only unlisted types are affected.
   - No source change. Write the results into a `## Stability` section of `specs/018-pin_test_logging/README.md`, and commit that alone as `docs: record spec 018 stability runs (#435)`, before the tick commit.
 
-- [ ] **VERIFY: T5.3 — Suite time does not regress, test counts are unchanged, and the commit shape is right (NFR4, NFR2; AC8, AC9)**
+- [x] **VERIFY: T5.3 — Suite time does not regress, test counts are unchanged, and the commit shape is right (NFR4, NFR2; AC8, AC9)**
   - Depends on T5.2.
   1. Re-measure each project's wall-clock time exactly as in T0.1 (median of three, same machine, idle) and compare with the baseline. Expect `Extensions.Tests` and `Extensions.AspNetCore.Tests` to be the same or faster, because 27 files moved to parallel. If any project is slower beyond run-to-run noise, investigate before raising the PR, and record the finding.
   2. Compare the per-project and per-framework passed and skipped counts with T0.1. They must be identical.
