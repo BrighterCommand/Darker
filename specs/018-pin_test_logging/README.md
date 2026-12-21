@@ -19,7 +19,7 @@ Proposal: adopt Brighter's pattern. A `[ModuleInitializer]` in each affected tes
 - [x] **Design (ADR)** — Technical design decisions (`/spec:design`)
 - [x] **Adversarial Review** — Multiple rounds of critical review (`/spec:review`)
 - [x] **Tasks** — Break the design into implementation tasks (`/spec:tasks`)
-- [ ] **Implementation** — Tidy-first implementation of tasks (`/spec:implement`)
+- [x] **Implementation** — Tidy-first implementation of tasks (`/spec:implement`)
 
 ## Artifacts
 
