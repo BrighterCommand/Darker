@@ -67,6 +67,21 @@ Other test projects (each identical on all four frameworks): `Caching.Tests` 26,
 - No `Core.Tests` file other than `Logging/LoggerCaptureFixture.cs` assigns `ApplicationLogging.LoggerFactory`. That file does so at lines 33 (set) and 42 (restore in `Dispose`).
 - No `Core.Tests` file resolves `IQueryProcessor` from a container. There are no hits for `ServiceCollection`, `IServiceCollection`, `ServiceProvider`, `GetService`, `GetRequiredService`, `AddDarker` or `Microsoft.Extensions.DependencyInjection`. The `IQueryProcessor` mentions are fields built from `QueryProcessor` directly. This confirms the premise behind pinning only in `Core.Tests`.
 
+### Results after the work (T5.3)
+
+Re-measured after Phases 1–4, with the same commands as the baseline.
+
+| Project | Baseline median | After median (3 runs) | Change |
+|---------|-----------------|-----------------------|--------|
+| `Core.Tests` | 2.95 s | **2.90 s** (2.90, 2.92, 2.67) | same |
+| `Extensions.Tests` | 4.40 s | **4.06 s** (4.13, 4.06, 3.98) | faster |
+| `Extensions.AspNetCore.Tests` | 1.82 s | **1.59 s** (1.67, 1.58, 1.59) | faster |
+
+- **Machine noise.** The machine was not idle: the load average was 14–18, and 36 during one earlier pass. Two earlier passes under heavier load gave medians of 3.20 s, 4.57 s and 2.02 s (python-timed), then 3.59 s, 4.44 s and 1.78 s (shell-timed), all within run-to-run spread of the baseline. The figures in the table come from the quietest pass. None of the runs showed a project consistently slower than its baseline.
+- **Counts are identical to the baseline.** On net8.0, net9.0, net10.0 and net11.0: `Core.Tests` 423, `Extensions.Tests` 182, `Extensions.AspNetCore.Tests` 14, with 0 failed and 0 skipped. The solution total is **2820 passed, 0 failed, 0 skipped**.
+- **Commit shape** (`git log master..HEAD`): exactly three `refactor:` commits, one each for `Core.Tests`, `Extensions.Tests` and `Extensions.AspNetCore.Tests`. One `docs:` commit for `testing.md`. The `docs:` record commits for T0.1 and T5.2, and a `docs:` tick after each task. No `feat:` or `test:` commits.
+- **Deviation recorded.** The `Extensions.Tests` pre-bind uses `QueryLoggingDecorator<IQuery<ExtensionsLoggingTestQuery.Result>, ExtensionsLoggingTestQuery.Result>`, not the concrete query ADR 0028 names, because `PipelineBuilder` closes every decorator over `IQuery<TResult>`.
+
 ## Stability
 
 Recorded after Phases 1–4 (T5.2), on `feature/435-pin_test_logging`, with the build from `dotnet build Darker.Filter.slnf -c Release`. Nothing was changed to take these figures.
