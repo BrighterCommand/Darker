@@ -3,9 +3,12 @@ using Xunit;
 namespace Paramore.Darker.Extensions.AspNetCore.Tests
 {
     /// <summary>
-    /// Serialises tests that bootstrap a Darker host via <c>AddDarker</c>, because resolving the
-    /// <c>IQueryProcessor</c> it registers resets the process-global <c>ApplicationLogging.LoggerFactory</c>;
-    /// running them in parallel races on it.
+    /// Serialises tests that read a provider attached to the shared logger factory, capture
+    /// <c>AdoptionDiagnostics</c> warnings through their own container, or re-point
+    /// <c>ApplicationLogging.LoggerFactory</c> on purpose. Host tests that do none of these do not belong here.
+    /// <para>
+    /// See <c>Initializer</c> for the pinned factory.
+    /// </para>
     /// </summary>
     [CollectionDefinition("DarkerHostBootstrap", DisableParallelization = true)]
     public sealed class DarkerHostBootstrapCollection

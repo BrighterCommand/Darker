@@ -6,45 +6,37 @@ using Paramore.Darker.Extensions.Tests.Logging;
 using Paramore.Darker.Logging;
 using Xunit;
 
-// Assembly-scoped install (FR10 install-before-touch). This fixture lives in a disjoint assembly
-// from the Core.Tests one and serves the disjoint QueryLoggingDecorator<ExtensionsLoggingTestQuery, …>
-// closed generic — each test assembly runs in its own process, so the ApplicationLogging.LoggerFactory
-// globals do not interfere.
+// Assembly-scoped capture. The fixture attaches one CapturingLoggerProvider to Initializer.Factory, the
+// factory that Initializer pins as ApplicationLogging.LoggerFactory at module load. The fixture neither
+// reads nor writes the global, so it cannot race with a test that re-points it.
 [assembly: AssemblyFixture(typeof(LoggerCaptureFixture))]
 
 namespace Paramore.Darker.Extensions.Tests.Logging
 {
     /// <summary>
-    /// Assembly-scoped fixture that swaps <see cref="ApplicationLogging.LoggerFactory"/> for one that
-    /// captures every <see cref="ILogger"/> entry into an in-memory buffer. Restores the previous
-    /// factory on disposal.
+    /// Assembly-scoped fixture that attaches one capturing provider to <c>Initializer.Factory</c>, so every
+    /// <see cref="ILogger"/> entry from a logger bound to that factory lands in an in-memory buffer. It no
+    /// longer reads or writes <see cref="ApplicationLogging.LoggerFactory"/>.
+    /// <para>
+    /// The buffer holds entries from every logger bound to the shared factory, so callers filter. The
+    /// factory passes Trace and above, so the buffer includes Debug entries.
+    /// </para>
     /// </summary>
-    public sealed class LoggerCaptureFixture : IDisposable
+    public sealed class LoggerCaptureFixture
     {
-        private readonly ILoggerFactory _previousFactory;
         private readonly CapturingLoggerProvider _provider;
 
         public LoggerCaptureFixture()
         {
-            _previousFactory = ApplicationLogging.LoggerFactory;
             _provider = new CapturingLoggerProvider();
-            ApplicationLogging.LoggerFactory = new LoggerFactory(new ILoggerProvider[] { _provider });
+            Initializer.Factory.AddProvider(_provider);
         }
 
         /// <summary>A snapshot of the log entries captured so far.</summary>
         public IReadOnlyList<CapturedLogEntry> CapturedLogs => _provider.Snapshot();
 
-        /// <summary>
-        /// The capturing provider, exposed so DI-based tests can register it into the container's
-        /// logging — <c>AddDarker</c> overwrites <see cref="ApplicationLogging.LoggerFactory"/> from
-        /// the container's <see cref="ILoggerFactory"/>, so the capture must flow through DI there.
-        /// </summary>
-        public ILoggerProvider Provider => _provider;
-
         /// <summary>Clears the captured buffer so a single test asserts in isolation.</summary>
         public void Clear() => _provider.Clear();
-
-        public void Dispose() => ApplicationLogging.LoggerFactory = _previousFactory;
     }
 
     /// <summary>An <see cref="ILoggerProvider"/> whose loggers record entries into a shared buffer.</summary>

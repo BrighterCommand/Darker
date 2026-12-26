@@ -11,7 +11,6 @@ using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
-    [Collection("DarkerHostBootstrap")]
     public class HostStartDuplicateScopeProviderTests
     {
         private const string HOSTED_SERVICE_CATEGORY = "Paramore.Darker.Extensions.DependencyInjection.DarkerValidationHostedService";
