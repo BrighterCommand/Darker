@@ -17,7 +17,6 @@ using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Exceptions;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
@@ -43,7 +42,7 @@ namespace Paramore.Darker.Core.Tests
             return new QueryProcessor(config, new InMemoryQueryContextFactory());
         }
 
-        [Fact]
+        [Test]
         public void When_no_stream_handler_registered_should_not_throw_at_call_time()
         {
             // Arrange
@@ -51,10 +50,15 @@ namespace Paramore.Darker.Core.Tests
 
             // Act — ExecuteStream is a deferred iterator; calling it must not throw
             IAsyncEnumerable<string>? stream = null;
-            var callSiteException = Record.Exception(() =>
+            Exception? callSiteException = null;
+            try
             {
                 stream = processor.ExecuteStream(new MultiItemStreamQuery());
-            });
+            }
+            catch (Exception e)
+            {
+                callSiteException = e;
+            }
 
             // Assert — no exception thrown at call time (deferred evaluation)
             callSiteException.ShouldBeNull(
@@ -62,7 +66,7 @@ namespace Paramore.Darker.Core.Tests
             stream.ShouldNotBeNull();
         }
 
-        [Fact]
+        [Test]
         public async Task When_no_stream_handler_registered_should_throw_ConfigurationException_on_first_MoveNextAsync()
         {
             // Arrange — handler resolution runs inside the iterator, deferred until first MoveNextAsync

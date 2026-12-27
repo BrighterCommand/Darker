@@ -2,13 +2,12 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class AsyncHandlerReleaseRoutingTests
     {
-        [Fact]
+        [Test]
         public async Task When_execute_async_completes_should_release_the_handler_through_the_async_factory_only()
         {
             // Arrange — distinct sync and async factories, so a release reveals which one was used
@@ -28,14 +27,14 @@ namespace Paramore.Darker.Core.Tests
             var processor = new QueryProcessor(config, new InMemoryQueryContextFactory());
 
             // Act
-            await processor.ExecuteAsync(new AsyncLifetimeFaultQuery(), cancellationToken: TestContext.Current.CancellationToken);
+            await processor.ExecuteAsync(new AsyncLifetimeFaultQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken);
 
             // Assert — released once, by the factory that created it
             asyncFactory.ReleaseCount(handler).ShouldBe(1);
             syncFactory.ReleaseCount(handler).ShouldBe(0);
         }
 
-        [Fact]
+        [Test]
         public async Task When_execute_stream_completes_with_an_async_factory_should_release_the_handler_through_the_async_factory_only()
         {
             // Arrange — distinct sync and async factories, so a release reveals which one was used
@@ -54,14 +53,14 @@ namespace Paramore.Darker.Core.Tests
             var processor = new QueryProcessor(config, new InMemoryQueryContextFactory());
 
             // Act
-            await Drain(processor.ExecuteStream(new StreamLifetimeFaultQuery(), cancellationToken: TestContext.Current.CancellationToken));
+            await Drain(processor.ExecuteStream(new StreamLifetimeFaultQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken));
 
             // Assert — released once, by the factory that created it
             asyncFactory.ReleaseCount(handler).ShouldBe(1);
             syncFactory.ReleaseCount(handler).ShouldBe(0);
         }
 
-        [Fact]
+        [Test]
         public async Task When_execute_stream_completes_with_no_async_factory_should_release_the_handler_through_the_sync_factory()
         {
             // Arrange — only a sync factory is configured
@@ -79,7 +78,7 @@ namespace Paramore.Darker.Core.Tests
             var processor = new QueryProcessor(config, new InMemoryQueryContextFactory());
 
             // Act
-            await Drain(processor.ExecuteStream(new StreamLifetimeFaultQuery(), cancellationToken: TestContext.Current.CancellationToken));
+            await Drain(processor.ExecuteStream(new StreamLifetimeFaultQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken));
 
             // Assert — released once, by the only factory there is
             syncFactory.ReleaseCount(handler).ShouldBe(1);

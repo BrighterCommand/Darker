@@ -6,14 +6,13 @@ using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
-    [Collection("DarkerActivitySource")]
+    [NotInParallel]
     public class StreamEarlyExitDisposeFaultTracingTests
     {
-        [Fact]
+        [Test]
         public async Task When_a_stream_faults_while_its_enumerator_is_disposed_on_early_exit_should_end_the_span_with_error()
         {
             // Arrange — DisposeFaultingStreamHandler's stream throws from DisposeAsync
@@ -48,7 +47,7 @@ namespace Paramore.Darker.Core.Tests
                 // Act — the consumer stops after the first item, so the enumerator is disposed early
                 var thrown = await Should.ThrowAsync<InvalidOperationException>(async () =>
                 {
-                    await foreach (var _ in processor.ExecuteStream(new DisposeFaultingStreamQuery(), cancellationToken: TestContext.Current.CancellationToken))
+                    await foreach (var _ in processor.ExecuteStream(new DisposeFaultingStreamQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken))
                         break;
                 });
 

@@ -2,13 +2,12 @@ using System;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class PipelineValidationForeignBuilderTests
     {
-        [Fact]
+        [Test]
         public void When_ValidatePipelines_is_called_on_a_foreign_builder_should_throw_invalid_operation()
         {
             // Arrange — a builder that AddDarker did not create

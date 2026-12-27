@@ -2,13 +2,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class ValidateAllScopeCreationTests
     {
-        [Fact]
+        [Test]
         public void When_ValidateAll_is_called_should_create_no_scope()
         {
             // Arrange — both validators registered, and the built provider wrapped so scope creation is counted

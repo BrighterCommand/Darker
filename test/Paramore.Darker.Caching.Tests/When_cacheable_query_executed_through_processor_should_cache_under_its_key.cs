@@ -27,7 +27,6 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Caching.Tests.TestDoubles;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Caching.Tests;
 
@@ -40,7 +39,7 @@ namespace Paramore.Darker.Caching.Tests;
 /// </summary>
 public class IAmCacheablePipelineTests
 {
-    [Fact]
+    [Test]
     public async Task When_cacheable_query_executed_through_processor_should_cache_under_its_key()
     {
         // Arrange — build a real ServiceProvider with AddDarker + AddCaching + HybridCache.

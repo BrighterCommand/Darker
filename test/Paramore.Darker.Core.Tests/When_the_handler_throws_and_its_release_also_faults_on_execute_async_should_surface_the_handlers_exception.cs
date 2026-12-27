@@ -5,10 +5,10 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Core.Tests.Logging;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
+    [ClassDataSource<LoggerCaptureFixture>(Shared = SharedType.PerAssembly)]
     public class AsyncHandlerFaultPrecedenceTests
     {
         private readonly LoggerCaptureFixture _logs;
@@ -18,7 +18,7 @@ namespace Paramore.Darker.Core.Tests
             _logs = logs;
         }
 
-        [Fact]
+        [Test]
         public async Task When_the_handler_throws_and_its_release_also_faults_on_execute_async_should_surface_the_handlers_exception()
         {
             // Arrange
@@ -50,7 +50,7 @@ namespace Paramore.Darker.Core.Tests
             ReleaseFaultErrorCount(releaseFault).ShouldBe(1);
         }
 
-        [Fact]
+        [Test]
         public async Task When_the_handler_throws_mid_stream_and_its_release_also_faults_on_execute_stream_should_surface_the_handlers_exception()
         {
             // Arrange

@@ -2,13 +2,12 @@ using System;
 using System.Collections.Generic;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class RoutingDecoratorPipelineTests
     {
-        [Fact]
+        [Test]
         public void When_handler_selected_by_routing_should_apply_decorator_pipeline()
         {
             // Arrange

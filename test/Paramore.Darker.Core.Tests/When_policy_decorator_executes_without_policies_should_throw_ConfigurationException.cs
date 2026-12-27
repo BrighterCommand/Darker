@@ -3,13 +3,12 @@ using Paramore.Darker.Exceptions;
 using Paramore.Darker.Policies.Handlers;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class When_policy_decorator_executes_without_policies_should_throw_ConfigurationException
     {
-        [Fact]
+        [Test]
         public void Execute_without_policies_configured_should_throw_ConfigurationException()
         {
             // Arrange

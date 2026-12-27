@@ -7,14 +7,13 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Observability;
 using Paramore.Darker.Observability.Handlers;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
-    [Collection("DarkerActivitySource")]
+    [NotInParallel]
     public class QueryDbSpanOwnTokenCancellationAsyncTests
     {
-        [Fact]
+        [Test]
         public async Task When_an_outer_step_cancels_its_own_token_should_record_the_async_db_span_as_an_error()
         {
             // Arrange — an outer step passes the DB step its own cancelled token, as a policy timeout would;
@@ -48,7 +47,7 @@ namespace Paramore.Darker.Core.Tests
 
             // Act
             await Should.ThrowAsync<OperationCanceledException>(() =>
-                processor.ExecuteAsync(new AsyncTestQuery(Guid.NewGuid()), cancellationToken: TestContext.Current.CancellationToken));
+                processor.ExecuteAsync(new AsyncTestQuery(Guid.NewGuid()), cancellationToken: TestContext.Current!.Execution.CancellationToken));
 
             // Assert — the DB step tests the caller's token on the context (ADR 0017 §5), not the token it was passed,
             // so a cancellation the caller did not ask for is a failure on the DB span

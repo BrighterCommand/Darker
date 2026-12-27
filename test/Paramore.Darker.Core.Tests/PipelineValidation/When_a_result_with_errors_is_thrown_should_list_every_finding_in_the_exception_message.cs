@@ -2,13 +2,12 @@ using System;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
     public class PipelineValidationExceptionTests
     {
-        [Fact]
+        [Test]
         public void When_a_result_with_errors_is_thrown_should_list_every_finding_in_the_exception_message()
         {
             // Arrange — two errors and one warning
@@ -36,7 +35,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             exception.Result.ShouldBeSameAs(result);
         }
 
-        [Fact]
+        [Test]
         public void When_a_result_has_only_warnings_should_not_throw_from_ThrowIfInvalid()
         {
             // Arrange
@@ -48,7 +47,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             Should.NotThrow(() => result.ThrowIfInvalid());
         }
 
-        [Fact]
+        [Test]
         public void When_PipelineValidationException_is_declared_should_derive_from_Exception_and_not_ConfigurationException()
         {
             // Assert

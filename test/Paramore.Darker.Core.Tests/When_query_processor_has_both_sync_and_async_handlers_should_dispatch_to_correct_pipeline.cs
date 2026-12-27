@@ -3,13 +3,12 @@ using System.Threading.Tasks;
 using Paramore.Darker.Policies.Handlers;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class DualPathQueryProcessorTests
     {
-        [Fact]
+        [Test]
         public async Task When_query_processor_has_both_sync_and_async_handlers_should_dispatch_to_correct_pipeline()
         {
             // Arrange

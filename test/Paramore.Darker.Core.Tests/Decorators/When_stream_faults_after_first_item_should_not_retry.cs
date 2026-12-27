@@ -20,13 +20,12 @@ using Polly;
 using Polly.Registry;
 using Polly.Retry;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Decorators
 {
     public class StreamResiliencePostFirstItemFaultTests
     {
-        [Fact]
+        [Test]
         public async Task When_stream_faults_after_first_item_should_propagate_without_retry_and_without_re_emitting_items()
         {
             // Arrange — retry pipeline configured to handle InvalidOperationException (but it must NOT

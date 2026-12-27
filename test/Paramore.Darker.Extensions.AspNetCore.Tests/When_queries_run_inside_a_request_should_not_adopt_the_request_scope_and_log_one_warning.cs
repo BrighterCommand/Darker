@@ -6,16 +6,15 @@ using Paramore.Darker.Extensions.AspNetCore.Tests.TestDoubles;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.Logging;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.AspNetCore.Tests
 {
-    [Collection("DarkerHostBootstrap")]
+    [NotInParallel]
     public class NonScopedHandlerLifetimeWarningTests
     {
-        [Theory]
-        [InlineData(ServiceLifetime.Transient)]
-        [InlineData(ServiceLifetime.Singleton)]
+        [Test]
+        [Arguments(ServiceLifetime.Transient)]
+        [Arguments(ServiceLifetime.Singleton)]
         public void When_queries_run_inside_a_request_should_not_adopt_the_request_scope_and_log_one_warning(ServiceLifetime handlerLifetime)
         {
             // Arrange — a non-Scoped handler lifetime, the request scope registered, and a request in flight

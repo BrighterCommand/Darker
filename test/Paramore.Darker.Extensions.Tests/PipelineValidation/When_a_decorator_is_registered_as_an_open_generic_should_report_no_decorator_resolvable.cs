@@ -5,13 +5,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class OpenGenericDecoratorResolvabilityTests
     {
-        [Fact]
+        [Test]
         public void When_a_decorator_is_registered_as_an_open_generic_should_report_no_decorator_resolvable()
         {
             // Arrange — a handler decorated with the retry attribute, with the open generic decorator registered by AddDefaultPolicies

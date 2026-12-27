@@ -1,14 +1,13 @@
 using System;
 using Paramore.Darker.Logging;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Logging
 {
-    [Collection("QueryLoggingJsonOptions")]
+    [NotInParallel]
     public class When_QueryLoggingJsonOptions_Options_setter_receives_null_should_throw_ArgumentNullException
     {
-        [Fact]
+        [Test]
         public void Assigning_null_throws_and_leaves_the_prior_instance_intact()
         {
             // Arrange — keep the prior non-null value so we can assert it survives the failed set

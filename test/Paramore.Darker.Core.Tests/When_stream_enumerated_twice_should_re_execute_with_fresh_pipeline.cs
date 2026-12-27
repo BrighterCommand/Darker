@@ -15,13 +15,12 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class When_stream_enumerated_twice_should_re_execute_with_fresh_pipeline
     {
-        [Fact]
+        [Test]
         public async Task When_stream_is_enumerated_twice_should_yield_all_items_each_time()
         {
             // Arrange — count how many handler instances are created across both enumerations

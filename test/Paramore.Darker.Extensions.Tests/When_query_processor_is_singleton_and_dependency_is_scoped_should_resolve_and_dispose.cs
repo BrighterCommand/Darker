@@ -2,13 +2,12 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
     public class ScopedDependencyUnderSingletonProcessorLifetimeTests
     {
-        [Fact]
+        [Test]
         public void When_query_processor_is_singleton_and_dependency_is_scoped_should_resolve_from_per_query_scope_and_dispose()
         {
             // Arrange — default Singleton QueryProcessor, a Scoped dependency (an EF Core DbContext
@@ -27,7 +26,7 @@ namespace Paramore.Darker.Extensions.Tests
             result.HandlerDependency.IsDisposed.ShouldBeTrue();
         }
 
-        [Fact]
+        [Test]
         public async Task When_query_processor_is_singleton_and_dependency_is_scoped_should_resolve_from_per_query_scope_and_dispose_async()
         {
             // Arrange — default Singleton QueryProcessor, a Scoped dependency (an EF Core DbContext

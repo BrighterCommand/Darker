@@ -1,12 +1,11 @@
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class When_combining_instrumentation_options_should_expose_flag_groups
     {
-        [Fact]
+        [Test]
         public void Should_expose_flag_groups()
         {
             // Arrange — nothing to arrange; enum values are constants

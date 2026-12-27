@@ -4,13 +4,12 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
     public class TwoQueriesOfOneHandlerTypeRunInOneAmbientScopeTests
     {
-        [Fact]
+        [Test]
         public void When_both_run_in_one_adopted_scope_should_resolve_the_same_scoped_handler_instance()
         {
             // Arrange — this pins a known contract, not an accident: a Scoped handler is one instance per

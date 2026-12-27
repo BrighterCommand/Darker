@@ -4,13 +4,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class InertScopeAffinityKeyedProviderTests
     {
-        [Fact]
+        [Test]
         public void When_the_only_scope_provider_is_keyed_should_report_inert_scope_affinity()
         {
             // Arrange — JoinAmbient, Scoped handlers, and the only IAmAScopeProvider registered under a key
@@ -35,7 +34,7 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 
     public class InertScopeAffinityUnkeyedProviderTests
     {
-        [Fact]
+        [Test]
         public void When_an_unkeyed_provider_is_added_with_AddSingleton_should_report_nothing()
         {
             // Arrange — JoinAmbient, Scoped handlers, and an unkeyed IAmAScopeProvider

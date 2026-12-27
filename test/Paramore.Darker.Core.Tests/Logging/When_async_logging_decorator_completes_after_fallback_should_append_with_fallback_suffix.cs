@@ -6,11 +6,11 @@ using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Logging;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Logging
 {
-    [Collection("QueryLoggingJsonOptions")]
+    [ClassDataSource<LoggerCaptureFixture>(Shared = SharedType.PerAssembly)]
+    [NotInParallel]
     public class When_async_logging_decorator_completes_after_fallback_should_append_with_fallback_suffix
     {
         private readonly LoggerCaptureFixture _logs;
@@ -20,7 +20,7 @@ namespace Paramore.Darker.Core.Tests.Logging
             _logs = logs;
         }
 
-        [Fact]
+        [Test]
         public async Task Completion_template_includes_the_runtime_concatenated_with_fallback_suffix()
         {
             // Arrange — throwaway options so the serialize-lock never touches the shared default (C5)

@@ -8,11 +8,10 @@ using Paramore.Darker.Core.Tests.Exported;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
-    [Collection("DarkerActivitySource")]
+    [NotInParallel]
     public class When_adding_darker_with_registered_tracer_should_pass_tracer_to_processor
     {
         private static ActivityListener CreateListener(List<Activity> completed)
@@ -28,7 +27,7 @@ namespace Paramore.Darker.Extensions.Tests
             return listener;
         }
 
-        [Fact]
+        [Test]
         public void When_tracer_registered_and_listener_subscribed_should_produce_query_span()
         {
             // Arrange
@@ -53,7 +52,7 @@ namespace Paramore.Darker.Extensions.Tests
             completed[0].Status.ShouldBe(ActivityStatusCode.Ok);
         }
 
-        [Fact]
+        [Test]
         public void When_darker_options_created_should_default_instrumentation_options_to_All()
         {
             // Arrange / Act
@@ -63,7 +62,7 @@ namespace Paramore.Darker.Extensions.Tests
             options.InstrumentationOptions.ShouldBe(InstrumentationOptions.All);
         }
 
-        [Fact]
+        [Test]
         public void When_no_tracer_registered_and_listener_subscribed_should_produce_no_span()
         {
             // Arrange

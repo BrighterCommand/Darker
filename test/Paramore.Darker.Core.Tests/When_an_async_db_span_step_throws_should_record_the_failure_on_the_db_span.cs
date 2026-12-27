@@ -7,14 +7,13 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Observability;
 using Paramore.Darker.Observability.Handlers;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
-    [Collection("DarkerActivitySource")]
+    [NotInParallel]
     public class QueryDbSpanFailureAsyncTests
     {
-        [Fact]
+        [Test]
         public async Task When_an_async_db_span_step_throws_should_record_the_failure_on_the_db_span()
         {
             // Arrange — the work inside [QueryDbSpanAttributeAsync] faults
@@ -45,7 +44,7 @@ namespace Paramore.Darker.Core.Tests
 
             // Act
             await Should.ThrowAsync<InvalidOperationException>(() =>
-                processor.ExecuteAsync(new AsyncTestQuery(Guid.NewGuid()), cancellationToken: TestContext.Current.CancellationToken));
+                processor.ExecuteAsync(new AsyncTestQuery(Guid.NewGuid()), cancellationToken: TestContext.Current!.Execution.CancellationToken));
 
             // Assert — the DB span reports its own failure
             var dbSpan = completed.Single(a => a.Kind == ActivityKind.Client);

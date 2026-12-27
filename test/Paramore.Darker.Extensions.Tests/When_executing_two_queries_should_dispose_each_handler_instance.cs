@@ -5,15 +5,14 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
     public class HandlerLifetimeIsScopedOrTransientTests
     {
-        [Theory]
-        [InlineData(ServiceLifetime.Scoped)]
-        [InlineData(ServiceLifetime.Transient)]
+        [Test]
+        [Arguments(ServiceLifetime.Scoped)]
+        [Arguments(ServiceLifetime.Transient)]
         public void When_executing_two_queries_should_dispose_each_handler_instance(ServiceLifetime handlerLifetime)
         {
             // Arrange
@@ -32,9 +31,9 @@ namespace Paramore.Darker.Extensions.Tests
                 handler.IsDisposed.ShouldBeTrue();
         }
 
-        [Theory]
-        [InlineData(ServiceLifetime.Scoped)]
-        [InlineData(ServiceLifetime.Transient)]
+        [Test]
+        [Arguments(ServiceLifetime.Scoped)]
+        [Arguments(ServiceLifetime.Transient)]
         public async Task When_executing_two_async_queries_should_dispose_each_handler_instance(ServiceLifetime handlerLifetime)
         {
             // Arrange
@@ -43,8 +42,8 @@ namespace Paramore.Darker.Extensions.Tests
             var log = provider.GetRequiredService<DisposableHandlerLog>();
 
             // Act
-            await queryProcessor.ExecuteAsync(new DisposableHandlerQuery(), cancellationToken: TestContext.Current.CancellationToken);
-            await queryProcessor.ExecuteAsync(new DisposableHandlerQuery(), cancellationToken: TestContext.Current.CancellationToken);
+            await queryProcessor.ExecuteAsync(new DisposableHandlerQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken);
+            await queryProcessor.ExecuteAsync(new DisposableHandlerQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken);
 
             // Assert — two distinct handler instances, both disposed by the end of their query
             log.Handlers.Count.ShouldBe(2);
@@ -53,9 +52,9 @@ namespace Paramore.Darker.Extensions.Tests
                 handler.IsDisposed.ShouldBeTrue();
         }
 
-        [Theory]
-        [InlineData(ServiceLifetime.Scoped)]
-        [InlineData(ServiceLifetime.Transient)]
+        [Test]
+        [Arguments(ServiceLifetime.Scoped)]
+        [Arguments(ServiceLifetime.Transient)]
         public async Task When_executing_two_stream_queries_should_dispose_each_handler_instance(ServiceLifetime handlerLifetime)
         {
             // Arrange
@@ -64,8 +63,8 @@ namespace Paramore.Darker.Extensions.Tests
             var log = provider.GetRequiredService<DisposableHandlerLog>();
 
             // Act — enumerate each stream to completion
-            await foreach (var _ in queryProcessor.ExecuteStream(new DisposableHandlerStreamQuery(), cancellationToken: TestContext.Current.CancellationToken)) { }
-            await foreach (var _ in queryProcessor.ExecuteStream(new DisposableHandlerStreamQuery(), cancellationToken: TestContext.Current.CancellationToken)) { }
+            await foreach (var _ in queryProcessor.ExecuteStream(new DisposableHandlerStreamQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken)) { }
+            await foreach (var _ in queryProcessor.ExecuteStream(new DisposableHandlerStreamQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken)) { }
 
             // Assert — two distinct handler instances, both disposed by the end of their query
             log.Handlers.Count.ShouldBe(2);

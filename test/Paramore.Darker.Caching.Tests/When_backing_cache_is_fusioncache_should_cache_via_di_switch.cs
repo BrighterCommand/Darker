@@ -27,7 +27,6 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Caching.Tests.TestDoubles;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Shouldly;
-using Xunit;
 using ZiggyCreatures.Caching.Fusion;
 
 namespace Paramore.Darker.Caching.Tests;
@@ -39,7 +38,7 @@ namespace Paramore.Darker.Caching.Tests;
 /// </summary>
 public class FusionCacheBackingTests
 {
-    [Fact]
+    [Test]
     public async Task When_backing_cache_is_fusioncache_should_cache_via_di_switch()
     {
         // Arrange — build a real ServiceProvider.

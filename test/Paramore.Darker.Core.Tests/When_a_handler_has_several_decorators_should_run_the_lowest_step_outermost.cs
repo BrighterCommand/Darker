@@ -2,13 +2,12 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class DecoratorStepOrderTests
     {
-        [Fact]
+        [Test]
         public void When_a_handler_has_several_decorators_should_run_the_lowest_step_outermost()
         {
             // Arrange — the handler declares Steps 2, 3, 1 in that order, so source order cannot explain the result
@@ -29,7 +28,7 @@ namespace Paramore.Darker.Core.Tests
             log.ShouldBe(["step 1", "step 2", "step 3", "handler"]);
         }
 
-        [Fact]
+        [Test]
         public async Task When_an_async_handler_has_several_decorators_should_run_the_lowest_step_outermost()
         {
             // Arrange — the handler declares Steps 2, 3, 1 in that order, so source order cannot explain the result
@@ -46,7 +45,7 @@ namespace Paramore.Darker.Core.Tests
             var queryProcessor = new QueryProcessor(configuration, new InMemoryQueryContextFactory());
 
             // Act
-            await queryProcessor.ExecuteAsync(new StepOrderRecordingAsyncQuery(), cancellationToken: TestContext.Current.CancellationToken);
+            await queryProcessor.ExecuteAsync(new StepOrderRecordingAsyncQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken);
 
             // Assert — the lowest Step is entered first (outermost); the handler runs last
             log.ShouldBe(["step 1", "step 2", "step 3", "handler"]);

@@ -2,13 +2,12 @@ using System;
 using System.Collections.Generic;
 using Paramore.Darker.Validation;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Validation.Tests;
 
 public class QueryValidationExceptionTests
 {
-    [Fact]
+    [Test]
     public void When_creating_query_validation_exception_should_expose_errors()
     {
         // Arrange — two distinct errors to verify both count and contents are preserved

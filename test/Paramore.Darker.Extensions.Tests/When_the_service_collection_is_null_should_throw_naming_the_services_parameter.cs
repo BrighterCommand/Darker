@@ -3,13 +3,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
     public class ScopeProviderRegisteredOnNullServicesTests
     {
-        [Fact]
+        [Test]
         public void When_the_service_collection_is_null_should_throw_naming_the_services_parameter()
         {
             // Arrange

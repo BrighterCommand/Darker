@@ -4,13 +4,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class InertScopeAffinitySingletonDefaultTests
     {
-        [Fact]
+        [Test]
         public void When_the_default_affinity_is_join_ambient_with_a_singleton_handler_lifetime_should_report_inert_scope_affinity()
         {
             // Arrange — JoinAmbient as the option default, Singleton handlers, and a directly registered provider

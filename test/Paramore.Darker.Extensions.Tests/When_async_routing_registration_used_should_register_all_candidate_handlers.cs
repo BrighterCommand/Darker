@@ -10,7 +10,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Paramore.Darker.Core.Tests.Exported;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
@@ -34,7 +33,7 @@ namespace Paramore.Darker.Extensions.Tests
                 => throw new NotImplementedException();
         }
 
-        [Fact]
+        [Test]
         public async Task When_async_routing_registration_used_should_register_all_candidate_handler_types_in_the_container()
         {
             // Arrange

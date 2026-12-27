@@ -2,13 +2,12 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
     public class SingletonHandlerDependencyLifetimeTests
     {
-        [Fact]
+        [Test]
         public void When_handler_lifetime_is_singleton_should_reuse_same_dependency_across_queries_and_not_dispose_it()
         {
             // Arrange — Singleton handler lifetime, with the injected dependency also Singleton
@@ -29,7 +28,7 @@ namespace Paramore.Darker.Extensions.Tests
             second.HandlerDependency.IsDisposed.ShouldBeFalse();
         }
 
-        [Fact]
+        [Test]
         public async Task When_handler_lifetime_is_singleton_should_reuse_same_dependency_across_queries_and_not_dispose_it_async()
         {
             // Arrange — Singleton handler lifetime, with the injected dependency also Singleton

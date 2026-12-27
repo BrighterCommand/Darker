@@ -5,13 +5,12 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
     public class TwoQueryTypesShareAResultTypeInOneAmbientScopeTests
     {
-        [Fact]
+        [Test]
         public void When_both_run_in_one_adopted_scope_should_create_a_decorator_each_resolving_the_ambient_dependency()
         {
             // Arrange — Scoped handlers and one ambient scope; both queries return SharedRecordingResult,

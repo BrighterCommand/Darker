@@ -2,13 +2,12 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
     public class ScopedDependencySharingLifetimeTests
     {
-        [Fact]
+        [Test]
         public void When_handler_lifetime_is_scoped_should_share_one_scoped_dependency_across_handler_and_decorator_then_dispose()
         {
             // Arrange — Scoped handler lifetime, with the injected dependency also Scoped, on a query
@@ -28,7 +27,7 @@ namespace Paramore.Darker.Extensions.Tests
             result.HandlerDependency.IsDisposed.ShouldBeTrue();
         }
 
-        [Fact]
+        [Test]
         public async Task When_handler_lifetime_is_scoped_should_share_one_scoped_dependency_across_handler_and_decorator_then_dispose_async()
         {
             // Arrange — Scoped handler lifetime, with the injected dependency also Scoped, on a query

@@ -1,14 +1,13 @@
 using System.Threading.Tasks;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
-    [Collection("DarkerHostBootstrap")]
+    [NotInParallel]
     public class OfferedScopeHasNullServicesTests
     {
-        [Fact]
+        [Test]
         public async Task When_the_offered_scope_has_no_service_provider_should_use_owned_scopes_and_log_one_warning()
         {
             // Arrange — the ambient scope claims to expose a service provider but returns null

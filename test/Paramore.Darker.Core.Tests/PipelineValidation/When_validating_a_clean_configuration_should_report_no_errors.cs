@@ -3,13 +3,12 @@ using Paramore.Darker.Core.Tests.Exported;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
     public class CleanConfigurationValidationTests
     {
-        [Fact]
+        [Test]
         public void When_validating_a_clean_configuration_should_report_no_errors()
         {
             // Arrange — the registries hold only correctly configured public handlers
@@ -35,7 +34,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             result.Errors.ShouldBeEmpty();
         }
 
-        [Fact]
+        [Test]
         public void When_no_registries_are_supplied_should_validate_them_as_empty()
         {
             // Arrange — the builder's default is null registries

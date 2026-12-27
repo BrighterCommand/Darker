@@ -3,13 +3,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using Paramore.Darker.Validation.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Validation.Tests;
 
 public class ValidateQueryDecoratorAsyncValidQueryTests
 {
-    [Fact]
+    [Test]
     public async Task When_async_query_is_valid_should_call_next()
     {
         // Arrange — an empty error list signals that the query is valid; track invocations via counter

@@ -27,13 +27,12 @@ using Paramore.Darker;
 using Paramore.Darker.Validation.DataAnnotations;
 using Paramore.Darker.Validation.DataAnnotations.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Validation.DataAnnotations.Tests;
 
 public class DataAnnotationsQueryValidatorDecoratorAsyncValidQueryTests
 {
-    [Fact]
+    [Test]
     public async Task When_async_data_annotations_pass_should_call_next()
     {
         // Arrange — a query whose [Required]/[Range] constraints are all satisfied

@@ -4,13 +4,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class ComponentInstanceRegistrationTests
     {
-        [Fact]
+        [Test]
         public void When_a_component_is_registered_as_an_instance_should_report_nothing()
         {
             // Arrange — a Singleton handler instance registered before AddDarker, with a Transient HandlerLifetime; Darker's TryAdd adds nothing

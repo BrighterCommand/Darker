@@ -3,13 +3,12 @@ using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Exceptions;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class AsyncRoutingNullReturnTests
     {
-        [Fact]
+        [Test]
         public async Task When_async_routing_function_returns_null_should_throw_RoutingException_NoHandlerResolved()
         {
             // Arrange
@@ -30,11 +29,10 @@ namespace Paramore.Darker.Core.Tests
             var queryProcessor = new QueryProcessor(handlerConfiguration, new InMemoryQueryContextFactory());
 
             // Act
-            var exception = await Assert.ThrowsAsync<RoutingException>(
-                () => queryProcessor.ExecuteAsync(new DatedQuery(new DateTime(2024, 1, 1))));
+            var exception = await Assert.ThrowsExactlyAsync<RoutingException>(() => queryProcessor.ExecuteAsync(new DatedQuery(new DateTime(2024, 1, 1))));
 
             // Assert — null from router gives RoutingException.NoHandlerResolved, not ConfigurationException
-            exception.Reason.ShouldBe(RoutingFailure.NoHandlerResolved);
+            exception!.Reason.ShouldBe(RoutingFailure.NoHandlerResolved);
             exception.ShouldNotBeAssignableTo<ConfigurationException>();
         }
     }

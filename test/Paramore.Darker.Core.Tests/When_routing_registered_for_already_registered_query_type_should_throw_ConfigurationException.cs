@@ -2,13 +2,12 @@ using System;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Exceptions;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class RoutingDuplicateRegistrationTests
     {
-        [Fact]
+        [Test]
         public void When_routing_registered_for_already_registered_query_type_should_throw_ConfigurationException()
         {
             // Arrange — type-based registration first
@@ -16,7 +15,7 @@ namespace Paramore.Darker.Core.Tests
             registry.Register<DatedQuery, string, LegacyDatedQueryHandler>();
 
             // Act — routing Register for the same query type
-            var exception = Assert.Throws<ConfigurationException>(() =>
+            var exception = Assert.ThrowsExactly<ConfigurationException>(() =>
                 registry.Register<DatedQuery, string>(
                     (q, ctx) => typeof(LegacyDatedQueryHandler),
                     typeof(LegacyDatedQueryHandler), typeof(NewDatedQueryHandler)));
@@ -25,7 +24,7 @@ namespace Paramore.Darker.Core.Tests
             exception.Message.ShouldContain(nameof(DatedQuery));
         }
 
-        [Fact]
+        [Test]
         public void When_type_based_registered_after_routing_registration_should_throw_ConfigurationException()
         {
             // Arrange — routing registration first
@@ -35,7 +34,7 @@ namespace Paramore.Darker.Core.Tests
                 typeof(LegacyDatedQueryHandler), typeof(NewDatedQueryHandler));
 
             // Act — type-based Register for the same query type
-            var exception = Assert.Throws<ConfigurationException>(() =>
+            var exception = Assert.ThrowsExactly<ConfigurationException>(() =>
                 registry.Register<DatedQuery, string, LegacyDatedQueryHandler>());
 
             // Assert — duplicate key caught at registration time

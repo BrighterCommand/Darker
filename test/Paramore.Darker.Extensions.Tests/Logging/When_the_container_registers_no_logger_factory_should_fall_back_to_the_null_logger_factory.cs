@@ -3,14 +3,13 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Logging;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.Logging
 {
-    [Collection("DarkerHostBootstrap")]
+    [NotInParallel]
     public class NoLoggerFactoryRegisteredTests
     {
-        [Fact]
+        [Test]
         public void When_the_container_registers_no_logger_factory_should_fall_back_to_the_null_logger_factory()
         {
             // Arrange — a bare container: no AddLogging(), no ILoggerFactory

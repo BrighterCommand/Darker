@@ -29,7 +29,6 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Caching.Tests.TestDoubles;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Caching.Tests;
 
@@ -41,7 +40,7 @@ namespace Paramore.Darker.Caching.Tests;
 /// </summary>
 public sealed class AddCachingRegistrationTests
 {
-    [Fact]
+    [Test]
     public void When_AddCaching_called_should_register_decorators_and_key_generator()
     {
         // Arrange — build a ServiceCollection with the parameterless AddCaching() overload
@@ -63,7 +62,7 @@ public sealed class AddCachingRegistrationTests
             "AddCaching() must register CacheableQueryDecorator<,> as a decorator");
     }
 
-    [Fact]
+    [Test]
     public async Task When_AddCaching_called_with_custom_key_generator_should_use_custom_generator()
     {
         // Arrange — supply a custom ICacheKeyGenerator via the options callback

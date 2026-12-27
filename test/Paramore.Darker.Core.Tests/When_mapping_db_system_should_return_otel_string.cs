@@ -1,12 +1,11 @@
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class When_mapping_db_system_should_return_otel_string
     {
-        [Fact]
+        [Test]
         public void Should_map_postgresql_to_otel_string()
         {
             // Arrange
@@ -19,7 +18,7 @@ namespace Paramore.Darker.Core.Tests
             result.ShouldBe("postgresql");
         }
 
-        [Fact]
+        [Test]
         public void Should_map_mssql_to_otel_string()
         {
             // Arrange
@@ -32,7 +31,7 @@ namespace Paramore.Darker.Core.Tests
             result.ShouldBe("mssql");
         }
 
-        [Fact]
+        [Test]
         public void Should_map_mysql_to_otel_string()
         {
             // Arrange
@@ -45,7 +44,7 @@ namespace Paramore.Darker.Core.Tests
             result.ShouldBe("mysql");
         }
 
-        [Fact]
+        [Test]
         public void Should_map_sqlite_to_otel_string()
         {
             // Arrange
@@ -58,7 +57,7 @@ namespace Paramore.Darker.Core.Tests
             result.ShouldBe("sqlite");
         }
 
-        [Fact]
+        [Test]
         public void Should_return_non_null_fallback_for_other()
         {
             // Arrange

@@ -32,11 +32,10 @@ using OpenTelemetry.Metrics;
 using Paramore.Darker.Extensions.Diagnostics.Observability;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Diagnostics.Tests;
 
-[Collection("DarkerMeter")]
+[NotInParallel]
 public class AddDarkerInstrumentationCacheMeterToggleTests
 {
     /// <summary>
@@ -62,7 +61,7 @@ public class AddDarkerInstrumentationCacheMeterToggleTests
         }
     }
 
-    [Fact]
+    [Test]
     public void When_adding_darker_instrumentation_with_default_should_resolve_cache_meter()
     {
         //Arrange
@@ -90,7 +89,7 @@ public class AddDarkerInstrumentationCacheMeterToggleTests
         cacheMeter.Enabled.ShouldBeTrue();
     }
 
-    [Fact]
+    [Test]
     public void When_adding_darker_instrumentation_with_cache_metrics_disabled_should_register_noop_cache_meter()
     {
         //Arrange

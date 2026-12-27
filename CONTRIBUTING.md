@@ -40,7 +40,7 @@ Welcome! Here's how to get started:
 1. Fork and clone the repository
 2. Ensure you have the .NET 8, .NET 9, .NET 10 and .NET 11 SDKs installed: `dotnet --list-sdks`
 3. Build the solution: `dotnet build Darker.Filter.slnf`
-4. Run the tests (no external dependencies needed): `dotnet test Darker.Filter.slnf`
+4. Run the tests (no external dependencies needed): `dotnet test --solution Darker.Filter.slnf`
 
 `Darker.Filter.slnf` excludes the MAUI sample app, which needs extra workloads. Use `Darker.slnx`
 only if you are working on that sample.
@@ -129,7 +129,7 @@ The full guidance is in [code_style.md](.agent_instructions/code_style.md).
 ## Testing
 
 - Use TDD where possible.
-- Write developer tests using xUnit, with Shouldly for assertions.
+- Write developer tests using TUnit, with Shouldly for assertions.
 - Name test methods `When_[condition]_should_[expected_behavior]`, and name the file after the test
   method. Name test classes `[Behavior]Tests`, never with `When_`.
 - Prefer one test case per file.
@@ -263,13 +263,13 @@ THE SOFTWARE. */
 dotnet build Darker.Filter.slnf
 
 # Run all tests — none need external services
-dotnet test Darker.Filter.slnf
+dotnet test --solution Darker.Filter.slnf
 
 # Run one test project
-dotnet test test/Paramore.Darker.Core.Tests
+dotnet test --project test/Paramore.Darker.Core.Tests/Paramore.Darker.Core.Tests.csproj
 
 # Run a single test
-dotnet test test/Paramore.Darker.Core.Tests --filter "FullyQualifiedName~When_query_handler_not_registered"
+dotnet test --project test/Paramore.Darker.Core.Tests/Paramore.Darker.Core.Tests.csproj --treenode-filter "/*/*/*/When_no_tracer_configured_should_not_create_span"
 ```
 
 Ensure all tests pass before submitting a PR. CI builds and tests against .NET 8, .NET 9, .NET 10 and .NET 11.

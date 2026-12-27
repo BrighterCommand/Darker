@@ -1,12 +1,11 @@
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
     public class AsyncAndStreamRegistryInspectionTests
     {
-        [Fact]
+        [Test]
         public void When_async_handlers_are_registered_should_list_them_in_registration_order()
         {
             // Arrange — a fixed registration, then a router with two candidates
@@ -29,7 +28,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             registrations[1].CandidateHandlerTypes.ShouldBe([typeof(NewDatedQueryHandlerAsync), typeof(LegacyDatedQueryHandlerAsync)]);
         }
 
-        [Fact]
+        [Test]
         public void When_stream_handlers_are_registered_should_list_them_in_registration_order()
         {
             // Arrange — a fixed registration, then a router with two candidates

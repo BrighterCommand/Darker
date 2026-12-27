@@ -2,7 +2,6 @@ using System;
 using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
@@ -17,7 +16,7 @@ namespace Paramore.Darker.Core.Tests
             _handlerFactory = new ThrowingScopeHandlerFactory(_fault);
         }
 
-        [Fact]
+        [Test]
         public void When_executing_should_surface_the_exception_and_create_and_release_nothing()
         {
             // Arrange
@@ -33,7 +32,7 @@ namespace Paramore.Darker.Core.Tests
             AssertNothingCreatedOrReleased();
         }
 
-        [Fact]
+        [Test]
         public async Task When_executing_async_should_surface_the_exception_and_create_and_release_nothing()
         {
             // Arrange
@@ -50,14 +49,14 @@ namespace Paramore.Darker.Core.Tests
             AssertNothingCreatedOrReleased();
         }
 
-        [Fact]
+        [Test]
         public async Task When_executing_stream_should_surface_the_exception_at_the_first_move_next_and_create_and_release_nothing()
         {
             // Arrange
             var streamRegistry = new StreamQueryHandlerRegistry();
             streamRegistry.Register<PipelineScopeStreamQuery, string, PipelineScopeStreamQueryHandler>();
             var processor = BuildProcessor(streamRegistry: streamRegistry);
-            var enumerator = processor.ExecuteStream(new PipelineScopeStreamQuery(), cancellationToken: TestContext.Current.CancellationToken).GetAsyncEnumerator(TestContext.Current.CancellationToken);
+            var enumerator = processor.ExecuteStream(new PipelineScopeStreamQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken).GetAsyncEnumerator(TestContext.Current!.Execution.CancellationToken);
 
             // Act
             var thrown = await Should.ThrowAsync<InvalidOperationException>(async () => await enumerator.MoveNextAsync());

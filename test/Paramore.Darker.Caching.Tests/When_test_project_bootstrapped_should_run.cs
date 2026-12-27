@@ -1,11 +1,10 @@
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Caching.Tests;
 
 public class BootstrapTests
 {
-    [Fact]
+    [Test]
     public void When_test_project_bootstrapped_should_run()
     {
         //Arrange

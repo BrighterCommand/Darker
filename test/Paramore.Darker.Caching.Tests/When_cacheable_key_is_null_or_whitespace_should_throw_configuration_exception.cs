@@ -24,7 +24,6 @@ THE SOFTWARE. */
 using Paramore.Darker.Caching.Tests.TestDoubles;
 using Paramore.Darker.Exceptions;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Caching.Tests;
 
@@ -32,7 +31,7 @@ public class EmptyCacheableKeyTests
 {
     private readonly DefaultCacheKeyGenerator defaultCacheKeyGenerator = new();
 
-    [Fact]
+    [Test]
     public void Should_throw_configuration_exception_for_null_empty_and_whitespace_cache_keys()
     {
         // Arrange

@@ -28,7 +28,6 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Validation;
 using Paramore.Darker.Validation.DataAnnotations.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Validation.DataAnnotations.Tests;
 
@@ -48,7 +47,7 @@ namespace Paramore.Darker.Validation.DataAnnotations.Tests;
 /// </remarks>
 public class ValidatedQueryProcessorPipelineTests
 {
-    [Fact]
+    [Test]
     public async Task When_validated_query_executed_through_processor_should_validate()
     {
         // Arrange — build a real ServiceProvider with the full Darker DI pipeline;

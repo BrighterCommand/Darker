@@ -4,13 +4,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class LaterDescriptorReplacesSingletonComponentTests
     {
-        [Fact]
+        [Test]
         public void When_a_later_descriptor_replaces_a_singleton_component_should_report_nothing()
         {
             // Arrange — the handler is registered Singleton and then Transient before AddDarker, with a Transient HandlerLifetime

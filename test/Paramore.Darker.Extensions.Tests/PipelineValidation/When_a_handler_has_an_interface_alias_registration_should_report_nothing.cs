@@ -4,13 +4,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class CaptiveDependencyInterfaceAliasTests
     {
-        [Fact]
+        [Test]
         public void When_a_handler_has_an_interface_alias_registration_should_report_nothing()
         {
             // Arrange — a Transient HandlerLifetime, and the handler also aliased Singleton under its interface

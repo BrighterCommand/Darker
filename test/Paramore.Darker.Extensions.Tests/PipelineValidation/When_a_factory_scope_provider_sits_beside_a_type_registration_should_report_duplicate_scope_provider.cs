@@ -4,7 +4,6 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
@@ -18,7 +17,7 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
             return result.Warnings.Where(w => w.RuleId == new ValidationRuleId("DuplicateScopeProvider")).ShouldHaveSingleItem();
         }
 
-        [Fact]
+        [Test]
         public void When_a_factory_scope_provider_sits_beside_a_type_registration_should_report_duplicate_scope_provider()
         {
             // Arrange — a factory registration first, then a type registration
@@ -35,7 +34,7 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
             finding.Message.ShouldContain("AsyncLocalScopeProvider");
         }
 
-        [Fact]
+        [Test]
         public void When_the_factory_scope_provider_is_the_one_in_use_should_render_it_by_position()
         {
             // Arrange — a type registration first, then a factory registration that wins
@@ -52,7 +51,7 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
             finding.Message.ShouldContain("a factory registration at position 2 is used");
         }
 
-        [Fact]
+        [Test]
         public void When_two_factory_scope_providers_are_registered_should_report_duplicate_scope_provider()
         {
             // Arrange — two factories and nothing else

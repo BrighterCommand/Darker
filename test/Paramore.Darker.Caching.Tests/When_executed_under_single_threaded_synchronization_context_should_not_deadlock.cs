@@ -29,7 +29,6 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Caching.Tests.TestDoubles;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Caching.Tests;
 
@@ -47,7 +46,7 @@ namespace Paramore.Darker.Caching.Tests;
 /// </remarks>
 public class SyncCacheSynchronizationContextTests
 {
-    [Fact]
+    [Test]
     public void When_executed_under_single_threaded_synchronization_context_should_not_deadlock()
     {
         // Arrange — AsyncOnMissHybridCache forces the async slow path that captures the ambient

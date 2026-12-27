@@ -3,13 +3,12 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
     public class ThrowingInspectorValidationTests
     {
-        [Fact]
+        [Test]
         public void When_a_registry_inspector_throws_should_report_rule_evaluation_failed_and_validate_the_others()
         {
             // Arrange — the sync and async inspectors both throw

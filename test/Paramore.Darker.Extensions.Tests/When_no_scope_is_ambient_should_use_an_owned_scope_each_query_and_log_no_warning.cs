@@ -5,14 +5,13 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.Logging;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
-    [Collection("DarkerHostBootstrap")]
+    [NotInParallel]
     public class ScopeProviderOffersNoScopeTests
     {
-        [Fact]
+        [Test]
         public void When_no_scope_is_ambient_should_use_an_owned_scope_each_query_and_log_no_warning()
         {
             // Arrange — Scoped handlers and a provider, but nothing has made a scope ambient

@@ -1,12 +1,11 @@
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class When_creating_query_with_explicit_id_should_use_supplied_id
     {
-        [Fact]
+        [Test]
         public void Should_use_supplied_id_when_constructed_with_explicit_id_ctor()
         {
             // Arrange
@@ -19,7 +18,7 @@ namespace Paramore.Darker.Core.Tests
             query.Id.ShouldBe(expectedId);
         }
 
-        [Fact]
+        [Test]
         public void Should_use_init_setter_to_override_default_id()
         {
             // Arrange

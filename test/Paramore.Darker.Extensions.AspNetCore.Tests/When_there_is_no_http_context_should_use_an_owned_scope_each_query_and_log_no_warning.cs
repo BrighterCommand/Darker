@@ -5,14 +5,13 @@ using Paramore.Darker.Extensions.AspNetCore.Tests.TestDoubles;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.Logging;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.AspNetCore.Tests
 {
-    [Collection("DarkerHostBootstrap")]
+    [NotInParallel]
     public class OwnedScopeOutsideRequestTests
     {
-        [Fact]
+        [Test]
         public void When_there_is_no_http_context_should_use_an_owned_scope_each_query_and_log_no_warning()
         {
             // Arrange — Scoped handlers and the request scope registered, but no request is in flight

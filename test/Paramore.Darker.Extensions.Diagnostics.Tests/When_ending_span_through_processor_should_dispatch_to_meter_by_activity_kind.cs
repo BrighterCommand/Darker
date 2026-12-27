@@ -32,11 +32,10 @@ using OpenTelemetry.Metrics;
 using Paramore.Darker.Extensions.Diagnostics.Observability;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Diagnostics.Tests;
 
-[Collection("DarkerMeter")]
+[NotInParallel]
 public class MetricsFromTracesProcessorTests : IDisposable
 {
     private readonly List<Metric> _metrics;
@@ -99,7 +98,7 @@ public class MetricsFromTracesProcessorTests : IDisposable
         ActivitySource.AddActivityListener(_activityListener);
     }
 
-    [Fact]
+    [Test]
     public void When_ending_span_through_processor_should_dispatch_to_meter_by_activity_kind()
     {
         //Arrange
@@ -117,7 +116,7 @@ public class MetricsFromTracesProcessorTests : IDisposable
         _metrics.ShouldNotContain(m => m.Name == DarkerSemanticConventions.DbClientOperationDurationMetricName);
     }
 
-    [Fact]
+    [Test]
     public void When_ending_client_span_through_processor_should_record_db_metric_only()
     {
         //Arrange
@@ -135,7 +134,7 @@ public class MetricsFromTracesProcessorTests : IDisposable
         _metrics.ShouldNotContain(m => m.Name == DarkerSemanticConventions.QueryDurationMetricName);
     }
 
-    [Fact]
+    [Test]
     public void When_span_from_different_source_should_not_record_any_metrics()
     {
         //Arrange
@@ -161,7 +160,7 @@ public class MetricsFromTracesProcessorTests : IDisposable
         _metrics.ShouldNotContain(m => m.Name == DarkerSemanticConventions.DbClientOperationDurationMetricName);
     }
 
-    [Fact]
+    [Test]
     public void When_neither_meter_enabled_should_short_circuit_and_not_throw()
     {
         // Dispose the subscribing provider first so no MeterProvider is listening to paramore.darker.

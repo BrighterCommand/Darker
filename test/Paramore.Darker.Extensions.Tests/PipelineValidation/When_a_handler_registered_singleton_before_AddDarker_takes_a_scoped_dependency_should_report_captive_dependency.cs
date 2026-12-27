@@ -4,13 +4,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class CaptiveDependencyOwnSingletonRegistrationTests
     {
-        [Fact]
+        [Test]
         public void When_a_handler_registered_singleton_before_AddDarker_takes_a_scoped_dependency_should_report_captive_dependency()
         {
             // Arrange — a Transient HandlerLifetime, but the handler is registered Singleton before AddDarker, so TryAdd keeps that descriptor

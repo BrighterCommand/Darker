@@ -6,14 +6,13 @@ using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
-    [Collection("DarkerActivitySource")]
+    [NotInParallel]
     public class StreamDecoratorFaultTracingTests
     {
-        [Fact]
+        [Test]
         public async Task When_a_stream_decorator_throws_during_enumeration_should_end_the_span_with_error()
         {
             // Arrange — the handler is healthy; its [FaultingStream] decorator passes on one item, then throws
@@ -50,7 +49,7 @@ namespace Paramore.Darker.Core.Tests
                 // Act
                 var thrown = await Should.ThrowAsync<InvalidOperationException>(async () =>
                 {
-                    await foreach (var item in processor.ExecuteStream(new StreamTestQuery(), cancellationToken: TestContext.Current.CancellationToken))
+                    await foreach (var item in processor.ExecuteStream(new StreamTestQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken))
                         items.Add(item);
                 });
 

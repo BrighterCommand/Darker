@@ -5,13 +5,12 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.PipelineValidation;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class ValidatePipelinesTwiceRegistersTwoValidatorsTests
     {
-        [Fact]
+        [Test]
         public void When_ValidatePipelines_is_called_twice_should_register_two_validators_in_total()
         {
             // Arrange

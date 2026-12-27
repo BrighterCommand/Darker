@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
@@ -24,7 +23,7 @@ namespace Paramore.Darker.Core.Tests
             _queryProcessor = new QueryProcessor(handlerConfiguration, new InMemoryQueryContextFactory());
         }
 
-        [Fact]
+        [Test]
         public void ExecutesQueries()
         {
             // Arrange
@@ -44,7 +43,7 @@ namespace Paramore.Darker.Core.Tests
             _handlerFactory.ReleaseCount(handler).ShouldBe(1);
         }
 
-        [Fact]
+        [Test]
         public void ExecutesTheMatchingHandler()
         {
             // Arrange
@@ -71,7 +70,7 @@ namespace Paramore.Darker.Core.Tests
             _handlerFactory.ReleaseCount(handlerB).ShouldBe(0);
         }
 
-        [Fact]
+        [Test]
         public void ExceptionsDontCauseFallbackByDefault()
         {
             // Arrange
@@ -83,7 +82,7 @@ namespace Paramore.Darker.Core.Tests
             _handlers[typeof(RecordingQueryHandler<ProcessorQuery, Guid>)] = handlerA;
 
             // Act
-            Assert.Throws<FormatException>(() => _queryProcessor.Execute(new ProcessorQuery(id)));
+            Assert.ThrowsExactly<FormatException>(() => _queryProcessor.Execute(new ProcessorQuery(id)));
 
             // Assert
             handlerA.FallbackCount.ShouldBe(0);

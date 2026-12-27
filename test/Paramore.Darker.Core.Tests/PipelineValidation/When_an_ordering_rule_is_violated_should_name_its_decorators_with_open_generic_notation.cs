@@ -3,7 +3,6 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -11,7 +10,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
     {
         private static readonly ValidationRuleId CustomOrdering = new("CustomOrdering");
 
-        [Fact]
+        [Test]
         public void When_an_ordering_rule_is_violated_should_name_its_decorators_with_open_generic_notation()
         {
             // Arrange — a custom pair of open generic decorators that the handler places the wrong way round

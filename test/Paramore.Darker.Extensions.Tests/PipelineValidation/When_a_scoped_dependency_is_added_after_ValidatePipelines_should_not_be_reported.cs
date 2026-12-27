@@ -4,13 +4,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class LateScopedDependencyTests
     {
-        [Fact]
+        [Test]
         public void When_a_scoped_dependency_is_added_after_ValidatePipelines_should_not_be_reported()
         {
             // Arrange — a Singleton HandlerLifetime handler taking ScopedDependency, registered after ValidatePipelines()

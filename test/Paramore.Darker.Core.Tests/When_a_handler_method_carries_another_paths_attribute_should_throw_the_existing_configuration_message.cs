@@ -3,7 +3,6 @@ using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Exceptions;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
@@ -47,7 +46,7 @@ namespace Paramore.Darker.Core.Tests
             }
         }
 
-        [Fact]
+        [Test]
         public void When_a_handler_method_carries_another_paths_attribute_should_throw_the_existing_configuration_message()
         {
             // Arrange — a sync handler whose Execute carries an async attribute
@@ -64,7 +63,7 @@ namespace Paramore.Darker.Core.Tests
                 "Sync handler has async attribute(s) on Execute. Use sync attributes (e.g. QueryHandlerAttribute) for sync handlers, or switch to an async handler with ExecuteAsync.");
         }
 
-        [Fact]
+        [Test]
         public void When_a_sync_handler_carries_a_stream_attribute_should_throw_the_existing_configuration_message()
         {
             // Arrange — a sync handler whose Execute carries a stream attribute
@@ -81,7 +80,7 @@ namespace Paramore.Darker.Core.Tests
                 "Sync handler has stream attribute(s) on Execute. Use StreamQueryHandlerAttribute only on stream handlers implementing IStreamQueryHandler.");
         }
 
-        [Fact]
+        [Test]
         public async Task When_an_async_handler_carries_a_sync_attribute_should_throw_the_existing_configuration_message()
         {
             // Arrange — an async handler whose ExecuteAsync carries a sync attribute
@@ -92,14 +91,14 @@ namespace Paramore.Darker.Core.Tests
             // Act
             var exception = await Should.ThrowAsync<ConfigurationException>(
                 () => queryProcessor.ExecuteAsync(new AsyncTestQuery(Guid.NewGuid()),
-                    cancellationToken: TestContext.Current.CancellationToken));
+                    cancellationToken: TestContext.Current!.Execution.CancellationToken));
 
             // Assert
             exception.Message.ShouldBe(
                 "Async handler has sync attribute(s) on ExecuteAsync. Use async attributes (e.g. QueryHandlerAttributeAsync) for async handlers, or switch to a sync handler with Execute.");
         }
 
-        [Fact]
+        [Test]
         public async Task When_an_async_handler_carries_a_stream_attribute_should_throw_the_existing_configuration_message()
         {
             // Arrange — an async handler whose ExecuteAsync carries a stream attribute
@@ -110,14 +109,14 @@ namespace Paramore.Darker.Core.Tests
             // Act
             var exception = await Should.ThrowAsync<ConfigurationException>(
                 () => queryProcessor.ExecuteAsync(new AsyncTestQuery(Guid.NewGuid()),
-                    cancellationToken: TestContext.Current.CancellationToken));
+                    cancellationToken: TestContext.Current!.Execution.CancellationToken));
 
             // Assert
             exception.Message.ShouldBe(
                 "Async handler has stream attribute(s) on ExecuteAsync. Use StreamQueryHandlerAttribute only on stream handlers implementing IStreamQueryHandler.");
         }
 
-        [Fact]
+        [Test]
         public async Task When_a_stream_handler_carries_a_sync_attribute_should_throw_the_existing_configuration_message()
         {
             // Arrange — a stream handler whose ExecuteAsync carries a sync attribute
@@ -134,7 +133,7 @@ namespace Paramore.Darker.Core.Tests
                 "Stream handler has sync attribute(s) on ExecuteAsync. Use StreamQueryHandlerAttribute for stream handlers.");
         }
 
-        [Fact]
+        [Test]
         public async Task When_a_stream_handler_carries_an_async_attribute_should_throw_the_existing_configuration_message()
         {
             // Arrange — a stream handler whose ExecuteAsync carries an async attribute

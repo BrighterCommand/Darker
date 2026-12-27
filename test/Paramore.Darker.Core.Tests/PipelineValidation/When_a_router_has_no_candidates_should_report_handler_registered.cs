@@ -3,7 +3,6 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -11,7 +10,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
     {
         private static readonly ValidationRuleId HandlerRegistered = new("HandlerRegistered");
 
-        [Fact]
+        [Test]
         public void When_a_router_has_no_candidates_should_report_handler_registered()
         {
             // Arrange — a router registration supplying no candidate handler types

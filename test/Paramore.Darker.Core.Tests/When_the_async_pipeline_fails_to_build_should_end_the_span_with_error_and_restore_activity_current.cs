@@ -7,14 +7,13 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Exceptions;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
-    [Collection("DarkerActivitySource")]
+    [NotInParallel]
     public class AsyncPipelineBuildFailureTracingTests
     {
-        [Fact]
+        [Test]
         public async Task When_the_async_pipeline_fails_to_build_should_end_the_span_with_error_and_restore_activity_current()
         {
             // Arrange — no async handler is registered for AsyncTestQuery, so building the pipeline throws
@@ -44,7 +43,7 @@ namespace Paramore.Darker.Core.Tests
             {
                 // Act
                 await Should.ThrowAsync<ConfigurationException>(() =>
-                    processor.ExecuteAsync(new AsyncTestQuery(Guid.NewGuid()), cancellationToken: TestContext.Current.CancellationToken));
+                    processor.ExecuteAsync(new AsyncTestQuery(Guid.NewGuid()), cancellationToken: TestContext.Current!.Execution.CancellationToken));
 
                 // Assert — the query span is stopped with the build failure recorded on it
                 var span = completed.ShouldHaveSingleItem();

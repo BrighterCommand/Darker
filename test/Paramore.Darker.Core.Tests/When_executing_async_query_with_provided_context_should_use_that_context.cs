@@ -4,13 +4,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class When_executing_async_query_with_provided_context_should_use_that_context
     {
-        [Fact]
+        [Test]
         public async Task ExecuteAsync_with_provided_context_should_use_that_context()
         {
             // Arrange

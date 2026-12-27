@@ -4,13 +4,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class InertScopeAffinityScopedJoinAmbientTests
     {
-        [Fact]
+        [Test]
         public void When_join_ambient_has_a_scoped_lifetime_and_a_provider_should_report_nothing()
         {
             // Arrange — JoinAmbient registered with a provider, and Scoped handlers

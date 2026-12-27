@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
@@ -24,7 +23,7 @@ namespace Paramore.Darker.Core.Tests
             return new QueryProcessor(config, new InMemoryQueryContextFactory());
         }
 
-        [Fact]
+        [Test]
         public async Task When_executing_stream_query_should_yield_items_in_order()
         {
             // Arrange
@@ -41,7 +40,7 @@ namespace Paramore.Darker.Core.Tests
             results.ShouldBe(new[] { "item" });
         }
 
-        [Fact]
+        [Test]
         public async Task When_handler_has_ambiguous_ExecuteAsync_should_resolve_stream_signature_without_AmbiguousMatchException()
         {
             // Arrange — DualExecuteStreamHandler exposes two ExecuteAsync overloads;

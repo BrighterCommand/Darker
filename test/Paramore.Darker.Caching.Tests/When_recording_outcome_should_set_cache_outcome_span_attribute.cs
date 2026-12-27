@@ -31,7 +31,6 @@ using Paramore.Darker.Caching.Tests.TestDoubles;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Caching.Tests;
 
@@ -44,13 +43,13 @@ namespace Paramore.Darker.Caching.Tests;
 /// is null) the same executions succeed without throwing.
 /// </summary>
 /// <remarks>
-/// Uses <see cref="DarkerActivitySourceCollection"/> to prevent parallel execution with other
+/// Uses <see cref="NotInParallelAttribute"/> to prevent parallel execution with other
 /// ActivityListener tests so that a leaked listener cannot corrupt the completed-span list.
 /// End-to-end through a real <see cref="QueryProcessor"/> — directly instantiating the decorator
 /// would bypass the pipeline that populates <see cref="IQueryContext.Span"/> and would be a false
 /// test (ADR 0021, Implementation Approach step 9).
 /// </remarks>
-[Collection("DarkerActivitySource")]
+[NotInParallel]
 public class CacheOutcomeSpanAttributeTests
 {
     private static ActivityListener CreateListener(List<Activity> completed)
@@ -66,7 +65,7 @@ public class CacheOutcomeSpanAttributeTests
         return listener;
     }
 
-    [Fact]
+    [Test]
     public async Task When_recording_outcome_should_set_cache_outcome_span_attribute()
     {
         // ── Part 1: with tracer — miss sets "miss", subsequent hit sets "hit" ────────────────

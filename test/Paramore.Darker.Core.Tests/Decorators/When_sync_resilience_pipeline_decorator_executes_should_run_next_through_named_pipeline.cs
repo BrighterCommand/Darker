@@ -4,13 +4,12 @@ using Paramore.Darker.Policies.Handlers;
 using Polly;
 using Polly.Registry;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Decorators
 {
     public class When_sync_resilience_pipeline_decorator_executes_should_run_next_through_named_pipeline
     {
-        [Fact]
+        [Test]
         public void Execute_with_pipeline_in_context_should_run_next_through_named_pipeline()
         {
             // Arrange

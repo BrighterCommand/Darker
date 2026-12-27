@@ -1,5 +1,4 @@
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Caching.Tests;
 
@@ -18,7 +17,7 @@ public class InterfaceTypedPropertyKeyTests
 {
     private readonly DefaultCacheKeyGenerator defaultCacheKeyGenerator = new();
 
-    [Fact]
+    [Test]
     public void When_query_has_interface_typed_property_should_generate_distinct_keys_per_concrete_value()
     {
         //Arrange

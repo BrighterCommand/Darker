@@ -4,13 +4,12 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Core.Tests.Exported;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
     public class QueryProcessorIntegrationTests
     {
-        [Fact]
+        [Test]
         public void HandlersGetWiredWithServiceCollection()
         {
             var services = new ServiceCollection();

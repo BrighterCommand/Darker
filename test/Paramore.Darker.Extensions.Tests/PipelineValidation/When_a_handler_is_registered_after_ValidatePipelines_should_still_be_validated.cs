@@ -5,13 +5,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class LateRegistrationValidationTests
     {
-        [Fact]
+        [Test]
         public void When_a_handler_is_registered_after_ValidatePipelines_should_still_be_validated()
         {
             // Arrange - opt in first, then register a duplicate-step handler on the same builder

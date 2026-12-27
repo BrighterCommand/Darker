@@ -4,13 +4,12 @@ using Microsoft.Extensions.Hosting;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class ValidationSideEffectTests
     {
-        [Fact]
+        [Test]
         public async Task When_validation_runs_should_create_no_handler_or_decorator()
         {
             // Arrange — a decorated handler and its decorator, each counting its own construction
@@ -25,7 +24,7 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
             var host = builder.Build();
 
             // Act — start the host (which validates) and validate again explicitly
-            await host.StartAsync(TestContext.Current.CancellationToken);
+            await host.StartAsync(TestContext.Current!.Execution.CancellationToken);
             var result = host.Services.ValidateAll();
 
             // Assert — validation only read registrations: nothing was constructed
@@ -33,7 +32,7 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
             counter.Decorators.ShouldBe(0);
             result.IsValid.ShouldBeTrue();
 
-            await host.StopAsync(TestContext.Current.CancellationToken);
+            await host.StopAsync(TestContext.Current!.Execution.CancellationToken);
         }
     }
 }

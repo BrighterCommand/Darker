@@ -3,7 +3,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
@@ -26,7 +25,7 @@ namespace Paramore.Darker.Core.Tests
             return new QueryProcessor(config, new InMemoryQueryContextFactory());
         }
 
-        [Fact]
+        [Test]
         public async Task When_executing_stream_query_should_yield_all_items_in_order()
         {
             // Arrange
@@ -44,7 +43,7 @@ namespace Paramore.Darker.Core.Tests
             results.ShouldBe(MultiItemStreamHandler.Items);
         }
 
-        [Fact]
+        [Test]
         public async Task When_executing_stream_query_with_cancellation_token_should_yield_items()
         {
             // Arrange
@@ -62,7 +61,7 @@ namespace Paramore.Darker.Core.Tests
             results.ShouldBe(MultiItemStreamHandler.Items);
         }
 
-        [Fact]
+        [Test]
         public async Task When_executing_stream_query_with_provided_context_should_use_that_context()
         {
             // Arrange

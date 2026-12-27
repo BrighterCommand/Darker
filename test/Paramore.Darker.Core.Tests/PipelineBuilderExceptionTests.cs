@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Shouldly;
-using Xunit;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Policies.Handlers;
 
@@ -37,7 +36,7 @@ namespace Paramore.Darker.Core.Tests
             _queryProcessor = new QueryProcessor(handlerConfiguration, new InMemoryQueryContextFactory());
         }
 
-        [Fact]
+        [Test]
         public void ShouldPreserveOriginalExceptionWhenHandlerThrowsException()
         {
             // Arrange
@@ -51,7 +50,7 @@ namespace Paramore.Darker.Core.Tests
             _handlerFactory.Released.OfType<ExceptionQueryHandler>().Count().ShouldBe(1);
         }
 
-        [Fact]
+        [Test]
         public void ShouldThrowNullReferenceExceptionWhenInnerExceptionIsNull()
         {
             // Arrange
@@ -64,7 +63,7 @@ namespace Paramore.Darker.Core.Tests
             exception.InnerException.ShouldBeNull();
         }
 
-        [Fact]
+        [Test]
         public void ShouldThrowExceptionWhenFallbackThrowsException()
         {
 
@@ -81,7 +80,7 @@ namespace Paramore.Darker.Core.Tests
             exception.Message.ShouldBe("Test exception from Fallback");
         }
 
-        [Fact]
+        [Test]
         public void ShouldThrowExceptionWhenDecoratorThrowsException()
         {
             var decorator = new TestExceptionDecorator<IQuery<DecoratorExceptionQuery.Result>, DecoratorExceptionQuery.Result>();

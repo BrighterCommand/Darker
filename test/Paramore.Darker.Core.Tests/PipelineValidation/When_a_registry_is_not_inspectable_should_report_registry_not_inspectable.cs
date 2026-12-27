@@ -3,7 +3,6 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -11,7 +10,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
     {
         private static readonly ValidationRuleId RegistryNotInspectable = new("RegistryNotInspectable");
 
-        [Fact]
+        [Test]
         public void When_a_registry_is_not_inspectable_should_report_registry_not_inspectable()
         {
             // Arrange

@@ -13,7 +13,6 @@ using Paramore.Darker.Observability;
 using Paramore.Darker.Observability.Attributes;
 using Paramore.Darker.Observability.Handlers;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Diagnostics.Tests;
 
@@ -25,7 +24,7 @@ namespace Paramore.Darker.Extensions.Diagnostics.Tests;
 /// metric dimensions, a failing query surfaces <c>error.type</c>, and wiring the tracer alone
 /// records nothing (NFR2/AC8).
 /// </summary>
-[Collection("DarkerMeter")]
+[NotInParallel]
 public class EndToEndMetricsFromQueryExecutionTests
 {
     private sealed class DbQuery : IQuery<DbResult>;
@@ -127,7 +126,7 @@ public class EndToEndMetricsFromQueryExecutionTests
         return keys;
     }
 
-    [Fact]
+    [Test]
     public void When_executing_query_with_metrics_wired_should_record_query_and_db_duration_metrics()
     {
         //Arrange
@@ -163,7 +162,7 @@ public class EndToEndMetricsFromQueryExecutionTests
         allTags.ShouldNotContain(k => k.StartsWith("spancontext", StringComparison.OrdinalIgnoreCase));
     }
 
-    [Fact]
+    [Test]
     public void When_executing_query_with_a_named_service_should_record_service_name_dimension()
     {
         //Arrange
@@ -188,7 +187,7 @@ public class EndToEndMetricsFromQueryExecutionTests
         serviceNames.ShouldBe(new object?[] { "svc-a" });
     }
 
-    [Fact]
+    [Test]
     public void When_executing_failing_query_with_metrics_wired_should_record_error_type_dimension()
     {
         //Arrange
@@ -209,7 +208,7 @@ public class EndToEndMetricsFromQueryExecutionTests
         TagKeys(queryMetric).ShouldContain(DarkerSemanticConventions.ErrorType);
     }
 
-    [Fact]
+    [Test]
     public void When_executing_query_without_meter_builder_should_record_no_metrics()
     {
         //Arrange — only the tracer builder is wired (no meter builder)

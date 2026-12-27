@@ -25,9 +25,9 @@ commit/PR.
 ### Step 2: Run the Suite
 
 1. Run the regression test(s) and confirm they pass:
-   `dotnet test {test-project} --filter "FullyQualifiedName~When_{...}"`
+   `dotnet test --project {test-project} --treenode-filter "/*/*/*/When_{...}"`
 2. Run the broader suite to check for regressions:
-   `dotnet test Darker.Filter.slnf -c Release`
+   `dotnet test --solution Darker.Filter.slnf -c Release`
    (or the touched test project on its own for a faster loop).
 3. **Report results faithfully.** If anything fails, say so with the output and stop — do not
    declare the bug fixed. The regression test must stay (never delete or `[Skip]` it).

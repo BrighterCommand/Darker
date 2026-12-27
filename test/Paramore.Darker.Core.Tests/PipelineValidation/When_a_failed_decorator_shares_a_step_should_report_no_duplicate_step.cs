@@ -3,7 +3,6 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -12,7 +11,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
         private static readonly ValidationRuleId DuplicateStep = new("DuplicateStep");
         private static readonly ValidationRuleId PipelineDescribable = new("PipelineDescribable");
 
-        [Fact]
+        [Test]
         public void When_a_failed_decorator_shares_a_step_should_report_no_duplicate_step()
         {
             // Arrange — a valid attribute and an unclosable one, both at Step 1

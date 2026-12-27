@@ -4,7 +4,6 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
@@ -12,9 +11,9 @@ namespace Paramore.Darker.Extensions.Tests
     {
         // (a) registered with an explicit AlwaysNew; (b) registered directly as the service, so only the
         // default affinity (AlwaysNew) applies
-        [Theory]
-        [InlineData(true)]
-        [InlineData(false)]
+        [Test]
+        [Arguments(true)]
+        [Arguments(false)]
         public void When_an_ambient_scope_is_offered_should_ignore_it_and_dispose_each_owned_scope(bool registeredWithExplicitAffinity)
         {
             // Arrange

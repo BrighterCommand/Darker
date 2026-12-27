@@ -27,7 +27,6 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Paramore.Darker.SampleMinimalApi.Tests.TestDoubles;
 using SampleMinimalApi.QueryHandlers;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.SampleMinimalApi.Tests;
 
@@ -36,10 +35,11 @@ namespace Paramore.Darker.SampleMinimalApi.Tests;
 /// database-span step, so its query span must have no database child. If the recorder reported a
 /// database span here, the assertion in the people test would prove nothing.
 /// </summary>
-[Collection("SampleMinimalApi")]
+[ClassDataSource<WebApplicationFactory<Program>>(Shared = SharedType.Keyed, Key = "SampleMinimalApi")]
+[NotInParallel]
 public class PersonNameTelemetryTests(WebApplicationFactory<Program> factory)
 {
-    [Fact]
+    [Test]
     public async Task When_getting_a_person_without_a_database_span_step_should_emit_a_query_span_with_no_database_span()
     {
         // Arrange
@@ -47,7 +47,7 @@ public class PersonNameTelemetryTests(WebApplicationFactory<Program> factory)
         var client = factory.CreateClient();
 
         // Act
-        var response = await client.GetAsync("/people/1", TestContext.Current.CancellationToken);
+        var response = await client.GetAsync("/people/1", TestContext.Current!.Execution.CancellationToken);
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.OK);

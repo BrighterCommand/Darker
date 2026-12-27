@@ -6,14 +6,13 @@ using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
-    [Collection("DarkerActivitySource")]
+    [NotInParallel]
     public class StreamEagerFaultTracingTests
     {
-        [Fact]
+        [Test]
         public async Task When_a_stream_handler_throws_before_returning_the_stream_should_end_the_span_with_error()
         {
             // Arrange — EagerlyFaultingStreamHandler is not an iterator: ExecuteAsync throws ArgumentException before returning
@@ -49,7 +48,7 @@ namespace Paramore.Darker.Core.Tests
                 Exception? thrown = null;
                 try
                 {
-                    await foreach (var _ in processor.ExecuteStream(new EagerlyFaultingStreamQuery(), cancellationToken: TestContext.Current.CancellationToken)) { }
+                    await foreach (var _ in processor.ExecuteStream(new EagerlyFaultingStreamQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken)) { }
                 }
                 catch (Exception ex)
                 {

@@ -2,13 +2,12 @@ using System;
 using Paramore.Darker.Policies.Handlers;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class SyncPipelineTests
     {
-        [Fact]
+        [Test]
         public void When_sync_query_executed_should_resolve_from_sync_registry_and_build_sync_decorator_chain()
         {
             // Arrange

@@ -3,13 +3,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class StreamCallerCancellationTokenContextTests
     {
-        [Fact]
+        [Test]
         public async Task When_executing_a_stream_should_put_the_callers_token_on_the_context()
         {
             // Arrange — the handler captures the context it runs with

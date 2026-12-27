@@ -7,13 +7,12 @@ using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class PipelineValidationIdempotenceTests
     {
-        [Fact]
+        [Test]
         public void When_ValidatePipelines_is_called_twice_should_register_once()
         {
             // Arrange - ValidatePipelines is called twice on the same builder, with a Fallback-inside-Retry handler

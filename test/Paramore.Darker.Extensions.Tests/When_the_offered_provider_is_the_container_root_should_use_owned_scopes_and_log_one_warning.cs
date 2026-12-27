@@ -2,14 +2,13 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
-    [Collection("DarkerHostBootstrap")]
+    [NotInParallel]
     public class OfferedScopeIsTheRootProviderTests
     {
-        [Fact]
+        [Test]
         public async Task When_the_offered_provider_is_the_container_root_should_use_owned_scopes_and_log_one_warning()
         {
             // Arrange — the offered scope exposes the ServiceProvider that BuildServiceProvider returned
@@ -25,7 +24,7 @@ namespace Paramore.Darker.Extensions.Tests
             offered.DisposeAsyncCount.ShouldBe(0);
         }
 
-        [Fact]
+        [Test]
         public async Task When_the_offered_provider_is_the_root_captured_by_a_singleton_factory_should_use_owned_scopes_and_log_one_warning()
         {
             // Arrange — the root as a singleton factory delegate receives it, not as BuildServiceProvider returns it

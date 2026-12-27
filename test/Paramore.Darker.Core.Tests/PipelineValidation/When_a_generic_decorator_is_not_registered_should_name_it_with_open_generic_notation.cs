@@ -4,7 +4,6 @@ using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Policies.Handlers;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -12,7 +11,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
     {
         private static readonly ValidationRuleId DecoratorResolvable = new("DecoratorResolvable");
 
-        [Fact]
+        [Test]
         public void When_a_generic_decorator_is_not_registered_should_name_it_with_open_generic_notation()
         {
             // Arrange — a handler whose generic retry decorator the probe says is not registered

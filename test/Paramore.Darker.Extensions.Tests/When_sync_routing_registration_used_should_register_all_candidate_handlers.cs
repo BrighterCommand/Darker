@@ -5,7 +5,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Paramore.Darker.Core.Tests.Exported;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
@@ -25,7 +24,7 @@ namespace Paramore.Darker.Extensions.Tests
             public string Fallback(ExportedDatedQuery query) => throw new NotImplementedException();
         }
 
-        [Fact]
+        [Test]
         public void When_sync_routing_registration_used_should_register_all_candidate_handlers_and_route_correctly()
         {
             // Arrange

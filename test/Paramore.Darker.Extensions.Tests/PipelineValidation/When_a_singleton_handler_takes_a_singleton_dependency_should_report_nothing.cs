@@ -4,13 +4,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class SingletonDependencyTests
     {
-        [Fact]
+        [Test]
         public void When_a_singleton_handler_takes_a_singleton_dependency_should_report_nothing()
         {
             // Arrange — a Singleton HandlerLifetime and a handler taking a Singleton dependency

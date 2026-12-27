@@ -6,7 +6,6 @@ using Paramore.Darker.Policies.Handlers;
 using Polly;
 using Polly.Registry;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Decorators
 {
@@ -28,7 +27,7 @@ namespace Paramore.Darker.Core.Tests.Decorators
             return decorator;
         }
 
-        [Fact]
+        [Test]
         public async Task When_no_resilience_context_should_run_next_through_pipeline()
         {
             // Arrange
@@ -47,7 +46,7 @@ namespace Paramore.Darker.Core.Tests.Decorators
             result.ShouldBeSameAs(expected);
         }
 
-        [Fact]
+        [Test]
         public async Task When_token_already_cancelled_should_throw_OperationCanceledException()
         {
             // Arrange
@@ -67,7 +66,7 @@ namespace Paramore.Darker.Core.Tests.Decorators
                     cancelled));
         }
 
-        [Fact]
+        [Test]
         public async Task When_token_cancelled_during_execution_should_abort()
         {
             // Arrange

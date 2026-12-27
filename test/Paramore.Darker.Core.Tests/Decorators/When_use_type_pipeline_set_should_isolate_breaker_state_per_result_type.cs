@@ -7,7 +7,6 @@ using Polly;
 using Polly.CircuitBreaker;
 using Polly.Registry;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Decorators
 {
@@ -40,7 +39,7 @@ namespace Paramore.Darker.Core.Tests.Decorators
             return decorator;
         }
 
-        [Fact]
+        [Test]
         public void Different_result_types_under_the_same_key_open_independently()
         {
             // Arrange — a typed breaker registered for each of two distinct result types
@@ -69,7 +68,7 @@ namespace Paramore.Darker.Core.Tests.Decorators
                 decoratorB.Execute(queryB, q => throw new InvalidOperationException(), q => null!));
         }
 
-        [Fact]
+        [Test]
         public void Same_result_type_under_the_same_key_shares_breaker_state()
         {
             // Arrange — one typed breaker; two decorator instances over the SAME result type
@@ -91,7 +90,7 @@ namespace Paramore.Darker.Core.Tests.Decorators
                 decoratorB.Execute(query, q => throw new InvalidOperationException(), q => null!));
         }
 
-        [Fact]
+        [Test]
         public void UseTypePipeline_with_only_a_non_generic_builder_fails_validation()
         {
             // Arrange — the key has only a NON-generic builder registered
@@ -111,7 +110,7 @@ namespace Paramore.Darker.Core.Tests.Decorators
             exception.Message.ShouldContain(Key);
         }
 
-        [Fact]
+        [Test]
         public async Task Async_type_scoped_decorator_executes_through_the_typed_pipeline()
         {
             // Arrange — a typed pipeline for the result type

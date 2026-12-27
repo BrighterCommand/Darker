@@ -2,14 +2,13 @@ using System.Diagnostics;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
-    [Collection("DarkerActivitySource")]
+    [NotInParallel]
     public class When_creating_query_span_with_query_information_should_tag_id_type_and_operation
     {
-        [Fact]
+        [Test]
         public void Should_tag_queryid_querytype_and_operation_for_query_deriving_from_Query_base()
         {
             // Arrange
@@ -48,7 +47,7 @@ namespace Paramore.Darker.Core.Tests
             }
         }
 
-        [Fact]
+        [Test]
         public void Should_tag_querytype_and_operation_but_not_queryid_for_query_implementing_IQuery_directly()
         {
             // Arrange

@@ -3,13 +3,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class SameShortNameScopeProvidersTests
     {
-        [Fact]
+        [Test]
         public void When_two_scope_providers_of_different_types_share_a_short_name_should_report_duplicate_scope_provider()
         {
             // Arrange — two different types, both named TestScopeProvider, in different namespaces

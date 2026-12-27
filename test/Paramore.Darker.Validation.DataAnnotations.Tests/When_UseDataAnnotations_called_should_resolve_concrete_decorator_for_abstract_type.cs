@@ -27,7 +27,6 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Validation;
 using Paramore.Darker.Validation.DataAnnotations.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Validation.DataAnnotations.Tests;
 
@@ -48,7 +47,7 @@ public class UseDataAnnotationsRegistrationTests : IDisposable
         _provider = services.BuildServiceProvider();
     }
 
-    [Fact]
+    [Test]
     public void When_UseDataAnnotations_called_should_resolve_concrete_decorator_for_abstract_type()
     {
         //Arrange — closed abstract sync type as PipelineBuilder requests it (PipelineBuilder.cs:253)
@@ -62,7 +61,7 @@ public class UseDataAnnotationsRegistrationTests : IDisposable
         instance.ShouldBeOfType<DataAnnotationsQueryValidatorDecorator<IQuery<DaTestQuery.Result>, DaTestQuery.Result>>();
     }
 
-    [Fact]
+    [Test]
     public void When_UseDataAnnotations_called_should_resolve_concrete_async_decorator_for_abstract_async_type()
     {
         //Arrange — closed abstract async type as PipelineBuilder requests it (PipelineBuilder.cs:404)
@@ -76,7 +75,7 @@ public class UseDataAnnotationsRegistrationTests : IDisposable
         instance.ShouldBeOfType<DataAnnotationsQueryValidatorDecoratorAsync<IQuery<DaTestQuery.Result>, DaTestQuery.Result>>();
     }
 
-    [Fact]
+    [Test]
     public void When_UseDataAnnotations_called_with_null_builder_should_throw_ArgumentNullException()
     {
         //Arrange

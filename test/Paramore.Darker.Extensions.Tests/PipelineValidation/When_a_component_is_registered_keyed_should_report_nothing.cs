@@ -4,13 +4,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class ComponentRegisteredKeyedTests
     {
-        [Fact]
+        [Test]
         public void When_a_component_is_registered_keyed_should_report_nothing()
         {
             // Arrange — a Transient HandlerLifetime, and the handler also registered keyed Singleton before AddDarker

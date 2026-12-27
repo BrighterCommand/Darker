@@ -67,7 +67,7 @@ both gears:
 **Steps:**
 1. Identify the exact behavior being tested
 2. Determine which public class/method will provide this behavior
-3. Write the test following the xUnit BDD-style naming
+3. Write the test following the BDD-style naming
 4. Run the test to verify it fails for the right reason
    - **If it passes on first run**, the behaviour already exists. Do not weaken or rewrite the test
      to force a failure. If the caller (a spec task labelled `CHARACTERISE`) names a **RED

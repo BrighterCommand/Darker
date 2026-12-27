@@ -38,7 +38,6 @@ using Paramore.Darker.Caching;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Diagnostics.Tests;
 
@@ -58,11 +57,10 @@ namespace Paramore.Darker.Extensions.Diagnostics.Tests;
 /// assertions — the caveat is documented in ADR 0021 Risks and accepted as a metrics-only
 /// inaccuracy; it does not affect returned results.
 /// </remarks>
-[Collection("DarkerMeter")]
+[NotInParallel]
 public class CachedQueryMetricsEmissionTests
 {
     // ── Test doubles ──────────────────────────────────────────────────────────────────────────
-
     private sealed class CacheMetricsQuery : IQuery<string>
     {
         public string Payload { get; init; } = "test-payload";
@@ -176,7 +174,7 @@ public class CachedQueryMetricsEmissionTests
 
     // ── Tests ─────────────────────────────────────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public async Task When_cached_query_executed_with_metrics_should_emit_hit_and_miss_counters()
     {
         // Arrange
@@ -227,7 +225,7 @@ public class CachedQueryMetricsEmissionTests
         hitSum.ShouldBe(1L, "second execution should record exactly one hit");
     }
 
-    [Fact]
+    [Test]
     public async Task When_cached_query_executed_with_cache_metrics_disabled_should_record_no_cache_counters()
     {
         // Arrange — same wiring but with the cache-metrics opt-out toggle engaged

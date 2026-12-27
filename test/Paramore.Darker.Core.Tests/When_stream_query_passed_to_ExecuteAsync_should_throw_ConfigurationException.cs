@@ -16,7 +16,6 @@ using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Exceptions;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
@@ -44,7 +43,7 @@ namespace Paramore.Darker.Core.Tests
             return new QueryProcessor(config, new InMemoryQueryContextFactory());
         }
 
-        [Fact]
+        [Test]
         public async Task When_stream_query_passed_to_ExecuteAsync_should_throw_ConfigurationException_for_no_async_handler()
         {
             // Arrange — IStreamQuery<string> also satisfies IQuery<string>, so this compiles

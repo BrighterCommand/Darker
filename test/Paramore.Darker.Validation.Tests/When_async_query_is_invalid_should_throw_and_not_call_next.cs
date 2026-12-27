@@ -3,13 +3,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using Paramore.Darker.Validation.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Validation.Tests;
 
 public class ValidateQueryDecoratorAsyncInvalidQueryTests
 {
-    [Fact]
+    [Test]
     public async Task When_async_query_is_invalid_should_throw_and_not_call_next()
     {
         // Arrange — two errors to verify the full collection is carried through to the exception

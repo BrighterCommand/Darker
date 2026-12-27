@@ -5,13 +5,12 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Paramore.Darker.Extensions.AspNetCore.Tests.TestDoubles;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.AspNetCore.Tests
 {
     public class AlwaysNewRequestScopeTests
     {
-        [Fact]
+        [Test]
         public void When_a_query_runs_inside_a_request_should_not_join_the_request_scope_and_dispose_its_own()
         {
             // Arrange — Scoped handlers, the request scope registered with AlwaysNew, and a request in flight

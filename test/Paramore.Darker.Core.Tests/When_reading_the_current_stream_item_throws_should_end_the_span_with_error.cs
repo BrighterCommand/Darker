@@ -6,14 +6,13 @@ using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
-    [Collection("DarkerActivitySource")]
+    [NotInParallel]
     public class StreamCurrentFaultTracingTests
     {
-        [Fact]
+        [Test]
         public async Task When_reading_the_current_stream_item_throws_should_end_the_span_with_error()
         {
             // Arrange — CurrentFaultingStreamHandler's stream advances once, then throws when Current is read
@@ -48,7 +47,7 @@ namespace Paramore.Darker.Core.Tests
                 // Act
                 var thrown = await Should.ThrowAsync<InvalidOperationException>(async () =>
                 {
-                    await foreach (var _ in processor.ExecuteStream(new CurrentFaultingStreamQuery(), cancellationToken: TestContext.Current.CancellationToken)) { }
+                    await foreach (var _ in processor.ExecuteStream(new CurrentFaultingStreamQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken)) { }
                 });
 
                 // Assert — the consumer still receives the fault unchanged, and the pipeline is released once

@@ -8,11 +8,11 @@ using Paramore.Darker.Core.Tests.Logging;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
-    [Collection("DarkerActivitySource")]
+    [ClassDataSource<LoggerCaptureFixture>(Shared = SharedType.PerAssembly)]
+    [NotInParallel]
     public class AsyncNonCallerCancellationTracingTests
     {
         private readonly LoggerCaptureFixture _logs;
@@ -22,7 +22,7 @@ namespace Paramore.Darker.Core.Tests
             _logs = logs;
         }
 
-        [Fact]
+        [Test]
         public async Task When_an_async_handler_cancels_without_the_caller_should_record_the_error_on_the_span_and_log_it()
         {
             // Arrange — the handler throws OperationCanceledException itself; the caller's token is not cancelled
@@ -52,7 +52,7 @@ namespace Paramore.Darker.Core.Tests
             OperationCanceledException? thrown = null;
             try
             {
-                await processor.ExecuteAsync(new CancellationObservingAsyncQuery(), cancellationToken: TestContext.Current.CancellationToken);
+                await processor.ExecuteAsync(new CancellationObservingAsyncQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken);
             }
             catch (OperationCanceledException ex)
             {

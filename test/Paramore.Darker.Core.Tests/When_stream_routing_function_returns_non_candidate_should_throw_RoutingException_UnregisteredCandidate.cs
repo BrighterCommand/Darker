@@ -3,13 +3,12 @@ using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Exceptions;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class StreamRoutingNonCandidateTests
     {
-        [Fact]
+        [Test]
         public async Task When_stream_routing_function_returns_non_candidate_should_throw_RoutingException_UnregisteredCandidate()
         {
             // Arrange

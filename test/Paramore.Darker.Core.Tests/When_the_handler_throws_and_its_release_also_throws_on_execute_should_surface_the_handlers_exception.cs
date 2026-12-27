@@ -4,10 +4,10 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Core.Tests.Logging;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
+    [ClassDataSource<LoggerCaptureFixture>(Shared = SharedType.PerAssembly)]
     public class SyncHandlerFaultPrecedenceTests
     {
         private readonly LoggerCaptureFixture _logs;
@@ -17,7 +17,7 @@ namespace Paramore.Darker.Core.Tests
             _logs = logs;
         }
 
-        [Fact]
+        [Test]
         public void When_the_handler_throws_and_its_release_also_throws_on_execute_should_surface_the_handlers_exception()
         {
             // Arrange

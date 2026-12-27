@@ -2,13 +2,12 @@ using System;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Policies.Handlers;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class ReflectiveFallbackExceptionSyncTests
     {
-        [Fact]
+        [Test]
         public void When_a_direct_sync_handler_fallback_throws_should_show_outer_decorators_the_fallback_exception()
         {
             // Arrange — the handler implements IQueryHandler<,> directly; an observer at step 1 sits outside [FallbackPolicy(2)]

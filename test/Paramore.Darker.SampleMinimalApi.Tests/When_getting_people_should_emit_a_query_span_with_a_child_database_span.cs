@@ -28,14 +28,14 @@ using Paramore.Darker.Observability;
 using Paramore.Darker.SampleMinimalApi.Tests.TestDoubles;
 using SampleMinimalApi.QueryHandlers;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.SampleMinimalApi.Tests;
 
-[Collection("SampleMinimalApi")]
+[ClassDataSource<WebApplicationFactory<Program>>(Shared = SharedType.Keyed, Key = "SampleMinimalApi")]
+[NotInParallel]
 public class PeopleTelemetryTests(WebApplicationFactory<Program> factory)
 {
-    [Fact]
+    [Test]
     public async Task When_getting_people_should_emit_a_query_span_with_a_child_database_span()
     {
         // Arrange
@@ -43,7 +43,7 @@ public class PeopleTelemetryTests(WebApplicationFactory<Program> factory)
         var client = factory.CreateClient();
 
         // Act
-        var response = await client.GetAsync("/people", TestContext.Current.CancellationToken);
+        var response = await client.GetAsync("/people", TestContext.Current!.Execution.CancellationToken);
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.OK);

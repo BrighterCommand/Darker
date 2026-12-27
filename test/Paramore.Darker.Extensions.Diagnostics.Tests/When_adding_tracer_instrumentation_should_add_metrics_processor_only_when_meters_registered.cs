@@ -33,7 +33,6 @@ using OpenTelemetry.Trace;
 using Paramore.Darker;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Diagnostics.Tests;
 
@@ -43,7 +42,7 @@ namespace Paramore.Darker.Extensions.Diagnostics.Tests;
 /// <c>IAmADarkerQueryMeter</c> and <c>IAmADarkerDbMeter</c> are registered in DI (ADR 0018 §6,
 /// NFR2/AC8).
 /// </summary>
-[Collection("DarkerMeter")]
+[NotInParallel]
 public class TracerInstrumentationWithMetersTests
 {
     private sealed record SampleQuery : IQuery<string>;
@@ -71,7 +70,7 @@ public class TracerInstrumentationWithMetersTests
         }
     }
 
-    [Fact]
+    [Test]
     public void When_adding_tracer_instrumentation_should_add_metrics_processor_only_when_meters_registered()
     {
         //Arrange — both tracer and meter builders wired
@@ -107,7 +106,7 @@ public class TracerInstrumentationWithMetersTests
         metrics.ShouldContain(m => m.Name == DarkerSemanticConventions.QueryDurationMetricName);
     }
 
-    [Fact]
+    [Test]
     public void When_adding_tracer_instrumentation_only_should_not_add_processor_or_record_metrics()
     {
         //Arrange — tracer only wired, no meter builder (NFR2/AC8)

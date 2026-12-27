@@ -8,11 +8,10 @@ using OpenTelemetry.Metrics;
 using Paramore.Darker.Extensions.Diagnostics.Observability;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Diagnostics.Tests;
 
-[Collection("DarkerMeter")]
+[NotInParallel]
 public class QueryMeterRecordingTests : IDisposable
 {
     private readonly List<Metric> _metrics;
@@ -70,7 +69,7 @@ public class QueryMeterRecordingTests : IDisposable
         ActivitySource.AddActivityListener(_activityListener);
     }
 
-    [Fact]
+    [Test]
     public void When_recording_query_operation_should_record_duration_with_allowed_query_tags()
     {
         //Arrange
@@ -101,7 +100,7 @@ public class QueryMeterRecordingTests : IDisposable
         tagKeys.ShouldNotContain(DarkerSemanticConventions.QueryBody);
     }
 
-    [Fact]
+    [Test]
     public void When_error_type_tag_present_should_surface_as_metric_dimension()
     {
         //Arrange
@@ -130,7 +129,7 @@ public class QueryMeterRecordingTests : IDisposable
         tagKeys.ShouldContain(DarkerSemanticConventions.ErrorType);
     }
 
-    [Fact]
+    [Test]
     public void When_meter_subscribed_should_report_enabled()
     {
         //Assert

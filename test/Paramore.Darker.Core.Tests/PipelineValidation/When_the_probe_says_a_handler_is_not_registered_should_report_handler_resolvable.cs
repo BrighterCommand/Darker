@@ -5,7 +5,6 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -13,7 +12,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
     {
         private static readonly ValidationRuleId HandlerResolvable = new("HandlerResolvable");
 
-        [Fact]
+        [Test]
         public void When_the_probe_says_a_handler_is_not_registered_should_report_handler_resolvable()
         {
             // Arrange — a public handler that the probe says is not registered
@@ -33,7 +32,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             findings[0].Message.ShouldContain("Register");
         }
 
-        [Fact]
+        [Test]
         public void When_the_probe_says_a_handler_is_registered_should_report_no_handler_resolvable()
         {
             // Arrange — a public handler that the probe says is registered

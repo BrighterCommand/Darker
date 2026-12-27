@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
@@ -38,7 +37,7 @@ namespace Paramore.Darker.Core.Tests
             _queryProcessor = new QueryProcessor(handlerConfiguration, new InMemoryQueryContextFactory());
         }
 
-        [Fact]
+        [Test]
         public async Task ExecutesQueries()
         {
             // Arrange
@@ -49,7 +48,7 @@ namespace Paramore.Darker.Core.Tests
             _handlers[typeof(ProcessorQueryHandlerAsync)] = handler;
 
             // Act
-            var result = await _queryProcessor.ExecuteAsync(new ProcessorQuery(id), cancellationToken: TestContext.Current.CancellationToken);
+            var result = await _queryProcessor.ExecuteAsync(new ProcessorQuery(id), cancellationToken: TestContext.Current!.Execution.CancellationToken);
 
             // Assert
             result.ShouldBe(id);
@@ -60,7 +59,7 @@ namespace Paramore.Darker.Core.Tests
             _handlerFactory.ReleaseCount(handler).ShouldBe(0);
         }
 
-        [Fact]
+        [Test]
         public async Task ExecutesTheMatchingHandler()
         {
             // Arrange
@@ -76,7 +75,7 @@ namespace Paramore.Darker.Core.Tests
             _handlers[typeof(RecordingQueryHandlerAsync<ProcessorIntQuery, int>)] = handlerB;
 
             // Act
-            var result = await _queryProcessor.ExecuteAsync(new ProcessorQuery(id), cancellationToken: TestContext.Current.CancellationToken);
+            var result = await _queryProcessor.ExecuteAsync(new ProcessorQuery(id), cancellationToken: TestContext.Current!.Execution.CancellationToken);
 
             // Assert
             result.ShouldBe(id);                            // matching handler ran with the expected query
@@ -85,7 +84,7 @@ namespace Paramore.Darker.Core.Tests
             handlerB.FallbackCount.ShouldBe(0);
         }
 
-        [Fact]
+        [Test]
         public async Task ExceptionsDontCauseFallbackByDefault()
         {
             // Arrange
@@ -97,7 +96,7 @@ namespace Paramore.Darker.Core.Tests
             _handlers[typeof(RecordingQueryHandlerAsync<ProcessorQuery, Guid>)] = handlerA;
 
             // Act
-            await Assert.ThrowsAsync<FormatException>(async () => await _queryProcessor.ExecuteAsync(new ProcessorQuery(id), cancellationToken: TestContext.Current.CancellationToken));
+            await Assert.ThrowsExactlyAsync<FormatException>(async () => await _queryProcessor.ExecuteAsync(new ProcessorQuery(id), cancellationToken: TestContext.Current!.Execution.CancellationToken));
 
             // Assert
             handlerA.FallbackCount.ShouldBe(0);

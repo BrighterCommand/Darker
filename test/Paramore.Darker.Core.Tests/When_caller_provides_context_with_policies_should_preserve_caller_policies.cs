@@ -3,13 +3,12 @@ using System.Collections.Generic;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Polly.Registry;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class When_caller_provides_context_with_policies_should_preserve_caller_policies
     {
-        [Fact]
+        [Test]
         public void Execute_with_caller_context_policies_should_not_be_overwritten_by_processor_registry()
         {
             // Arrange

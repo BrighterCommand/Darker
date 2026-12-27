@@ -2,14 +2,13 @@ using System.Diagnostics;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
-    [Collection("DarkerActivitySource")]
+    [NotInParallel]
     public class When_creating_query_span_should_set_name_kind_and_parent
     {
-        [Fact]
+        [Test]
         public void Should_return_activity_with_query_type_display_name_and_internal_kind()
         {
             // Arrange
@@ -41,7 +40,7 @@ namespace Paramore.Darker.Core.Tests
             }
         }
 
-        [Fact]
+        [Test]
         public void Should_nest_span_under_explicit_parent_when_parent_activity_is_provided()
         {
             // Arrange
@@ -73,7 +72,7 @@ namespace Paramore.Darker.Core.Tests
             }
         }
 
-        [Fact]
+        [Test]
         public void Should_set_Activity_Current_to_returned_span_after_creation()
         {
             // Arrange

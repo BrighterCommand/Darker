@@ -28,7 +28,6 @@ using Paramore.Darker.Caching.Tests.TestDoubles;
 using Paramore.Darker.Exceptions;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Caching.Tests;
 
@@ -40,7 +39,7 @@ namespace Paramore.Darker.Caching.Tests;
 /// </summary>
 public class MissingHybridCacheRegistrationTests
 {
-    [Fact]
+    [Test]
     public async Task When_hybrid_cache_not_registered_should_throw_configuration_exception()
     {
         // Arrange — build a real QueryProcessor with AddCaching() but deliberately WITHOUT AddHybridCache().

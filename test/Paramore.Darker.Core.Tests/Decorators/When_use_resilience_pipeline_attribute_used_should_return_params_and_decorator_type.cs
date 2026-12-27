@@ -1,13 +1,12 @@
 using Paramore.Darker.Policies.Attributes;
 using Paramore.Darker.Policies.Handlers;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Decorators
 {
     public class UseResiliencePipelineAttributeTests
     {
-        [Fact]
+        [Test]
         public void When_sync_attribute_should_return_policy_and_useTypePipeline_params()
         {
             // Arrange
@@ -20,7 +19,7 @@ namespace Paramore.Darker.Core.Tests.Decorators
             attributeParams.ShouldBe(new object[] { "MyPipeline", true });
         }
 
-        [Fact]
+        [Test]
         public void When_async_attribute_should_return_policy_and_useTypePipeline_params()
         {
             // Arrange
@@ -33,7 +32,7 @@ namespace Paramore.Darker.Core.Tests.Decorators
             attributeParams.ShouldBe(new object[] { "MyPipeline", true });
         }
 
-        [Fact]
+        [Test]
         public void When_sync_attribute_should_return_sync_decorator_type()
         {
             // Arrange
@@ -46,7 +45,7 @@ namespace Paramore.Darker.Core.Tests.Decorators
             decoratorType.ShouldBe(typeof(UseResiliencePipelineHandler<,>));
         }
 
-        [Fact]
+        [Test]
         public void When_async_attribute_should_return_async_decorator_type()
         {
             // Arrange
@@ -59,7 +58,7 @@ namespace Paramore.Darker.Core.Tests.Decorators
             decoratorType.ShouldBe(typeof(UseResiliencePipelineHandlerAsync<,>));
         }
 
-        [Fact]
+        [Test]
         public void When_useTypePipeline_not_specified_should_default_to_false()
         {
             // Arrange

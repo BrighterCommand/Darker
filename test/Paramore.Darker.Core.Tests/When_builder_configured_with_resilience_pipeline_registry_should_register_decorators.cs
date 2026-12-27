@@ -6,7 +6,6 @@ using Polly;
 using Polly.Registry;
 using Polly.Retry;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
@@ -32,7 +31,7 @@ namespace Paramore.Darker.Core.Tests
             return syncRegistry;
         }
 
-        [Fact]
+        [Test]
         public void Build_with_resilience_pipelines_should_execute_decorated_handler_through_named_pipeline()
         {
             // Arrange
@@ -59,7 +58,7 @@ namespace Paramore.Darker.Core.Tests
             result.Value.ShouldBe(id);
         }
 
-        [Fact]
+        [Test]
         public void ResiliencePipelines_with_null_registry_should_throw_ArgumentNullException()
         {
             // Arrange
@@ -79,7 +78,7 @@ namespace Paramore.Darker.Core.Tests
             Should.Throw<ArgumentNullException>(() => stage.ResiliencePipelines(null!));
         }
 
-        [Fact]
+        [Test]
         public void ResiliencePipelines_should_set_the_registry_on_the_builder()
         {
             // Arrange

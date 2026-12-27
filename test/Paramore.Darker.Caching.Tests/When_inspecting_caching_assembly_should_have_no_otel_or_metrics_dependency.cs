@@ -26,13 +26,12 @@ using System.IO;
 using System.Linq;
 using System.Xml.Linq;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Caching.Tests;
 
 public class CachingAssemblyDependencyTests
 {
-    [Fact]
+    [Test]
     public void When_inspecting_caching_assembly_should_have_no_otel_or_metrics_dependency()
     {
         // Arrange — locate the caching assembly via its key public type.

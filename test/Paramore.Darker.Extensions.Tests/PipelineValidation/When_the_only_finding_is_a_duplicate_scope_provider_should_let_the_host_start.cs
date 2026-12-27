@@ -7,7 +7,6 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.Logging;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
@@ -15,7 +14,7 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
     {
         private const string HOSTED_SERVICE_CATEGORY = "Paramore.Darker.Extensions.DependencyInjection.DarkerValidationHostedService";
 
-        [Fact]
+        [Test]
         public async Task When_the_only_finding_is_a_duplicate_scope_provider_should_let_the_host_start()
         {
             // Arrange — a clean handler and two different unkeyed scope providers, throwOnError = true
@@ -34,8 +33,8 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
             var host = builder.Build();
 
             // Act — start and stop the host
-            await host.StartAsync(TestContext.Current.CancellationToken);
-            await host.StopAsync(TestContext.Current.CancellationToken);
+            await host.StartAsync(TestContext.Current!.Execution.CancellationToken);
+            await host.StopAsync(TestContext.Current!.Execution.CancellationToken);
 
             // Assert — the host started and the single Warning names the rule
             var warnings = capture.Snapshot().Where(e => e.LogLevel == LogLevel.Warning).ToList();

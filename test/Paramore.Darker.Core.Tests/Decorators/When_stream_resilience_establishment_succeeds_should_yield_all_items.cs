@@ -19,13 +19,12 @@ using Paramore.Darker.Policies.Handlers;
 using Polly;
 using Polly.Registry;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Decorators
 {
     public class StreamResilienceHappyPathTests
     {
-        [Fact]
+        [Test]
         public async Task When_stream_uses_resilience_pipeline_and_establishment_succeeds_should_yield_all_items()
         {
             // Arrange — a no-op pipeline (long timeout, never fires) that lets everything succeed

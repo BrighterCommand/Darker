@@ -15,7 +15,6 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
@@ -42,7 +41,7 @@ namespace Paramore.Darker.Core.Tests
             return new QueryProcessor(config, new InMemoryQueryContextFactory());
         }
 
-        [Fact]
+        [Test]
         public async Task When_stream_handler_has_multiple_decorators_should_execute_them_ordered_by_step_descending()
         {
             // Arrange — StepOrderStreamHandler declares [StreamStepEvent(2)] and [StreamStepEvent(1)]

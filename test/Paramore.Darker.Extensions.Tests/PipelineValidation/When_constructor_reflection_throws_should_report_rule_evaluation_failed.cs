@@ -5,13 +5,12 @@ using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class ConstructorReflectionFailureTests
     {
-        [Fact]
+        [Test]
         public void When_constructor_reflection_throws_should_report_rule_evaluation_failed()
         {
             // Arrange — reading the parameter's [FromKeyedServices] attribute throws inside the CaptiveDependency evaluator

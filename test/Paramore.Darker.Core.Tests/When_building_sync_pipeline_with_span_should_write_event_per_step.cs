@@ -5,7 +5,6 @@ using System.Linq;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
@@ -14,7 +13,7 @@ namespace Paramore.Darker.Core.Tests
     /// (decorator + sink handler) into the sync <c>Func</c> chain, and that no events are added
     /// when the context carries no span (zero-overhead pass-through path).
     /// </summary>
-    [Collection("DarkerActivitySource")]
+    [NotInParallel]
     public class PipelineBuilderSyncStepEventTests
     {
         private static ActivityListener CreateListener(List<Activity> completed)
@@ -48,7 +47,7 @@ namespace Paramore.Darker.Core.Tests
                 instrumentationOptions: InstrumentationOptions.QueryInformation);
         }
 
-        [Fact]
+        [Test]
         public void When_building_sync_pipeline_with_span_should_write_event_per_step()
         {
             // Arrange
@@ -87,7 +86,7 @@ namespace Paramore.Darker.Core.Tests
             handlerTags[DarkerSemanticConventions.IsSink].ShouldBe(true);
         }
 
-        [Fact]
+        [Test]
         public void When_building_sync_pipeline_without_span_should_not_add_events_and_run_cleanly()
         {
             // Arrange — no tracer so queryContext.Span is null; WriteQueryEvent must be a no-op

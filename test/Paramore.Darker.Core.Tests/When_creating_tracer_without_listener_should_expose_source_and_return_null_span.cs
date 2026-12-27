@@ -2,14 +2,13 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Observability;
 using Shouldly;
 using System;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
-    [Collection("DarkerActivitySource")]
+    [NotInParallel]
     public class When_creating_tracer_without_listener_should_expose_source_and_return_null_span
     {
-        [Fact]
+        [Test]
         public void Should_expose_activity_source_named_after_semantic_conventions()
         {
             // Arrange
@@ -22,7 +21,7 @@ namespace Paramore.Darker.Core.Tests
             name.ShouldBe(DarkerSemanticConventions.SourceName);
         }
 
-        [Fact]
+        [Test]
         public void Should_return_null_span_when_no_listener_is_registered()
         {
             // Arrange — no ActivityListener registered; zero-overhead path
@@ -36,7 +35,7 @@ namespace Paramore.Darker.Core.Tests
             span.ShouldBeNull();
         }
 
-        [Fact]
+        [Test]
         public void Should_implement_IAmADarkerTracer_which_is_IDisposable()
         {
             // Arrange

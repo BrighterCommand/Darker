@@ -3,13 +3,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.AspNetCore.Tests
 {
     public class RequestScopeTransientInertScopeAffinityTests
     {
-        [Fact]
+        [Test]
         public void When_the_request_scope_is_registered_with_a_transient_handler_lifetime_should_report_inert_scope_affinity()
         {
             // Arrange - the request scope registered before AddDarker, with Transient handlers

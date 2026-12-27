@@ -5,13 +5,12 @@ using Polly;
 using Polly.CircuitBreaker;
 using Polly.Registry;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Decorators
 {
     public class When_circuit_breaker_resilience_pipeline_reaches_threshold_should_open_sync
     {
-        [Fact]
+        [Test]
         public void Execute_after_threshold_consecutive_failures_should_open_the_circuit()
         {
             // Arrange — a breaker that opens after two consecutive failures (100% failure ratio)

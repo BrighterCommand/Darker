@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
@@ -10,7 +9,7 @@ namespace Paramore.Darker.Core.Tests
     {
         private readonly TeardownEventLog _log = new TeardownEventLog();
 
-        [Fact]
+        [Test]
         public void When_executing_should_dispose_the_scope_once_as_the_last_teardown_event()
         {
             // Arrange
@@ -31,7 +30,7 @@ namespace Paramore.Darker.Core.Tests
             });
         }
 
-        [Fact]
+        [Test]
         public async Task When_executing_async_should_await_dispose_async_once_as_the_last_teardown_event()
         {
             // Arrange
@@ -40,14 +39,14 @@ namespace Paramore.Darker.Core.Tests
             var processor = BuildProcessor(registryAsync: registryAsync);
 
             // Act
-            var result = await processor.ExecuteAsync(new PipelineScopeAsyncQuery(), cancellationToken: TestContext.Current.CancellationToken);
+            var result = await processor.ExecuteAsync(new PipelineScopeAsyncQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken);
 
             // Assert
             result.ShouldBe(PipelineScopeAsyncQueryHandler.RESULT);
             AssertScopeDisposedAsyncLast();
         }
 
-        [Fact]
+        [Test]
         public async Task When_executing_stream_should_await_dispose_async_once_as_the_last_teardown_event()
         {
             // Arrange
@@ -57,7 +56,7 @@ namespace Paramore.Darker.Core.Tests
 
             // Act
             var items = new List<string>();
-            await foreach (var item in processor.ExecuteStream(new PipelineScopeStreamQuery(), cancellationToken: TestContext.Current.CancellationToken))
+            await foreach (var item in processor.ExecuteStream(new PipelineScopeStreamQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken))
                 items.Add(item);
 
             // Assert

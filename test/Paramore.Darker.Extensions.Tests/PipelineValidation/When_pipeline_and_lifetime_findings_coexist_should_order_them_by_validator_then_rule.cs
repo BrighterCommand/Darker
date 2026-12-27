@@ -7,13 +7,12 @@ using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class FindingOrderAcrossValidatorsTests
     {
-        [Fact]
+        [Test]
         public void When_pipeline_and_lifetime_findings_coexist_should_order_them_by_validator_then_rule()
         {
             // Arrange — a pipeline Error and Warning, an inert JoinAmbient, two providers and two captive handlers

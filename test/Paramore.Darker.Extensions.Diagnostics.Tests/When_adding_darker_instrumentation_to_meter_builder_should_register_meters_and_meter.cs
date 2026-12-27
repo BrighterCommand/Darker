@@ -5,11 +5,10 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using OpenTelemetry.Metrics;
 using Paramore.Darker.Extensions.Diagnostics.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Diagnostics.Tests;
 
-[Collection("DarkerMeter")]
+[NotInParallel]
 public class AddDarkerInstrumentationToMeterBuilderTests
 {
     /// <summary>
@@ -35,7 +34,7 @@ public class AddDarkerInstrumentationToMeterBuilderTests
         }
     }
 
-    [Fact]
+    [Test]
     public void When_adding_darker_instrumentation_to_meter_builder_should_register_meters_and_meter()
     {
         //Arrange

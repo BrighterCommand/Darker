@@ -9,11 +9,11 @@ using Paramore.Darker.Extensions.Tests.Logging;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Logging;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.Logging
 {
-    [Collection("DarkerHostBootstrap")]
+    [ClassDataSource<LoggerCaptureFixture>(Shared = SharedType.PerAssembly)]
+    [NotInParallel]
     public class When_AddJsonQueryLogging_called_should_configure_json_options
     {
         private readonly LoggerCaptureFixture _logs;
@@ -23,7 +23,7 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             _logs = logs;
         }
 
-        [Fact]
+        [Test]
         public void Callback_mutates_QueryLoggingJsonOptions_Options()
         {
             // Arrange — throwaway options so the callback's mutation does not leak (C5)
@@ -51,7 +51,7 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             }
         }
 
-        [Fact]
+        [Test]
         public void Decorated_query_logs_System_Text_Json_body()
         {
             // Arrange — throwaway options absorb the serialize-lock (C5)

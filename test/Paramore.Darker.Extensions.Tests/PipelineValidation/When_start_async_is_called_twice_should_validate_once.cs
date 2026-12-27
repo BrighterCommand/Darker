@@ -5,13 +5,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class ValidateOnceGuardTests
     {
-        [Fact]
+        [Test]
         public async Task When_start_async_is_called_twice_should_validate_once()
         {
             // Arrange — a counting validator beside ValidatePipelines, and a host that never calls StartingAsync
@@ -26,15 +25,15 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
             // Act — call only StartAsync, twice, on each hosted service
             foreach (var hosted in provider.GetServices<IHostedService>())
             {
-                await hosted.StartAsync(TestContext.Current.CancellationToken);
-                await hosted.StartAsync(TestContext.Current.CancellationToken);
+                await hosted.StartAsync(TestContext.Current!.Execution.CancellationToken);
+                await hosted.StartAsync(TestContext.Current!.Execution.CancellationToken);
             }
 
             // Assert — validation ran exactly once
             counting.Count.ShouldBe(1);
         }
 
-        [Fact]
+        [Test]
         public async Task When_the_host_runs_both_phases_should_validate_once()
         {
             // Arrange — a real host with a counting validator beside ValidatePipelines
@@ -46,8 +45,8 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
             var host = builder.Build();
 
             // Act — run StartingAsync and StartAsync via the host, then stop
-            await host.StartAsync(TestContext.Current.CancellationToken);
-            await host.StopAsync(TestContext.Current.CancellationToken);
+            await host.StartAsync(TestContext.Current!.Execution.CancellationToken);
+            await host.StopAsync(TestContext.Current!.Execution.CancellationToken);
 
             // Assert — validation ran exactly once
             counting.Count.ShouldBe(1);

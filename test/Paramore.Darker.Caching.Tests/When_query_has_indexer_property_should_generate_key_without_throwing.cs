@@ -1,5 +1,4 @@
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Caching.Tests;
 
@@ -17,7 +16,7 @@ public class IndexerPropertyKeyTests
 {
     private readonly DefaultCacheKeyGenerator defaultCacheKeyGenerator = new();
 
-    [Fact]
+    [Test]
     public void When_query_has_indexer_property_should_generate_key_without_throwing()
     {
         //Arrange

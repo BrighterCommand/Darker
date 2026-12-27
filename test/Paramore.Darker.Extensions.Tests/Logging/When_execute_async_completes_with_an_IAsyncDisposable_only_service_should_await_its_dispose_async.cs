@@ -6,11 +6,11 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.Logging
 {
-    [Collection("DarkerHostBootstrap")]
+    [ClassDataSource<LoggerCaptureFixture>(Shared = SharedType.PerAssembly)]
+    [NotInParallel]
     public class AsyncQueryCompletesWithAsyncOnlyDisposableTests
     {
         private readonly LoggerCaptureFixture _logs;
@@ -20,7 +20,7 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             _logs = logs;
         }
 
-        [Fact]
+        [Test]
         public async Task When_execute_async_completes_with_an_IAsyncDisposable_only_service_should_await_its_dispose_async()
         {
             // Arrange — a Scoped service that can only be disposed asynchronously, and only after a yield
@@ -36,7 +36,7 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             var queryProcessor = services.BuildServiceProvider().GetRequiredService<IQueryProcessor>();
 
             // Act
-            var result = await queryProcessor.ExecuteAsync(new AsyncTeardownQuery(), cancellationToken: TestContext.Current.CancellationToken);
+            var result = await queryProcessor.ExecuteAsync(new AsyncTeardownQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken);
 
             // Assert — the result is returned, and the async disposal had finished by the time we got it back
             result.Value.ShouldBe(AsyncTeardownQueryHandler.RESULT);
@@ -46,7 +46,7 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             _logs.CapturedLogs.Where(e => e.LogLevel == LogLevel.Error).ShouldBeEmpty();
         }
 
-        [Fact]
+        [Test]
         public async Task When_execute_stream_completes_with_an_IAsyncDisposable_only_service_should_await_its_dispose_async()
         {
             // Arrange — a Scoped service that can only be disposed asynchronously, and only after a yield
@@ -63,7 +63,7 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             var items = new List<AsyncTeardownStreamItem>();
 
             // Act
-            await foreach (var item in queryProcessor.ExecuteStream(new AsyncTeardownStreamQuery(), cancellationToken: TestContext.Current.CancellationToken))
+            await foreach (var item in queryProcessor.ExecuteStream(new AsyncTeardownStreamQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken))
                 items.Add(item);
 
             // Assert — the items are yielded, and the async disposal had finished when the enumeration ended

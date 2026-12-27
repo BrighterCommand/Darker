@@ -2,13 +2,12 @@ using System;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Exceptions;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class RoutingFunctionThrowsTests
     {
-        [Fact]
+        [Test]
         public void When_routing_function_throws_should_surface_original_exception_not_wrapped()
         {
             // Arrange
@@ -25,7 +24,7 @@ namespace Paramore.Darker.Core.Tests
             var queryProcessor = new QueryProcessor(handlerConfiguration, new InMemoryQueryContextFactory());
 
             // Act
-            var exception = Assert.Throws<InvalidOperationException>(
+            var exception = Assert.ThrowsExactly<InvalidOperationException>(
                 () => queryProcessor.Execute(new DatedQuery(new DateTime(2024, 1, 1))));
 
             // Assert — original exception surfaces unchanged; not wrapped in RoutingException or ConfigurationException

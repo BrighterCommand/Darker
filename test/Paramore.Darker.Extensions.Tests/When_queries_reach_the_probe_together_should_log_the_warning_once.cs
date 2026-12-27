@@ -7,17 +7,16 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
-    [Collection("DarkerHostBootstrap")]
+    [NotInParallel]
     public class WarningLatchPerContainerTests
     {
         private const int CONCURRENT_QUERIES = 20;
         private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
-        [Fact]
+        [Test]
         public async Task When_queries_reach_the_probe_together_should_log_the_warning_once()
         {
             // Arrange — a provider that holds all 20 queries at its gate, then offers each the root scope
@@ -40,7 +39,7 @@ namespace Paramore.Darker.Extensions.Tests
             scenario.AssertDeclinedWithOneWarning(results, "is the root");
         }
 
-        [Fact]
+        [Test]
         public async Task When_two_different_reasons_recur_in_one_container_should_log_one_warning_for_each()
         {
             // Arrange — some queries are offered the root scope, others a scope with no service provider
@@ -57,7 +56,7 @@ namespace Paramore.Darker.Extensions.Tests
             warnings.Count(w => w.RenderedMessage.Contains("exposes no service provider")).ShouldBe(1);
         }
 
-        [Fact]
+        [Test]
         public void When_a_scoped_processor_builds_a_factory_for_each_request_should_log_the_warning_once()
         {
             // Arrange — a Scoped QueryProcessor means every request scope builds a new factory
@@ -75,7 +74,7 @@ namespace Paramore.Darker.Extensions.Tests
             scenario.Logs.Snapshot().Count(e => e.LogLevel == LogLevel.Warning).ShouldBe(1);
         }
 
-        [Fact]
+        [Test]
         public async Task When_two_containers_share_the_misconfiguration_should_log_one_warning_in_each()
         {
             // Arrange / Act — two separately built containers, each misconfigured the same way

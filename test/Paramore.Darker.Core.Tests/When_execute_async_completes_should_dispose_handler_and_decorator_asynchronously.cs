@@ -3,13 +3,12 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class SimpleFactoryAsyncDisposalTests
     {
-        [Fact]
+        [Test]
         public async Task When_execute_async_completes_should_dispose_handler_and_decorator_asynchronously()
         {
             // Arrange — Simple factories, and components that can be disposed either way
@@ -28,7 +27,7 @@ namespace Paramore.Darker.Core.Tests
             var processor = new QueryProcessor(config, new InMemoryQueryContextFactory());
 
             // Act
-            var result = await processor.ExecuteAsync(new DisposalRecordingQuery(), cancellationToken: TestContext.Current.CancellationToken);
+            var result = await processor.ExecuteAsync(new DisposalRecordingQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken);
 
             // Assert — the query ran, and handler and decorator were each torn down with DisposeAsync
             result.Value.ShouldBe(DisposalRecordingAsyncHandler.RESULT);
@@ -36,7 +35,7 @@ namespace Paramore.Darker.Core.Tests
             created.ShouldAllBe(c => c.DisposedBy == "DisposeAsync");
         }
 
-        [Fact]
+        [Test]
         public async Task When_execute_stream_completes_should_dispose_handler_and_decorator_asynchronously()
         {
             // Arrange — Simple factories, and components that can be disposed either way
@@ -55,7 +54,7 @@ namespace Paramore.Darker.Core.Tests
             var items = new List<DisposalRecordingStreamItem>();
 
             // Act
-            await foreach (var item in processor.ExecuteStream(new DisposalRecordingStreamQuery(), cancellationToken: TestContext.Current.CancellationToken))
+            await foreach (var item in processor.ExecuteStream(new DisposalRecordingStreamQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken))
                 items.Add(item);
 
             // Assert — the stream ran, and handler and decorator were each torn down with DisposeAsync

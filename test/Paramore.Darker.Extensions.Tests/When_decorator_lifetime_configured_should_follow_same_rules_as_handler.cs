@@ -2,13 +2,12 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
     public class DecoratorDependencyLifetimeTests
     {
-        [Fact]
+        [Test]
         public void When_decorator_lifetime_is_singleton_should_reuse_same_dependency_across_queries_and_not_dispose_it()
         {
             // Arrange — Singleton lifetime, with the decorator's injected dependency also Singleton
@@ -29,7 +28,7 @@ namespace Paramore.Darker.Extensions.Tests
             second.DecoratorDependency.IsDisposed.ShouldBeFalse();
         }
 
-        [Fact]
+        [Test]
         public async Task When_decorator_lifetime_is_singleton_should_reuse_same_dependency_across_queries_and_not_dispose_it_async()
         {
             // Arrange — Singleton lifetime, with the decorator's injected dependency also Singleton
@@ -50,7 +49,7 @@ namespace Paramore.Darker.Extensions.Tests
             second.DecoratorDependency.IsDisposed.ShouldBeFalse();
         }
 
-        [Fact]
+        [Test]
         public void When_decorator_lifetime_is_transient_should_create_fresh_dependency_per_query_and_dispose_after_pipeline()
         {
             // Arrange — Transient lifetime, with the decorator's injected dependency also Transient
@@ -69,7 +68,7 @@ namespace Paramore.Darker.Extensions.Tests
             second.DecoratorDependency.IsDisposed.ShouldBeTrue();
         }
 
-        [Fact]
+        [Test]
         public async Task When_decorator_lifetime_is_transient_should_create_fresh_dependency_per_query_and_dispose_after_pipeline_async()
         {
             // Arrange — Transient lifetime, with the decorator's injected dependency also Transient

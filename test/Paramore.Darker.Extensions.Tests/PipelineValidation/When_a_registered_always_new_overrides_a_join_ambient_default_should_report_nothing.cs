@@ -4,13 +4,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class InertScopeAffinityRegisteredOverrideTests
     {
-        [Fact]
+        [Test]
         public void When_a_registered_always_new_overrides_a_join_ambient_default_should_report_nothing()
         {
             // Arrange — JoinAmbient as the option default, Transient handlers, and a provider registered with AlwaysNew

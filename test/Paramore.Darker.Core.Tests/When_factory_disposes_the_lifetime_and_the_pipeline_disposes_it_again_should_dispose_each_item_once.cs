@@ -1,13 +1,12 @@
 using System.Collections.Generic;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class LifetimeIdempotentDisposalTests
     {
-        [Fact]
+        [Test]
         public void When_factory_disposes_the_lifetime_and_the_pipeline_disposes_it_again_should_dispose_each_item_once()
         {
             // Arrange

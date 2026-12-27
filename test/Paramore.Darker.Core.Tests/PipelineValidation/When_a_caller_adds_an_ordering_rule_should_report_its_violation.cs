@@ -3,7 +3,6 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -13,7 +12,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
         private static readonly ValidationRuleId DecoratorOrdering = new("DecoratorOrdering");
         private const string CustomReason = "the custom inner must be wrapped by the custom outer";
 
-        [Fact]
+        [Test]
         public void When_a_caller_adds_an_ordering_rule_should_report_its_violation()
         {
             // Arrange — the default table extended with a custom pair; the handler violates both

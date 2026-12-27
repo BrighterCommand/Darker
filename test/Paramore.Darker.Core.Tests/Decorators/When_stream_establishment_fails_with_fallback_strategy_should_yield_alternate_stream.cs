@@ -20,13 +20,12 @@ using Paramore.Darker.Policies.Handlers;
 using Polly;
 using Polly.Registry;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Decorators
 {
     public class StreamFallbackEstablishmentTests
     {
-        [Fact]
+        [Test]
         public async Task When_establishment_fails_with_fallback_strategy_should_yield_alternate_stream()
         {
             // Arrange

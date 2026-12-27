@@ -2,7 +2,6 @@ using System.Linq;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -10,7 +9,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
     {
         private static readonly ValidationRuleId DecoratorOrdering = new("DecoratorOrdering");
 
-        [Fact]
+        [Test]
         public void When_an_async_fallback_sits_inside_an_async_retry_should_report_decorator_ordering()
         {
             // Arrange — async Retry at Step 1 (outer) wraps async Fallback at Step 2 (inner)

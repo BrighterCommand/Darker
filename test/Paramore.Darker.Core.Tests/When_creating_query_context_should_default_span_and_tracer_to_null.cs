@@ -2,13 +2,12 @@ using System;
 using System.Diagnostics;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class When_creating_query_context_should_default_span_and_tracer_to_null
     {
-        [Fact]
+        [Test]
         public void Should_default_span_and_tracer_to_null()
         {
             // Arrange
@@ -19,7 +18,7 @@ namespace Paramore.Darker.Core.Tests
             context.Tracer.ShouldBeNull();
         }
 
-        [Fact]
+        [Test]
         public void Should_round_trip_span_through_interface()
         {
             // Arrange
@@ -33,7 +32,7 @@ namespace Paramore.Darker.Core.Tests
             context.Span.ShouldBeSameAs(activity);
         }
 
-        [Fact]
+        [Test]
         public void Should_round_trip_tracer_through_interface()
         {
             // Arrange

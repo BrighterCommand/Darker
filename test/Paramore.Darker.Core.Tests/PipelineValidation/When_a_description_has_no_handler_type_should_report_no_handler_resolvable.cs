@@ -3,7 +3,6 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -13,7 +12,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
         private static readonly ValidationRuleId HandlerRegistered = new("HandlerRegistered");
         private static readonly ValidationRuleId RuleEvaluationFailed = new("RuleEvaluationFailed");
 
-        [Fact]
+        [Test]
         public void When_a_description_has_no_handler_type_should_report_no_handler_resolvable()
         {
             // Arrange — a registration with a null handler type and a probe that answers false to everything

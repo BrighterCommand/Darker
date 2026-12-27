@@ -3,13 +3,12 @@ using System.Threading.Tasks;
 using Paramore.Darker.Builder;
 using Paramore.Darker.Core.Tests.Exported;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class QueryProcessorBuilderStreamTests
     {
-        [Fact]
+        [Test]
         public async Task When_QueryProcessorBuilder_configured_with_stream_registry_should_execute_stream_query()
         {
             // Arrange

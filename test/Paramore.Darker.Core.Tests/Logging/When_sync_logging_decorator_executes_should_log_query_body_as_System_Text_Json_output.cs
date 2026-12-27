@@ -7,11 +7,11 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Logging;
 using Paramore.Darker.Logging.Handlers;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Logging
 {
-    [Collection("QueryLoggingJsonOptions")]
+    [ClassDataSource<LoggerCaptureFixture>(Shared = SharedType.PerAssembly)]
+    [NotInParallel]
     public class When_sync_logging_decorator_executes_should_log_query_body_as_System_Text_Json_output
     {
         private readonly LoggerCaptureFixture _logs;
@@ -21,7 +21,7 @@ namespace Paramore.Darker.Core.Tests.Logging
             _logs = logs;
         }
 
-        [Fact]
+        [Test]
         public void Execute_should_log_start_with_System_Text_Json_body_and_completion()
         {
             // Arrange — isolate the lock on a throwaway options instance so the shared default

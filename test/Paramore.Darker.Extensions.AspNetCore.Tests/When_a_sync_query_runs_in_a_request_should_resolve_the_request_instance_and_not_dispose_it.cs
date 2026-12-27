@@ -8,13 +8,12 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Paramore.Darker.Extensions.AspNetCore.Tests.TestDoubles;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.AspNetCore.Tests
 {
     public class RequestScopeSharingTests
     {
-        [Fact]
+        [Test]
         public void When_a_sync_query_runs_in_a_request_should_resolve_the_request_instance_and_not_dispose_it()
         {
             // Arrange
@@ -27,20 +26,20 @@ namespace Paramore.Darker.Extensions.AspNetCore.Tests
             request.ShouldShareAndLeaveUndisposed(handlerDependency);
         }
 
-        [Fact]
+        [Test]
         public async Task When_an_async_query_runs_in_a_request_should_resolve_the_request_instance_and_not_dispose_it()
         {
             // Arrange
             using var request = new RequestHost();
 
             // Act
-            var handlerDependency = await request.QueryProcessor.ExecuteAsync(new RequestScopedAsyncQuery(), cancellationToken: TestContext.Current.CancellationToken);
+            var handlerDependency = await request.QueryProcessor.ExecuteAsync(new RequestScopedAsyncQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken);
 
             // Assert
             request.ShouldShareAndLeaveUndisposed(handlerDependency);
         }
 
-        [Fact]
+        [Test]
         public async Task When_a_stream_query_runs_in_a_request_should_resolve_the_request_instance_and_not_dispose_it()
         {
             // Arrange
@@ -48,7 +47,7 @@ namespace Paramore.Darker.Extensions.AspNetCore.Tests
 
             // Act
             var yielded = new List<RequestScopedDependency>();
-            await foreach (var item in request.QueryProcessor.ExecuteStream(new RequestScopedStreamQuery(), cancellationToken: TestContext.Current.CancellationToken))
+            await foreach (var item in request.QueryProcessor.ExecuteStream(new RequestScopedStreamQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken))
                 yielded.Add(item);
 
             // Assert

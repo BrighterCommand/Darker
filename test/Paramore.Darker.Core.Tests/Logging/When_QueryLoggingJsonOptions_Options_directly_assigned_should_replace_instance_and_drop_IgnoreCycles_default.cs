@@ -1,14 +1,13 @@
 using System.Text.Json;
 using Paramore.Darker.Logging;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Logging
 {
-    [Collection("QueryLoggingJsonOptions")]
+    [NotInParallel]
     public class When_QueryLoggingJsonOptions_Options_directly_assigned_should_replace_instance_and_drop_IgnoreCycles_default
     {
-        [Fact]
+        [Test]
         public void Direct_assignment_replaces_the_instance_and_does_not_re_apply_IgnoreCycles()
         {
             // Arrange — save the prior reference so the global is restored afterwards (C5)

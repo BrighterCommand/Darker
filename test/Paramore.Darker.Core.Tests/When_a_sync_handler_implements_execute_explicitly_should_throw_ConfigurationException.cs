@@ -3,13 +3,12 @@ using Paramore.Darker.Core.Tests.Exported;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Exceptions;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class ExplicitExecuteSyncTests
     {
-        [Fact]
+        [Test]
         public void When_a_sync_handler_implements_execute_explicitly_should_throw_ConfigurationException()
         {
             // Arrange — IQueryHandler<,>.Execute is implemented explicitly, so the handler has no public Execute

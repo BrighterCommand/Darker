@@ -3,7 +3,6 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -11,7 +10,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
     {
         private static readonly ValidationRuleId HandlerRegistered = new("HandlerRegistered");
 
-        [Fact]
+        [Test]
         public void When_a_registration_has_no_handler_should_report_handler_registered_on_the_sync_path()
         {
             // Arrange — a query registered on the sync registry with a null handler type
@@ -30,7 +29,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             findings[0].Message.ShouldContain("Sync");
         }
 
-        [Fact]
+        [Test]
         public void When_a_registration_has_no_handler_should_report_handler_registered_on_the_async_path()
         {
             // Arrange — a query registered on the async registry with a null handler type
@@ -49,7 +48,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             findings[0].Message.ShouldContain("Async");
         }
 
-        [Fact]
+        [Test]
         public void When_a_registration_has_no_handler_should_report_handler_registered_on_the_stream_path()
         {
             // Arrange — a query registered on the stream registry with a null handler type

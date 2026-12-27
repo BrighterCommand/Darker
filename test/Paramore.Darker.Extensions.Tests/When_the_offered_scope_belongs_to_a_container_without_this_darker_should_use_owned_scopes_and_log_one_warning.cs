@@ -2,14 +2,13 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
-    [Collection("DarkerHostBootstrap")]
+    [NotInParallel]
     public class OfferedScopeIsFromAnotherContainerTests
     {
-        [Fact]
+        [Test]
         public async Task When_the_offered_scope_belongs_to_a_container_without_this_darker_should_use_owned_scopes_and_log_one_warning()
         {
             // Arrange — a second container that can resolve ITrackedDependency but has no Darker registration

@@ -3,7 +3,6 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -11,7 +10,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
     {
         private static readonly ValidationRuleId DuplicateStep = new("DuplicateStep");
 
-        [Fact]
+        [Test]
         public void When_two_handlers_fail_the_same_rule_should_report_a_finding_for_each()
         {
             // Arrange — two queries on the sync path, each with a handler that has a duplicate step
@@ -30,7 +29,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             findings.ShouldContain(f => f.Message.Contains(nameof(DuplicateStepDatedQueryHandler)));
         }
 
-        [Fact]
+        [Test]
         public void When_two_handlers_fail_the_same_rule_should_report_a_finding_for_each_time_validate_is_called()
         {
             // Arrange

@@ -5,13 +5,12 @@ using Polly;
 using Polly.Registry;
 using Polly.Retry;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Decorators
 {
     public class When_retry_resilience_pipeline_wraps_transient_failure_should_succeed_sync
     {
-        [Fact]
+        [Test]
         public void Execute_through_zero_delay_retry_pipeline_should_retry_to_success()
         {
             // Arrange — a zero-delay retry pipeline that handles the transient exception

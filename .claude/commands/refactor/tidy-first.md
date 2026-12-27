@@ -104,7 +104,7 @@ BEHAVIORAL changes (to be done after):
 **CRITICAL STEP**: Prove that structural changes didn't alter behavior.
 
 ```bash
-dotnet test Darker.Filter.slnf
+dotnet test --solution Darker.Filter.slnf
 ```
 
 **If tests fail:**
@@ -134,7 +134,7 @@ refactor: [brief description of structural changes]
 ### Phase 7: Validate - Ensure Changes Work Correctly
 
 ```bash
-dotnet test Darker.Filter.slnf
+dotnet test --solution Darker.Filter.slnf
 ```
 
 ### Phase 8: Commit Behavioral Changes

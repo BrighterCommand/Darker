@@ -27,13 +27,12 @@ using Paramore.Darker.Validation;
 using Paramore.Darker.Validation.DataAnnotations;
 using Paramore.Darker.Validation.DataAnnotations.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Validation.DataAnnotations.Tests;
 
 public class DataAnnotationsQueryValidatorDecoratorInvalidQueryTests
 {
-    [Fact]
+    [Test]
     public void When_data_annotations_fail_should_map_results_and_throw()
     {
         // Arrange — a query that violates two distinct constraints: Name is empty ([Required]), Age is out of range ([Range(1,120)])

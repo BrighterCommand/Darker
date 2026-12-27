@@ -1,5 +1,4 @@
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Caching.Tests;
 
@@ -13,7 +12,7 @@ public class When_query_is_cacheable_should_use_its_cache_key
 {
     private readonly DefaultCacheKeyGenerator defaultCacheKeyGenerator = new();
 
-    [Fact]
+    [Test]
     public void When_query_implements_IAmCacheable_should_return_its_CacheKey_verbatim()
     {
         //Arrange

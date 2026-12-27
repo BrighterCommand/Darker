@@ -7,7 +7,6 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.Logging;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
@@ -15,7 +14,7 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
     {
         private const string HOSTED_SERVICE_CATEGORY = "Paramore.Darker.Extensions.DependencyInjection.DarkerValidationHostedService";
 
-        [Fact]
+        [Test]
         public async Task When_validation_finds_only_warnings_should_log_them_and_start()
         {
             // Arrange — a duplicate-step handler (a warning) with its decorator registered, throwOnError = true
@@ -29,8 +28,8 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
             var host = builder.Build();
 
             // Act — start and stop the host
-            await host.StartAsync(TestContext.Current.CancellationToken);
-            await host.StopAsync(TestContext.Current.CancellationToken);
+            await host.StartAsync(TestContext.Current!.Execution.CancellationToken);
+            await host.StopAsync(TestContext.Current!.Execution.CancellationToken);
 
             // Assert — one Warning entry naming the rule, and the host started
             var warnings = capture.Snapshot().Where(e => e.LogLevel == LogLevel.Warning).ToList();
@@ -38,7 +37,7 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
             warnings[0].RenderedMessage.ShouldContain("DuplicateStep");
         }
 
-        [Fact]
+        [Test]
         public async Task When_validation_finds_nothing_should_log_only_a_debug_summary()
         {
             // Arrange — a clean configuration of a public, decorator-free handler
@@ -51,8 +50,8 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
             var host = builder.Build();
 
             // Act — start and stop the host
-            await host.StartAsync(TestContext.Current.CancellationToken);
-            await host.StopAsync(TestContext.Current.CancellationToken);
+            await host.StartAsync(TestContext.Current!.Execution.CancellationToken);
+            await host.StopAsync(TestContext.Current!.Execution.CancellationToken);
 
             // Assert — nothing above Debug, and exactly one Debug summary
             var entries = capture.Snapshot();

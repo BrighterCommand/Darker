@@ -6,14 +6,13 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Exceptions;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
-    [Collection("DarkerActivitySource")]
+    [NotInParallel]
     public class SyncPipelineBuildFailureTracingTests
     {
-        [Fact]
+        [Test]
         public void When_the_sync_pipeline_fails_to_build_should_end_the_span_with_error_and_restore_activity_current()
         {
             // Arrange — no handler is registered for SyncTestQuery, so building the pipeline throws

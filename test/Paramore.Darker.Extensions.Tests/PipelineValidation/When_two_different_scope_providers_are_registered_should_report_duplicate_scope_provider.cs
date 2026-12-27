@@ -4,13 +4,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class DuplicateScopeProviderTests
     {
-        [Fact]
+        [Test]
         public void When_two_different_scope_providers_are_registered_should_report_duplicate_scope_provider()
         {
             // Arrange — two different IAmAScopeProvider types registered with AddSingleton

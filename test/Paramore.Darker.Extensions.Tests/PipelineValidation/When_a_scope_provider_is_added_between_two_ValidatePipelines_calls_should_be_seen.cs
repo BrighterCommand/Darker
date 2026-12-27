@@ -4,13 +4,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class SnapshotRefreshTests
     {
-        [Fact]
+        [Test]
         public void When_a_scope_provider_is_added_between_two_ValidatePipelines_calls_should_be_seen()
         {
             // Arrange — JoinAmbient and Scoped, ValidatePipelines(), then a provider is added, then ValidatePipelines() again

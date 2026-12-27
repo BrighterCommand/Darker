@@ -27,7 +27,6 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Caching.Tests.TestDoubles;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Caching.Tests;
 
@@ -46,7 +45,7 @@ namespace Paramore.Darker.Caching.Tests;
 /// </remarks>
 public class SyncCacheValueTaskBlockingFallbackTests
 {
-    [Fact]
+    [Test]
     public void When_sync_cache_value_task_not_completed_should_block_and_return()
     {
         // Arrange — register AsyncOnMissHybridCache instead of AddHybridCache() so that

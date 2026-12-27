@@ -3,22 +3,20 @@
     <TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
+    <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Paramore.Darker.Extensions.AspNetCore\Paramore.Darker.Extensions.AspNetCore.csproj" />
-    <ProjectReference Include="..\Paramore.Darker.Extensions.Tests\Paramore.Darker.Extensions.Tests.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" />
-    <PackageReference Include="xunit.v3" />
-    <PackageReference Include="xunit.analyzers" />
-    <PackageReference Include="xunit.runner.visualstudio">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
-    </PackageReference>
+    <!-- Linked, not a project reference: TUnit would also run a referenced test project's tests here -->
+    <Compile Include="..\Paramore.Darker.Extensions.Tests\Logging\CapturingLoggerProvider.cs" Link="Logging\CapturingLoggerProvider.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Shouldly" />
+    <PackageReference Include="TUnit" />
   </ItemGroup>
 </Project>

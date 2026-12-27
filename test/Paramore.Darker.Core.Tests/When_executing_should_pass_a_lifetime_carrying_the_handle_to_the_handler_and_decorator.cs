@@ -3,7 +3,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
@@ -12,7 +11,7 @@ namespace Paramore.Darker.Core.Tests
         private readonly ScopeSupplyingHandlerFactory _handlerFactory = new ScopeSupplyingHandlerFactory();
         private readonly LifetimeRecordingDecoratorFactory _decoratorFactory = new LifetimeRecordingDecoratorFactory();
 
-        [Fact]
+        [Test]
         public void When_executing_should_pass_a_lifetime_carrying_the_handle_to_the_handler_and_decorator()
         {
             // Arrange
@@ -28,7 +27,7 @@ namespace Paramore.Darker.Core.Tests
             AssertOneHandleOnTheSharedLifetime();
         }
 
-        [Fact]
+        [Test]
         public async Task When_executing_async_should_pass_a_lifetime_carrying_the_handle_to_the_handler_and_decorator()
         {
             // Arrange
@@ -37,14 +36,14 @@ namespace Paramore.Darker.Core.Tests
             var processor = BuildProcessor(_handlerFactory, _decoratorFactory, registryAsync: registryAsync);
 
             // Act
-            var result = await processor.ExecuteAsync(new PipelineScopeAsyncQuery(), cancellationToken: TestContext.Current.CancellationToken);
+            var result = await processor.ExecuteAsync(new PipelineScopeAsyncQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken);
 
             // Assert
             result.ShouldBe(PipelineScopeAsyncQueryHandler.RESULT);
             AssertOneHandleOnTheSharedLifetime();
         }
 
-        [Fact]
+        [Test]
         public async Task When_executing_stream_should_pass_a_lifetime_carrying_the_handle_to_the_handler_and_decorator()
         {
             // Arrange
@@ -54,7 +53,7 @@ namespace Paramore.Darker.Core.Tests
 
             // Act
             var items = new System.Collections.Generic.List<string>();
-            await foreach (var item in processor.ExecuteStream(new PipelineScopeStreamQuery(), cancellationToken: TestContext.Current.CancellationToken))
+            await foreach (var item in processor.ExecuteStream(new PipelineScopeStreamQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken))
                 items.Add(item);
 
             // Assert
@@ -62,7 +61,7 @@ namespace Paramore.Darker.Core.Tests
             AssertOneHandleOnTheSharedLifetime();
         }
 
-        [Fact]
+        [Test]
         public void When_a_simple_handler_factory_is_used_on_execute_should_give_the_decorator_factory_no_handle()
         {
             // Arrange
@@ -78,7 +77,7 @@ namespace Paramore.Darker.Core.Tests
             AssertDecoratorFactorySawNoHandle();
         }
 
-        [Fact]
+        [Test]
         public async Task When_a_simple_handler_factory_is_used_on_execute_async_should_give_the_decorator_factory_no_handle()
         {
             // Arrange
@@ -87,14 +86,14 @@ namespace Paramore.Darker.Core.Tests
             var processor = BuildProcessor(SimpleHandlers(), _decoratorFactory, registryAsync: registryAsync);
 
             // Act
-            var result = await processor.ExecuteAsync(new PipelineScopeAsyncQuery(), cancellationToken: TestContext.Current.CancellationToken);
+            var result = await processor.ExecuteAsync(new PipelineScopeAsyncQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken);
 
             // Assert
             result.ShouldBe(PipelineScopeAsyncQueryHandler.RESULT);
             AssertDecoratorFactorySawNoHandle();
         }
 
-        [Fact]
+        [Test]
         public async Task When_a_simple_handler_factory_is_used_on_execute_stream_should_give_the_decorator_factory_no_handle()
         {
             // Arrange
@@ -104,7 +103,7 @@ namespace Paramore.Darker.Core.Tests
 
             // Act
             var items = new System.Collections.Generic.List<string>();
-            await foreach (var item in processor.ExecuteStream(new PipelineScopeStreamQuery(), cancellationToken: TestContext.Current.CancellationToken))
+            await foreach (var item in processor.ExecuteStream(new PipelineScopeStreamQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken))
                 items.Add(item);
 
             // Assert
@@ -112,7 +111,7 @@ namespace Paramore.Darker.Core.Tests
             AssertDecoratorFactorySawNoHandle();
         }
 
-        [Fact]
+        [Test]
         public void When_simple_factories_are_used_on_execute_should_still_run_the_query()
         {
             // Arrange
@@ -127,7 +126,7 @@ namespace Paramore.Darker.Core.Tests
             result.ShouldBe(PipelineScopeQueryHandler.RESULT);
         }
 
-        [Fact]
+        [Test]
         public async Task When_simple_factories_are_used_on_execute_async_should_still_run_the_query()
         {
             // Arrange
@@ -136,13 +135,13 @@ namespace Paramore.Darker.Core.Tests
             var processor = BuildProcessor(SimpleHandlers(), SimpleDecorators(), registryAsync: registryAsync);
 
             // Act
-            var result = await processor.ExecuteAsync(new PipelineScopeAsyncQuery(), cancellationToken: TestContext.Current.CancellationToken);
+            var result = await processor.ExecuteAsync(new PipelineScopeAsyncQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken);
 
             // Assert
             result.ShouldBe(PipelineScopeAsyncQueryHandler.RESULT);
         }
 
-        [Fact]
+        [Test]
         public async Task When_simple_factories_are_used_on_execute_stream_should_still_run_the_query()
         {
             // Arrange
@@ -152,7 +151,7 @@ namespace Paramore.Darker.Core.Tests
 
             // Act
             var items = new System.Collections.Generic.List<string>();
-            await foreach (var item in processor.ExecuteStream(new PipelineScopeStreamQuery(), cancellationToken: TestContext.Current.CancellationToken))
+            await foreach (var item in processor.ExecuteStream(new PipelineScopeStreamQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken))
                 items.Add(item);
 
             // Assert

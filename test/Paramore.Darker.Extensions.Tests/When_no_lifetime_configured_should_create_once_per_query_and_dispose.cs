@@ -2,13 +2,12 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
     public class DefaultLifetimeDependencyTests
     {
-        [Fact]
+        [Test]
         public void When_no_lifetime_configured_should_create_dependency_once_per_query_and_dispose_it_after_pipeline()
         {
             // Arrange — no HandlerLifetime configured (default Transient), default Singleton QueryProcessor
@@ -27,7 +26,7 @@ namespace Paramore.Darker.Extensions.Tests
             second.HandlerDependency.IsDisposed.ShouldBeTrue();
         }
 
-        [Fact]
+        [Test]
         public async Task When_no_lifetime_configured_should_create_dependency_once_per_query_and_dispose_it_after_pipeline_async()
         {
             // Arrange — no HandlerLifetime configured (default Transient), default Singleton QueryProcessor

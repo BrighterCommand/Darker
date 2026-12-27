@@ -3,13 +3,12 @@ using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Policies.Handlers;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class ReflectiveFallbackExceptionAsyncTests
     {
-        [Fact]
+        [Test]
         public async Task When_a_direct_async_handler_fallback_throws_should_show_outer_decorators_the_fallback_exception()
         {
             // Arrange — the handler implements IQueryHandlerAsync<,> directly and its FallbackAsync throws before returning a Task;
@@ -30,7 +29,7 @@ namespace Paramore.Darker.Core.Tests
 
             // Act
             await Should.ThrowAsync<NotSupportedException>(() => queryProcessor.ExecuteAsync(
-                new AsyncTestQuery(Guid.NewGuid()), cancellationToken: TestContext.Current.CancellationToken));
+                new AsyncTestQuery(Guid.NewGuid()), cancellationToken: TestContext.Current!.Execution.CancellationToken));
 
             // Assert — the outer decorator sees the fallback's own exception, not a TargetInvocationException
             observer.Observed.ShouldBeOfType<NotSupportedException>();

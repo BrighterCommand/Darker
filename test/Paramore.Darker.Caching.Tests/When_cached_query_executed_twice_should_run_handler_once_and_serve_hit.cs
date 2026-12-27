@@ -28,7 +28,6 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Caching.Tests.TestDoubles;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Caching.Tests;
 
@@ -40,7 +39,7 @@ namespace Paramore.Darker.Caching.Tests;
 /// </summary>
 public class CachingQueryProcessorPipelineTests
 {
-    [Fact]
+    [Test]
     public async Task When_cached_query_executed_twice_should_run_handler_once_and_serve_hit()
     {
         // Arrange — build a real ServiceProvider with the full Darker DI pipeline.

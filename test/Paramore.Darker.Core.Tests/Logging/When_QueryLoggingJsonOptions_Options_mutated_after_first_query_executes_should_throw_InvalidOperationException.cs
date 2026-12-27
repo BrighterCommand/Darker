@@ -7,19 +7,19 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Logging;
 using Paramore.Darker.Logging.Handlers;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Logging
 {
     /// <summary>
     /// FR14 / AC3 — <c>QueryLoggingJsonOptions.Options</c> is freely mutable until the first query is
     /// logged, after which System.Text.Json marks the instance read-only and any further mutation throws
-    /// <see cref="InvalidOperationException"/>. A single sequential <c>[Fact]</c> walks the four ordered
+    /// <see cref="InvalidOperationException"/>. A single sequential <c>[Test]</c> walks the four ordered
     /// steps. The irreversible lock is isolated on a throwaway options instance (C5) so it can never leak
     /// into another test through the shared default — which is also why the fragile "run last" ordering
     /// hazard (review finding #14) does not apply here.
     /// </summary>
-    [Collection("QueryLoggingJsonOptionsOrdering")]
+    [ClassDataSource<LoggerCaptureFixture>(Shared = SharedType.PerAssembly)]
+    [NotInParallel]
     public class When_QueryLoggingJsonOptions_Options_mutated_after_first_query_executes_should_throw_InvalidOperationException
     {
         private readonly LoggerCaptureFixture _logs;
@@ -29,7 +29,7 @@ namespace Paramore.Darker.Core.Tests.Logging
             _logs = logs;
         }
 
-        [Fact]
+        [Test]
         public void Mutating_options_after_first_query_executes_should_throw_InvalidOperationException()
         {
             var original = QueryLoggingJsonOptions.Options;

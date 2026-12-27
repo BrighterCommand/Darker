@@ -6,7 +6,6 @@ using OpenTelemetry.Trace;
 using Paramore.Darker;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Diagnostics.Tests;
 
@@ -14,7 +13,7 @@ public class AddDarkerInstrumentationTests
 {
     private sealed record SampleQuery : IQuery<string>;
 
-    [Fact]
+    [Test]
     public void When_adding_darker_instrumentation_should_register_source_and_tracer()
     {
         //Arrange

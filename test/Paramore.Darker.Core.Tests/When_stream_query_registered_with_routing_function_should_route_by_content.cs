@@ -3,13 +3,12 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class StreamRoutingTests
     {
-        [Fact]
+        [Test]
         public async Task When_stream_query_registered_with_routing_function_should_route_by_content()
         {
             // Arrange
