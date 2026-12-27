@@ -9,6 +9,14 @@
 	<ItemGroup>
 		<ProjectReference Include="..\..\src\Paramore.Darker.Extensions.DependencyInjection\Paramore.Darker.Extensions.DependencyInjection.csproj" />
 		<ProjectReference Include="..\..\src\Paramore.Darker.Extensions.AspNetCore\Paramore.Darker.Extensions.AspNetCore.csproj" />
+		<ProjectReference Include="..\..\src\Paramore.Darker.Extensions.Diagnostics\Paramore.Darker.Extensions.Diagnostics.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+		<!-- Used only by this sample, so they pin their versions here rather than centrally. -->
+		<PackageReference Include="OpenTelemetry.Exporter.Console" VersionOverride="1.20.1" />
+		<PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" VersionOverride="1.20.1" />
 	</ItemGroup>
 
 </Project>
