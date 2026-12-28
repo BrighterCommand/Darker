@@ -8,7 +8,6 @@ using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
-    [Collection("DarkerHostBootstrap")]
     public class TwoQueriesOfOneHandlerTypeRunInOneAmbientScopeTests
     {
         [Fact]

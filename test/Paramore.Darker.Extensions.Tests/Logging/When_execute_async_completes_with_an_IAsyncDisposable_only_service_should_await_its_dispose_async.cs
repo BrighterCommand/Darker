@@ -27,7 +27,6 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             _logs.Clear();
             var probe = new AsyncDisposeProbe();
             var services = new ServiceCollection();
-            services.AddLogging(b => b.AddProvider(_logs.Provider));
             services.AddSingleton(probe);
             services.AddScoped<YieldingAsyncOnlyDisposableDependency>();
             services.AddTransient<AsyncTeardownQueryHandler>();
@@ -54,7 +53,6 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             _logs.Clear();
             var probe = new AsyncDisposeProbe();
             var services = new ServiceCollection();
-            services.AddLogging(b => b.AddProvider(_logs.Provider));
             services.AddSingleton(probe);
             services.AddScoped<YieldingAsyncOnlyDisposableDependency>();
             services.AddTransient<AsyncTeardownStreamQueryHandler>();

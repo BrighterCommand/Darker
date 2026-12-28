@@ -25,7 +25,6 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             // Arrange — a Scoped service that can only be disposed asynchronously
             _logs.Clear();
             var services = new ServiceCollection();
-            services.AddLogging(b => b.AddProvider(_logs.Provider));
             services.AddScoped<AsyncOnlyDisposableDependency>();
             services.AddTransient<AsyncOnlyDisposableQueryHandler>();
             services.AddDarker(options => options.HandlerLifetime = ServiceLifetime.Scoped)

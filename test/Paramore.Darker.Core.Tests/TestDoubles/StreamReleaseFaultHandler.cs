@@ -6,8 +6,8 @@ using System.Threading.Tasks;
 
 namespace Paramore.Darker.Core.Tests.TestDoubles
 {
-    internal sealed class StreamReleaseFaultHandler<TTag>
-        : IStreamQueryHandler<StreamReleaseFaultQuery<TTag>, StreamReleaseFaultItem<TTag>>, IRecordsAsyncDisposal, IAsyncDisposable
+    internal sealed class StreamReleaseFaultHandler
+        : IStreamQueryHandler<StreamReleaseFaultQuery, StreamReleaseFaultItem>, IRecordsAsyncDisposal, IAsyncDisposable
     {
         public const string ITEM = "survived-stream-release-faults";
 
@@ -21,12 +21,12 @@ namespace Paramore.Darker.Core.Tests.TestDoubles
 
         [FaultOnDisposeStream(step: 1)]
         [FaultOnDisposeStream(step: 2)]
-        public async IAsyncEnumerable<StreamReleaseFaultItem<TTag>> ExecuteAsync(
-            StreamReleaseFaultQuery<TTag> query, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+        public async IAsyncEnumerable<StreamReleaseFaultItem> ExecuteAsync(
+            StreamReleaseFaultQuery query, [EnumeratorCancellation] CancellationToken cancellationToken = default)
         {
             await Task.Yield();
-            yield return new StreamReleaseFaultItem<TTag>(ITEM);
-            yield return new StreamReleaseFaultItem<TTag>(ITEM);
+            yield return new StreamReleaseFaultItem(ITEM);
+            yield return new StreamReleaseFaultItem(ITEM);
         }
 
         public ValueTask DisposeAsync() => _disposal.DisposeAsync();

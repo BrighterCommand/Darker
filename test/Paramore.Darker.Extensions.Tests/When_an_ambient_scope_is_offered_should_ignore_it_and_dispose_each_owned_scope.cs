@@ -8,7 +8,6 @@ using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
-    [Collection("DarkerHostBootstrap")]
     public class AmbientScopeOfferedWithAlwaysNewTests
     {
         // (a) registered with an explicit AlwaysNew; (b) registered directly as the service, so only the

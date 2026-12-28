@@ -10,7 +10,6 @@ using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
-    [Collection("DarkerHostBootstrap")]
     public class ConcurrentHostStartValidationTests
     {
         [Fact]

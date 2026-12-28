@@ -171,6 +171,25 @@ A run in `review-after` that drops any of these is defective — it is not "a di
   least forces the question of why it belongs on the module.
 - The goal is that tests are coupled to behavior, not implementation. Refactoring internals should never break tests.
 
+## Testing Log Output
+
+Darker's static loggers bind to `ApplicationLogging.LoggerFactory` the first time each type is used, and never rebind. Resolving `IQueryProcessor` from a container re-points that global. So which factory a static logger holds depends on test order, unless the test project fixes it first. Spec 018 (ADR 0028) does that.
+
+- **The pin.** Each of `Core.Tests`, `Extensions.Tests` and `Extensions.AspNetCore.Tests` has an `Initializer`. Its `[ModuleInitializer]` sets `ApplicationLogging.LoggerFactory` to `Initializer.Factory`. Nothing disposes that factory.
+- **The pre-bind rule.** In a project where anything can re-point the global, any closed type whose static-logger output a test asserts on is pre-bound in that project's `Initializer`. Today that project is `Extensions.Tests`, and its list is in `test/Paramore.Darker.Extensions.Tests/Initializer.cs`. If you add a test that captures a static logger, add its closed type to that list. Never add a deliberate-override type to it. Pre-binding one would make its test pass without checking anything.
+- **Capturing a static logger.** Inject `LoggerCaptureFixture`, call `Clear()` first, then read `CapturedLogs`. Filter by level and message, because the buffer is shared by every logger on the factory and includes Debug entries. Never capture a static logger with `AddLogging(b => b.AddProvider(...))`. The container's factory does not reach a pre-bound logger.
+- **Routes that stay per-container.**
+  - `AdoptionDiagnostics` warnings. It creates its logger from the global at its first warning, so the test captures through its own container and stays in `DarkerHostBootstrap`.
+  - An `ILogger<T>` injected by the test's own host. The test needs no collection if it never resolves `IQueryProcessor`.
+- **When a test belongs in `DarkerHostBootstrap`.** A test belongs there if it does one of three things:
+  - it reads a provider attached to the shared factory;
+  - it captures `AdoptionDiagnostics` warnings through its own container;
+  - it re-points `ApplicationLogging.LoggerFactory` on purpose.
+
+  A host-only test that does none of these does not belong there. A test that leaves the collection must not dispose a container that owns a real `ILoggerFactory` (ADR 0026).
+- **Deliberate overrides.** A test that installs its own factory restores `Initializer.Factory` in a `finally`. It uses closed types that nothing has pre-bound, which is why the tag doubles in `Extensions.Tests` keep their tag.
+- **The C5 exception.** An `Initializer` may name an internal `Paramore.Darker` type by reflection, only to run its class constructor. Today that is `PipelineBuilder<TResult>`. This is never allowed in a test body. A rename must fail the run loudly, so resolve the type with `throwOnError: true`.
+
 ## Exploratory Tests for Implementation Details
 
 - You may write tests against a public class to explore and validate an algorithm or implementation detail during development.

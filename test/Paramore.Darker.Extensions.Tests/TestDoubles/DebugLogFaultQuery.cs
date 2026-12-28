@@ -1,6 +1,8 @@
 namespace Paramore.Darker.Extensions.Tests.TestDoubles
 {
-    // Closed over a tag, so each fact gets its own PipelineBuilder<TResult> and so its own static logger.
+    // The tag stays: a deliberate-override test needs a closed type that no other test has bound, so that its
+    // static logger binds to the throwing factory it installs. Collapsing the tag, or pre-binding this type in
+    // Initializer, would make that test pass without checking anything.
     public sealed class DebugLogFaultQuery<TTag> : IQuery<DebugLogFaultResult<TTag>>
     {
     }

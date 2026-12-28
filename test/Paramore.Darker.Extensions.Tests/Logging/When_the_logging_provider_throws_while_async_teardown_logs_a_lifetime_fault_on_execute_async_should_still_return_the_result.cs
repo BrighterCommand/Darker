@@ -18,44 +18,57 @@ namespace Paramore.Darker.Extensions.Tests.Logging
         public async Task When_the_logging_provider_throws_while_async_teardown_logs_a_lifetime_fault_on_execute_async_should_still_return_the_result()
         {
             // Arrange — a Scoped service whose DisposeAsync faults, and a logging provider that throws at Error
-            var queryProcessor = LifetimeFaultProcessor(r => r.AddAsyncHandlers(
-                x => x.Register<LoggingFaultAsyncQuery<LifetimeFaultTag>, LoggingFaultAsyncResult<LifetimeFaultTag>, LoggingFaultAsyncLifetimeHandler>()),
-                services => services.AddTransient<LoggingFaultAsyncLifetimeHandler>());
+            try
+            {
+                var queryProcessor = LifetimeFaultProcessor(r => r.AddAsyncHandlers(
+                    x => x.Register<LoggingFaultAsyncQuery<LifetimeFaultTag>, LoggingFaultAsyncResult<LifetimeFaultTag>, LoggingFaultAsyncLifetimeHandler>()),
+                    services => services.AddTransient<LoggingFaultAsyncLifetimeHandler>());
 
-            // Act — teardown logs the dependency's fault, and the logging call itself throws
-            // Assigned by the lambda below; Should.NotThrow has run it before the result is read with !.
-            LoggingFaultAsyncResult<LifetimeFaultTag>? result = null;
-            await Should.NotThrowAsync(async () => result = await queryProcessor.ExecuteAsync(new LoggingFaultAsyncQuery<LifetimeFaultTag>()));
+                // Act — teardown logs the dependency's fault, and the logging call itself throws
+                // Assigned by the lambda below; Should.NotThrow has run it before the result is read with !.
+                LoggingFaultAsyncResult<LifetimeFaultTag>? result = null;
+                await Should.NotThrowAsync(async () => result = await queryProcessor.ExecuteAsync(new LoggingFaultAsyncQuery<LifetimeFaultTag>()));
 
-            // Assert
-            result!.Value.ShouldBe(LoggingFaultAsyncLifetimeHandler.RESULT);
+                // Assert
+                result!.Value.ShouldBe(LoggingFaultAsyncLifetimeHandler.RESULT);
+            }
+            finally
+            {
+                ApplicationLogging.LoggerFactory = Initializer.Factory;
+            }
         }
 
         [Fact]
         public async Task When_the_logging_provider_throws_while_async_teardown_logs_a_lifetime_fault_on_execute_stream_should_still_yield_every_item()
         {
             // Arrange — a Scoped service whose DisposeAsync faults, and a logging provider that throws at Error
-            var queryProcessor = LifetimeFaultProcessor(r => r.AddStreamHandlers(
-                x => x.Register<LoggingFaultStreamQuery<LifetimeFaultTag>, LoggingFaultStreamItem<LifetimeFaultTag>, LoggingFaultStreamLifetimeHandler>()),
-                services => services.AddTransient<LoggingFaultStreamLifetimeHandler>());
-            var items = new List<LoggingFaultStreamItem<LifetimeFaultTag>>();
-
-            // Act — the enumeration ends by tearing the scope down, logging the fault, and the logging call itself throws
-            await Should.NotThrowAsync(async () =>
+            try
             {
-                await foreach (var item in queryProcessor.ExecuteStream(new LoggingFaultStreamQuery<LifetimeFaultTag>()))
-                    items.Add(item);
-            });
+                var queryProcessor = LifetimeFaultProcessor(r => r.AddStreamHandlers(
+                    x => x.Register<LoggingFaultStreamQuery<LifetimeFaultTag>, LoggingFaultStreamItem<LifetimeFaultTag>, LoggingFaultStreamLifetimeHandler>()),
+                    services => services.AddTransient<LoggingFaultStreamLifetimeHandler>());
+                var items = new List<LoggingFaultStreamItem<LifetimeFaultTag>>();
 
-            // Assert
-            items.Count.ShouldBe(2);
+                // Act — the enumeration ends by tearing the scope down, logging the fault, and the logging call itself throws
+                await Should.NotThrowAsync(async () =>
+                {
+                    await foreach (var item in queryProcessor.ExecuteStream(new LoggingFaultStreamQuery<LifetimeFaultTag>()))
+                        items.Add(item);
+                });
+
+                // Assert
+                items.Count.ShouldBe(2);
+            }
+            finally
+            {
+                ApplicationLogging.LoggerFactory = Initializer.Factory;
+            }
         }
 
         [Fact]
         public async Task When_the_logging_provider_throws_while_async_teardown_logs_a_release_fault_on_execute_async_should_still_return_the_result()
         {
             // Arrange — a handler whose DisposeAsync faults, and a logger factory that throws at Error
-            var previousFactory = ApplicationLogging.LoggerFactory;
             ApplicationLogging.LoggerFactory = new LoggerFactory(new ILoggerProvider[] { new ThrowingLoggerProvider() });
             try
             {
@@ -74,7 +87,7 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             }
             finally
             {
-                ApplicationLogging.LoggerFactory = previousFactory;
+                ApplicationLogging.LoggerFactory = Initializer.Factory;
             }
         }
 
@@ -82,7 +95,6 @@ namespace Paramore.Darker.Extensions.Tests.Logging
         public async Task When_the_logging_provider_throws_while_async_teardown_logs_a_release_fault_on_execute_stream_should_still_yield_every_item()
         {
             // Arrange — a handler whose DisposeAsync faults, and a logger factory that throws at Error
-            var previousFactory = ApplicationLogging.LoggerFactory;
             ApplicationLogging.LoggerFactory = new LoggerFactory(new ILoggerProvider[] { new ThrowingLoggerProvider() });
             try
             {
@@ -104,7 +116,7 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             }
             finally
             {
-                ApplicationLogging.LoggerFactory = previousFactory;
+                ApplicationLogging.LoggerFactory = Initializer.Factory;
             }
         }
 

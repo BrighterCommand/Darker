@@ -1,6 +1,7 @@
 namespace Paramore.Darker.Extensions.Tests.TestDoubles
 {
-    // Closed over a tag type, the query, result and item types are distinct per fact, so the static
-    // per-TResult logger in the pipeline is created against the logger factory current when that fact first runs.
+    // The tag stays: a deliberate-override test needs a closed type that no other test has bound, so that its
+    // static logger binds to the throwing factory it installs. Collapsing the tag, or pre-binding this type in
+    // Initializer, would make that test pass without checking anything.
     public sealed class LifetimeFaultTag { }
 }

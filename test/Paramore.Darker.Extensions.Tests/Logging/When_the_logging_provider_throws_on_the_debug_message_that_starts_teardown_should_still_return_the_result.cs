@@ -15,7 +15,6 @@ namespace Paramore.Darker.Extensions.Tests.Logging
         public void When_the_logging_provider_throws_on_the_debug_message_that_starts_teardown_should_still_return_the_result()
         {
             // Arrange — Debug is enabled, and the logging provider starts throwing at Debug once the handler has run
-            var previousFactory = ApplicationLogging.LoggerFactory;
             var provider = new ThrowingLoggerProvider(LogLevel.Debug, armed: false);
             ApplicationLogging.LoggerFactory = DebugThrowingLoggerFactory(provider);
             try
@@ -38,7 +37,7 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             }
             finally
             {
-                ApplicationLogging.LoggerFactory = previousFactory;
+                ApplicationLogging.LoggerFactory = Initializer.Factory;
             }
         }
 
@@ -46,7 +45,6 @@ namespace Paramore.Darker.Extensions.Tests.Logging
         public async Task When_the_logging_provider_throws_on_the_debug_message_that_starts_async_teardown_should_still_return_the_result()
         {
             // Arrange — Debug is enabled, and the logging provider starts throwing at Debug once the handler has run
-            var previousFactory = ApplicationLogging.LoggerFactory;
             var provider = new ThrowingLoggerProvider(LogLevel.Debug, armed: false);
             ApplicationLogging.LoggerFactory = DebugThrowingLoggerFactory(provider);
             try
@@ -74,7 +72,7 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             }
             finally
             {
-                ApplicationLogging.LoggerFactory = previousFactory;
+                ApplicationLogging.LoggerFactory = Initializer.Factory;
             }
         }
 

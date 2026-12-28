@@ -6,7 +6,6 @@ using Xunit;
 
 namespace Paramore.Darker.Extensions.AspNetCore.Tests
 {
-    [Collection("DarkerHostBootstrap")]
     public class AddDarkerRequestScopeGuardTests
     {
         [Fact]
