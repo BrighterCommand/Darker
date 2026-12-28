@@ -71,7 +71,7 @@ Running unattended changes *who reviews when*. It changes nothing else. Every ta
   observed through the task's named production mutation instead (see the dispatch table). A
   characterisation test is never `ALREADY_COMPLETE`, never dropped and never rewritten.
 - **Runs the full regression suite** (`dotnet test --solution Darker.Filter.slnf`, or at least the full suite
-  of every affected test project), not just the new test's own `--filter`.
+  of every affected test project), not just the new test's own `--treenode-filter`.
 - **Produces two commits** — a `feat:`/`test:`/`fix:`/`refactor:` commit for the change, then a
   separate `docs:` commit ticking the task off in `tasks.md`.
 - **Obeys every standing test-authoring convention** in `.agent_instructions/testing.md`:
