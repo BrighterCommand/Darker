@@ -3,13 +3,12 @@ using Paramore.Darker;
 using Paramore.Darker.Exceptions;
 using Paramore.Darker.Validation.FluentValidation.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Validation.FluentValidation.Tests;
 
 public class FluentValidationQueryValidatorDecoratorMissingValidatorTests
 {
-    [Fact]
+    [Test]
     public void When_no_fluent_validator_registered_should_throw_configuration_exception()
     {
         // Arrange — an empty ServiceProvider with no validators registered

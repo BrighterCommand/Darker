@@ -9,11 +9,11 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Logging;
 using Paramore.Darker.Logging.Handlers;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Logging
 {
-    [Collection("QueryLoggingJsonOptions")]
+    [ClassDataSource<LoggerCaptureFixture>(Shared = SharedType.PerAssembly)]
+    [NotInParallel]
     public class StreamLoggingCallerCancellationTests
     {
         private readonly LoggerCaptureFixture _logs;
@@ -23,7 +23,7 @@ namespace Paramore.Darker.Core.Tests.Logging
             _logs = logs;
         }
 
-        [Fact]
+        [Test]
         public async Task When_a_logged_stream_is_cancelled_by_the_caller_should_log_that_it_was_cancelled_not_completed_or_faulted()
         {
             // Arrange — throwaway options so the serialize-lock never touches the shared default

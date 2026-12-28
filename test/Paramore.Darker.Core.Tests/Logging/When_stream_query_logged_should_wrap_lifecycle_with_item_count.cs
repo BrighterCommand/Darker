@@ -20,11 +20,11 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Logging;
 using Paramore.Darker.Logging.Handlers;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Logging
 {
-    [Collection("QueryLoggingJsonOptions")]
+    [ClassDataSource<LoggerCaptureFixture>(Shared = SharedType.PerAssembly)]
+    [NotInParallel]
     public class When_stream_query_logged_should_wrap_lifecycle_with_item_count
     {
         private readonly LoggerCaptureFixture _logs;
@@ -34,7 +34,7 @@ namespace Paramore.Darker.Core.Tests.Logging
             _logs = logs;
         }
 
-        [Fact]
+        [Test]
         public async Task When_stream_query_executes_with_logging_decorator_should_log_start_and_completion_with_item_count()
         {
             // Arrange — throwaway options so the serialize-lock never touches the shared default (C5)
@@ -91,7 +91,7 @@ namespace Paramore.Darker.Core.Tests.Logging
             }
         }
 
-        [Fact]
+        [Test]
         public async Task When_stream_query_with_logging_decorator_items_are_not_buffered()
         {
             // Arrange — throwaway options so the serialize-lock never touches the shared default (C5)

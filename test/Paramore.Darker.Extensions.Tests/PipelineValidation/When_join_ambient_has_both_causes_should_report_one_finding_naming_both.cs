@@ -3,13 +3,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class InertScopeAffinityBothCausesTests
     {
-        [Fact]
+        [Test]
         public void When_join_ambient_has_both_causes_should_report_one_finding_naming_both()
         {
             // Arrange — JoinAmbient as the option default, Transient handlers, and no IAmAScopeProvider registered

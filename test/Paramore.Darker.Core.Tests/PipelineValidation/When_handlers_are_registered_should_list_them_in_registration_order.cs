@@ -3,13 +3,12 @@ using System.Linq;
 using Paramore.Darker.Core.Tests.Exported;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
     public class SyncRegistryInspectionTests
     {
-        [Fact]
+        [Test]
         public void When_handlers_are_registered_should_list_them_in_registration_order()
         {
             // Arrange — one generic and one Type-based registration, in that order
@@ -30,7 +29,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             registrations[1].CandidateHandlerTypes.ShouldBe([typeof(NewDatedQueryHandler)]);
         }
 
-        [Fact]
+        [Test]
         public void When_handlers_are_registered_from_assemblies_should_list_the_scanned_handlers()
         {
             // Arrange — scanning the test assembly finds the public handlers in Exported/
@@ -46,7 +45,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             registration.CandidateHandlerTypes.ShouldBe([typeof(TestQueryHandler)]);
         }
 
-        [Fact]
+        [Test]
         public void When_a_null_handler_type_is_registered_should_list_it_with_a_null_candidate()
         {
             // Arrange

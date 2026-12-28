@@ -1,7 +1,7 @@
 # Testing
 
 - Use TDD where possible.
-- Write developer tests using xUnit.
+- Write developer tests using TUnit, with Shouldly for assertions.
 - Name test methods in the format: When_[condition]_should_[expected_behavior].
 - Name test classes `[Behavior]Tests` — the `When_` convention is for method names and file names only, never class names. For example `QueryProcessorExecuteTests`, `PipelineBuilderDecoratorTests`.
 - Name the class-under-test variable after the class, not `_sut` — for example `defaultCacheKeyGenerator` for `DefaultCacheKeyGenerator`.
@@ -93,7 +93,7 @@ repeatedly.
 - **RED first** — the test is written and observed to fail *for the right reason* before any
   production code exists, or, for a characterisation test, under its named mutation (see above).
   Ungated is not test-after.
-- **The full regression suite**, not just the new test's own `--filter`.
+- **The full regression suite**, not just the new test's own `--treenode-filter`.
 - **The two-commit shape** — a `feat:`/`test:` commit for the behaviour, then a separate `docs:`
   commit ticking the task off in `tasks.md`.
 - **Every convention in this document** — naming, one test per file, test doubles in `TestDoubles/`,
@@ -177,16 +177,16 @@ Darker's static loggers bind to `ApplicationLogging.LoggerFactory` the first tim
 
 - **The pin.** Each of `Core.Tests`, `Extensions.Tests` and `Extensions.AspNetCore.Tests` has an `Initializer`. Its `[ModuleInitializer]` sets `ApplicationLogging.LoggerFactory` to `Initializer.Factory`. Nothing disposes that factory.
 - **The pre-bind rule.** In a project where anything can re-point the global, any closed type whose static-logger output a test asserts on is pre-bound in that project's `Initializer`. Today that project is `Extensions.Tests`, and its list is in `test/Paramore.Darker.Extensions.Tests/Initializer.cs`. If you add a test that captures a static logger, add its closed type to that list. Never add a deliberate-override type to it. Pre-binding one would make its test pass without checking anything.
-- **Capturing a static logger.** Inject `LoggerCaptureFixture`, call `Clear()` first, then read `CapturedLogs`. Filter by level and message, because the buffer is shared by every logger on the factory and includes Debug entries. Never capture a static logger with `AddLogging(b => b.AddProvider(...))`. The container's factory does not reach a pre-bound logger.
+- **Capturing a static logger.** Take `LoggerCaptureFixture` with `[ClassDataSource<LoggerCaptureFixture>(Shared = SharedType.PerAssembly)]`, mark the class `[NotInParallel]`, call `Clear()` first, then read `CapturedLogs`. Filter by level and message, because the buffer is shared by every logger on the factory and includes Debug entries. Never capture a static logger with `AddLogging(b => b.AddProvider(...))`. The container's factory does not reach a pre-bound logger.
 - **Routes that stay per-container.**
-  - `AdoptionDiagnostics` warnings. It creates its logger from the global at its first warning, so the test captures through its own container and stays in `DarkerHostBootstrap`.
-  - An `ILogger<T>` injected by the test's own host. The test needs no collection if it never resolves `IQueryProcessor`.
-- **When a test belongs in `DarkerHostBootstrap`.** A test belongs there if it does one of three things:
+  - `AdoptionDiagnostics` warnings. It creates its logger from the global at its first warning, so the test captures through its own container and stays `[NotInParallel]`.
+  - An `ILogger<T>` injected by the test's own host. The test does not need `[NotInParallel]` if it never resolves `IQueryProcessor`.
+- **When a host test needs `[NotInParallel]`.** A test that bootstraps a Darker host needs it if it does one of three things:
   - it reads a provider attached to the shared factory;
   - it captures `AdoptionDiagnostics` warnings through its own container;
   - it re-points `ApplicationLogging.LoggerFactory` on purpose.
 
-  A host-only test that does none of these does not belong there. A test that leaves the collection must not dispose a container that owns a real `ILoggerFactory` (ADR 0026).
+  A host-only test that does none of these does not need it. A host test without `[NotInParallel]` must not dispose a container that owns a real `ILoggerFactory` (ADR 0026).
 - **Deliberate overrides.** A test that installs its own factory restores `Initializer.Factory` in a `finally`. It uses closed types that nothing has pre-bound, which is why the tag doubles in `Extensions.Tests` keep their tag.
 - **The C5 exception.** An `Initializer` may name an internal `Paramore.Darker` type by reflection, only to run its class constructor. Today that is `PipelineBuilder<TResult>`. This is never allowed in a test body. A rename must fail the run loudly, so resolve the type with `throwOnError: true`.
 
@@ -196,6 +196,24 @@ Darker's static loggers bind to `ApplicationLogging.LoggerFactory` the first tim
 - Once you are confident the detail is correct, make the class `internal` and delete the exploratory tests.
 - The internal class must then be exercised indirectly through tests on the public classes that use it.
 - Do not leave exploratory tests in the codebase — they couple tests to implementation details and prevent refactoring.
+
+## Parallelism and Process-Global State
+
+TUnit runs every test in parallel by default, including tests in the same class.
+
+- Mark a test class `[NotInParallel]`, with no key, if it touches process-global state. With no key it runs
+  alone; a key would only separate it from tests with the same key. That state is:
+  - the `paramore.darker` `ActivitySource`: any test that registers an `ActivityListener` or a
+    `TracerProvider`, or that asserts there is no listener
+  - the `paramore.darker` meter: any test that creates a `MeterProvider`
+  - `ApplicationLogging.LoggerFactory`: see *Testing Log Output* above for which tests this covers
+  - `QueryLoggingJsonOptions.Options`
+- The sample tests share one `WebApplicationFactory<Program>`. Disposing a host disposes the `LoggerFactory` that
+  the static still points at, so a host per class would break the others.
+- `Core.Tests` turns off TUnit's HTML report, because the reporter listens to every `ActivitySource` and
+  would defeat the no-listener tests.
+- A test project must not reference another test project: TUnit would run the referenced project's tests a
+  second time. Put shared types in a plain library, or link the file.
 
 ## Test Doubles
 

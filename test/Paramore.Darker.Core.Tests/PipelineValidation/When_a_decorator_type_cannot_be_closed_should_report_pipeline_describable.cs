@@ -4,7 +4,6 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -12,7 +11,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
     {
         private static readonly ValidationRuleId PipelineDescribable = new("PipelineDescribable");
 
-        [Fact]
+        [Test]
         public void When_a_decorator_type_cannot_be_closed_should_report_pipeline_describable_on_the_async_path()
         {
             // Arrange — an async handler whose attribute names a decorator with the wrong generic arity
@@ -23,7 +22,15 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
 
             // Act
             PipelineValidationResult? result = null;
-            var exception = Record.Exception(() => result = pipelineValidator.Validate());
+            Exception? exception = null;
+            try
+            {
+                result = pipelineValidator.Validate();
+            }
+            catch (Exception e)
+            {
+                exception = e;
+            }
 
             // Assert — no exception; the error names the attribute and carries the MakeGenericType message
             exception.ShouldBeNull();
@@ -33,7 +40,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             finding.Message.ShouldContain(closingMessage);
         }
 
-        [Fact]
+        [Test]
         public void When_a_decorator_type_cannot_be_closed_should_report_pipeline_describable_on_the_stream_path()
         {
             // Arrange — a stream handler whose attribute names a decorator with the wrong generic arity
@@ -44,7 +51,15 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
 
             // Act
             PipelineValidationResult? result = null;
-            var exception = Record.Exception(() => result = pipelineValidator.Validate());
+            Exception? exception = null;
+            try
+            {
+                result = pipelineValidator.Validate();
+            }
+            catch (Exception e)
+            {
+                exception = e;
+            }
 
             // Assert — no exception; the error names the attribute and carries the MakeGenericType message
             exception.ShouldBeNull();

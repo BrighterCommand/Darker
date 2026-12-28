@@ -6,13 +6,12 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Core.Tests.Exported;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
     public class DependencyInjectionTests
     {
-        [Fact]
+        [Test]
         public void When_AddHandlersFromAssemblies_scans_assembly_should_register_sync_handlers()
         {
             // Arrange
@@ -31,7 +30,7 @@ namespace Paramore.Darker.Extensions.Tests
             result.ShouldBe(id);
         }
 
-        [Fact]
+        [Test]
         public async Task When_AddHandlersFromAssemblies_scans_assembly_should_register_async_handlers()
         {
             // Arrange
@@ -50,7 +49,7 @@ namespace Paramore.Darker.Extensions.Tests
             result.ShouldBe(id);
         }
 
-        [Fact]
+        [Test]
         public async Task When_AddHandlersFromAssemblies_scans_assembly_should_wire_both_sync_and_async_independently()
         {
             // Arrange

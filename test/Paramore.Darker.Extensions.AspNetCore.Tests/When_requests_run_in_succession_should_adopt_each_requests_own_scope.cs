@@ -5,15 +5,14 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Paramore.Darker.Extensions.AspNetCore.Tests.TestDoubles;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.AspNetCore.Tests
 {
     public class RequestScopeAdoptionPerRequestTests
     {
-        [Theory]
-        [InlineData(ServiceLifetime.Singleton)]
-        [InlineData(ServiceLifetime.Scoped)]
+        [Test]
+        [Arguments(ServiceLifetime.Singleton)]
+        [Arguments(ServiceLifetime.Scoped)]
         public void When_requests_run_in_succession_should_adopt_each_requests_own_scope(ServiceLifetime processorLifetime)
         {
             // Arrange

@@ -3,11 +3,10 @@ using System.Diagnostics;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
-    [Collection("DarkerActivitySource")]
+    [NotInParallel]
     public class When_ending_span_should_set_ok_and_restore_previous_current
     {
         private static ActivityListener CreateListener() => new ActivityListener
@@ -17,7 +16,7 @@ namespace Paramore.Darker.Core.Tests
             SampleUsingParentId = (ref ActivityCreationOptions<string> _) => ActivitySamplingResult.AllData,
         };
 
-        [Fact]
+        [Test]
         public void Should_restore_Activity_Current_to_prior_value_after_EndSpan()
         {
             // Arrange — start an ambient activity to act as the previous Activity.Current
@@ -39,7 +38,7 @@ namespace Paramore.Darker.Core.Tests
             previousActivity.Stop();
         }
 
-        [Fact]
+        [Test]
         public void Should_set_status_to_ok_when_span_has_no_explicit_status()
         {
             // Arrange
@@ -57,7 +56,7 @@ namespace Paramore.Darker.Core.Tests
             span.Status.ShouldBe(ActivityStatusCode.Ok);
         }
 
-        [Fact]
+        [Test]
         public void Should_not_overwrite_error_status_when_span_already_has_error_set()
         {
             // Arrange
@@ -77,7 +76,7 @@ namespace Paramore.Darker.Core.Tests
             span.Status.ShouldBe(ActivityStatusCode.Error);
         }
 
-        [Fact]
+        [Test]
         public void Should_be_no_op_when_span_is_null()
         {
             // Arrange

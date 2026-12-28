@@ -5,7 +5,6 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -15,7 +14,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
         private static readonly ValidationRuleId HandlerResolvable = new("HandlerResolvable");
         private static readonly ValidationRuleId DecoratorResolvable = new("DecoratorResolvable");
 
-        [Fact]
+        [Test]
         public void When_validating_without_a_probe_should_report_resolvability_not_checked()
         {
             // Arrange — a clean configuration across three registries, and no probe

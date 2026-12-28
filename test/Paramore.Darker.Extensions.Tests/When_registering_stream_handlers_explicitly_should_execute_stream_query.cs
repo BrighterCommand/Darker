@@ -6,13 +6,12 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Core.Tests.Exported;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
     public class AddStreamHandlersExplicitRegistrationTests
     {
-        [Fact]
+        [Test]
         public async Task When_registering_stream_handler_explicitly_via_builder_should_execute_stream_query_and_yield_items()
         {
             // Arrange

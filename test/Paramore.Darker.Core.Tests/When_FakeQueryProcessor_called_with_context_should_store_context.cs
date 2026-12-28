@@ -4,13 +4,12 @@ using System.Threading.Tasks;
 using Paramore.Darker.Testing;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class FakeQueryProcessorContextTests
     {
-        [Fact]
+        [Test]
         public void When_Execute_called_with_context_should_store_context_as_LastProvidedContext()
         {
             // Arrange
@@ -25,7 +24,7 @@ namespace Paramore.Darker.Core.Tests
             processor.LastProvidedContext.ShouldBeSameAs(context);
         }
 
-        [Fact]
+        [Test]
         public async Task When_ExecuteAsync_called_with_context_should_store_context_as_LastProvidedContext()
         {
             // Arrange
@@ -40,7 +39,7 @@ namespace Paramore.Darker.Core.Tests
             processor.LastProvidedContext.ShouldBeSameAs(context);
         }
 
-        [Fact]
+        [Test]
         public void When_Execute_called_without_context_should_leave_LastProvidedContext_null()
         {
             // Arrange

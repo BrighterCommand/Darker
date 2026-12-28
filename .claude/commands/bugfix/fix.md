@@ -54,7 +54,7 @@ Read the suspect code (Confirmed Root Cause + Suspected Location).
 ### Step 4: Run the Targeted Test
 
 Run the regression test(s):
-`dotnet test {test-project} --filter "FullyQualifiedName~When_{...}"`
+`dotnet test --project {test-project} --treenode-filter "/*/*/*/When_{...}"`
 Confirm they now pass (green). Report the result faithfully — if still red, iterate; do not
 declare success.
 

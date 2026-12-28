@@ -3,13 +3,12 @@ using Paramore.Darker.Builder;
 using Paramore.Darker.Policies;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class When_query_processor_built_with_policy_registry_should_set_policies_on_context
     {
-        [Fact]
+        [Test]
         public void Build_with_default_policies_should_set_context_policies_on_execution()
         {
             // Arrange

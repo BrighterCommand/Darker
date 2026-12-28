@@ -4,7 +4,6 @@ using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Policies.Handlers;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -12,7 +11,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
     {
         private static readonly ValidationRuleId DecoratorOrdering = new("DecoratorOrdering");
 
-        [Fact]
+        [Test]
         public void When_a_fallback_sits_inside_a_retry_should_report_decorator_ordering()
         {
             // Arrange — Retry at Step 1 (outer) wraps Fallback at Step 2 (inner)
@@ -33,7 +32,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             findings[0].Message.ShouldContain("never retries");
         }
 
-        [Fact]
+        [Test]
         public void When_a_custom_ordering_rule_is_violated_should_report_the_entry_rule_id()
         {
             // Arrange — a table holding only a custom entry

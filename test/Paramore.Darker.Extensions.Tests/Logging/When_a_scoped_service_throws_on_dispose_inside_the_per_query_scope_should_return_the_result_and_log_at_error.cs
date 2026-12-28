@@ -4,11 +4,11 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.Logging
 {
-    [Collection("DarkerHostBootstrap")]
+    [ClassDataSource<LoggerCaptureFixture>(Shared = SharedType.PerAssembly)]
+    [NotInParallel]
     public class ScopedServiceDisposeThrowsTests
     {
         private readonly LoggerCaptureFixture _logs;
@@ -18,7 +18,7 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             _logs = logs;
         }
 
-        [Fact]
+        [Test]
         public void When_a_scoped_service_throws_on_dispose_inside_the_per_query_scope_should_return_the_result_and_log_at_error()
         {
             // Arrange — a Scoped service whose Dispose throws, resolved inside the per-query scope

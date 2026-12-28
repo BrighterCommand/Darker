@@ -4,7 +4,6 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Policies.Attributes;
 using Paramore.Darker.Policies.Handlers;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Decorators
 {
@@ -28,7 +27,7 @@ namespace Paramore.Darker.Core.Tests.Decorators
             _queryProcessor = new QueryProcessor(handlerConfiguration, new InMemoryQueryContextFactory());
         }
 
-        [Fact]
+        [Test]
         public void ExecutesFallbackWhenExceptionIsThrown()
         {
             // Arrange
@@ -54,7 +53,7 @@ namespace Paramore.Darker.Core.Tests.Decorators
             _decoratorFactory.ReleaseCount(decorator).ShouldBe(1);
         }
 
-        [Fact]
+        [Test]
         public void ExecutesFallbackWhenExceptionIsThrownAndExceptionTypeIsContainedInFilter()
         {
             // Arrange
@@ -80,7 +79,7 @@ namespace Paramore.Darker.Core.Tests.Decorators
             _decoratorFactory.ReleaseCount(decorator).ShouldBe(1);
         }
 
-        [Fact]
+        [Test]
         public void DoesNotExecuteFallbackWhenExceptionIsThrownAndExceptionTypeIsNotContainedInFilter()
         {
             // Arrange
@@ -94,7 +93,7 @@ namespace Paramore.Darker.Core.Tests.Decorators
             _decorators[decoratorType] = decorator;
 
             // Act
-            Assert.Throws<FormatException>(() => _queryProcessor.Execute(new TestQuery()));
+            Assert.ThrowsExactly<FormatException>(() => _queryProcessor.Execute(new TestQuery()));
 
             // Assert
             handler.Context.ShouldNotBeNull();

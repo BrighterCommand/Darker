@@ -6,14 +6,13 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Observability;
 using Paramore.Darker.Observability.Handlers;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
-    [Collection("DarkerActivitySource")]
+    [NotInParallel]
     public class QueryDbSpanAmbientActivityTests
     {
-        [Fact]
+        [Test]
         public void When_a_db_span_step_ends_should_leave_the_query_span_current_for_outer_decorators()
         {
             // Arrange — an outer decorator (step 1) wraps the [QueryDbSpan] step (step 2) and records Activity.Current after next()

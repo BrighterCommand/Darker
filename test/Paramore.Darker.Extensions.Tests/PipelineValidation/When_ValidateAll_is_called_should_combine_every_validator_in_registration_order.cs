@@ -7,13 +7,12 @@ using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class ValidateAllTests
     {
-        [Fact]
+        [Test]
         public void When_ValidateAll_is_called_should_combine_every_validator_in_registration_order()
         {
             // Arrange — the pipeline validator first, then a second validator with a known Error and Warning

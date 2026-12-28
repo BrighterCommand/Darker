@@ -4,7 +4,6 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -12,7 +11,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
     {
         private static readonly ValidationRuleId PipelineDescribable = new("PipelineDescribable");
 
-        [Fact]
+        [Test]
         public void When_a_decorator_closes_only_over_the_concrete_query_should_report_pipeline_describable()
         {
             // Arrange — a sync handler whose decorator closes over TestQuery but not over IQuery<TestQuery.Result>,
@@ -31,7 +30,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             finding.Message.ShouldContain(closingMessage);
         }
 
-        [Fact]
+        [Test]
         public void When_a_decorator_closes_only_over_the_concrete_query_should_report_pipeline_describable_on_the_async_path()
         {
             // Arrange — an async handler whose decorator closes over TestQuery but not over IQuery<TestQuery.Result>
@@ -49,7 +48,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             finding.Message.ShouldContain(closingMessage);
         }
 
-        [Fact]
+        [Test]
         public void When_a_decorator_closes_only_over_the_concrete_query_should_report_pipeline_describable_on_the_stream_path()
         {
             // Arrange — a stream handler whose decorator closes over StreamTestQuery but not over IStreamQuery<string>

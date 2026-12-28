@@ -1,13 +1,12 @@
 using System.Linq;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
     public class RouterRegistrationInspectionTests
     {
-        [Fact]
+        [Test]
         public void When_a_router_is_registered_should_list_its_candidates_in_order()
         {
             // Arrange — candidates deliberately registered new-before-legacy
@@ -26,7 +25,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             registration.CandidateHandlerTypes.ShouldBe([typeof(NewDatedQueryHandler), typeof(LegacyDatedQueryHandler)]);
         }
 
-        [Fact]
+        [Test]
         public void When_a_router_is_registered_with_no_candidates_should_list_an_empty_candidate_list()
         {
             // Arrange
@@ -42,7 +41,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             registration.CandidateHandlerTypes.ShouldBeEmpty();
         }
 
-        [Fact]
+        [Test]
         public void When_fixed_and_routed_registrations_are_mixed_should_keep_their_relative_order()
         {
             // Arrange — fixed, routed, fixed

@@ -5,11 +5,11 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.Logging
 {
-    [Collection("DarkerHostBootstrap")]
+    [ClassDataSource<LoggerCaptureFixture>(Shared = SharedType.PerAssembly)]
+    [NotInParallel]
     public class SyncTeardownMeetsAsyncOnlyDisposableTests
     {
         private readonly LoggerCaptureFixture _logs;
@@ -19,7 +19,7 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             _logs = logs;
         }
 
-        [Fact]
+        [Test]
         public void When_execute_tears_down_a_scope_holding_an_IAsyncDisposable_only_service_should_log_error_and_return_result()
         {
             // Arrange — a Scoped service that can only be disposed asynchronously

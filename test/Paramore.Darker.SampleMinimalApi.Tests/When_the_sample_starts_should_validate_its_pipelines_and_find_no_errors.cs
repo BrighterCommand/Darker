@@ -28,14 +28,14 @@ using Microsoft.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.PipelineValidation;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.SampleMinimalApi.Tests;
 
-[Collection("SampleMinimalApi")]
+[ClassDataSource<WebApplicationFactory<Program>>(Shared = SharedType.Keyed, Key = "SampleMinimalApi")]
+[NotInParallel]
 public class SampleStartupTests(WebApplicationFactory<Program> factory)
 {
-    [Fact]
+    [Test]
     public void When_the_sample_starts_should_validate_its_pipelines_and_find_no_errors()
     {
         // Arrange - the sample's own Program, with nothing registered or overridden

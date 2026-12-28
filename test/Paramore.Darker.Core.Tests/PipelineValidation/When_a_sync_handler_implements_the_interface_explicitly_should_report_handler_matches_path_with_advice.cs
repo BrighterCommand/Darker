@@ -4,7 +4,6 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -12,7 +11,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
     {
         private static readonly ValidationRuleId HandlerMatchesPath = new("HandlerMatchesPath");
 
-        [Fact]
+        [Test]
         public void When_a_sync_handler_implements_the_interface_explicitly_should_report_handler_matches_path_with_advice()
         {
             // Arrange — a sync handler whose Execute is an explicit interface member only

@@ -3,13 +3,12 @@ using System.Threading.Tasks;
 using Paramore.Darker.Exceptions;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class HandlerNotFoundTests
     {
-        [Fact]
+        [Test]
         public void When_execute_called_with_no_sync_handler_should_throw_configuration_exception()
         {
             // Arrange — async handler registered, but no sync handler
@@ -38,7 +37,7 @@ namespace Paramore.Darker.Core.Tests
             exception.Message.ShouldContain("ExecuteAsync");
         }
 
-        [Fact]
+        [Test]
         public async Task When_execute_async_called_with_no_async_handler_should_throw_configuration_exception()
         {
             // Arrange — sync handler registered, but no async handler

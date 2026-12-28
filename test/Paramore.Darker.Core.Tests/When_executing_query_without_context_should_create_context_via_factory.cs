@@ -1,13 +1,12 @@
 using System;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class When_executing_query_without_context_should_create_context_via_factory
     {
-        [Fact]
+        [Test]
         public void Execute_without_context_should_create_context_via_factory()
         {
             // Arrange

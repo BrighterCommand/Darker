@@ -30,13 +30,12 @@ using Paramore.Darker.Validation;
 using Paramore.Darker.Validation.DataAnnotations;
 using Paramore.Darker.Validation.FluentValidation.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Validation.FluentValidation.Tests;
 
 public class CrossProviderIdenticalErrorShapeTests
 {
-    [Fact]
+    [Test]
     public void When_both_providers_fail_should_produce_identical_error_shape()
     {
         // Arrange — FV side: empty Name violates NotEmpty() rule in FvTestQueryValidator

@@ -4,7 +4,6 @@ using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Policies.Handlers;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -12,7 +11,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
     {
         private static readonly ValidationRuleId DecoratorResolvable = new("DecoratorResolvable");
 
-        [Fact]
+        [Test]
         public void When_the_probe_says_a_decorator_is_not_registered_should_report_decorator_resolvable()
         {
             // Arrange — a handler with a retry decorator that the probe says is not registered
@@ -33,7 +32,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             findings[0].Message.ShouldContain("Register");
         }
 
-        [Fact]
+        [Test]
         public void When_validating_should_ask_the_probe_about_the_decorator_closed_over_the_query_interface()
         {
             // Arrange

@@ -4,13 +4,12 @@ using Paramore.Darker.Policies.Handlers;
 using Paramore.Darker.Exceptions;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class AttributeMismatchTests
     {
-        [Fact]
+        [Test]
         public async Task When_sync_attribute_on_async_handler_should_throw_configuration_exception()
         {
             // Arrange — async handler with [FallbackPolicy] (sync attribute) on ExecuteAsync
@@ -40,7 +39,7 @@ namespace Paramore.Darker.Core.Tests
             exception.Message.ShouldContain("async");
         }
 
-        [Fact]
+        [Test]
         public void When_async_attribute_on_sync_handler_should_throw_configuration_exception()
         {
             // Arrange — sync handler with [FallbackPolicyAttributeAsync] (async attribute) on Execute

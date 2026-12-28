@@ -5,14 +5,13 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.Logging;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
-    [Collection("DarkerHostBootstrap")]
+    [NotInParallel]
     public class JoinAmbientWithSingletonHandlerLifetimeTests
     {
-        [Fact]
+        [Test]
         public void When_executing_many_queries_should_resolve_from_the_root_and_log_one_warning()
         {
             // Arrange — JoinAmbient (the default for AddDarkerScopeProvider), but a Singleton handler lifetime

@@ -4,13 +4,12 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
     public class SameDecoratorTypeAppliedTwiceTests
     {
-        [Fact]
+        [Test]
         public void When_the_handler_lifetime_is_scoped_should_give_each_application_its_own_decorator_sharing_the_scoped_dependency()
         {
             // Arrange — Scoped handlers, an owned scope (no provider), and a handler that applies one decorator type twice

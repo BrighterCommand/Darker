@@ -6,13 +6,12 @@ using Paramore.Darker.Exceptions;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
     public class ScopeProviderFaultTests
     {
-        [Fact]
+        [Test]
         public void When_executing_a_query_should_wrap_the_provider_exception_and_create_no_handler()
         {
             // Arrange
@@ -26,7 +25,7 @@ namespace Paramore.Darker.Extensions.Tests
             AssertWrapsProviderException(provider, exception);
         }
 
-        [Fact]
+        [Test]
         public async Task When_executing_an_async_query_should_wrap_the_provider_exception_and_create_no_handler()
         {
             // Arrange
@@ -35,13 +34,13 @@ namespace Paramore.Darker.Extensions.Tests
 
             // Act
             var exception = await Should.ThrowAsync<AmbientScopeSourceException>(
-                async () => await queryProcessor.ExecuteAsync(new TrackedQuery(), cancellationToken: TestContext.Current.CancellationToken));
+                async () => await queryProcessor.ExecuteAsync(new TrackedQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken));
 
             // Assert
             AssertWrapsProviderException(provider, exception);
         }
 
-        [Fact]
+        [Test]
         public async Task When_executing_a_stream_query_should_wrap_the_provider_exception_at_the_first_move_next_and_create_no_handler()
         {
             // Arrange
@@ -51,7 +50,7 @@ namespace Paramore.Darker.Extensions.Tests
             query.Release();
 
             // Act — the stream is lazy, so the pipeline is built, and fails, at the first MoveNextAsync
-            await using var enumerator = queryProcessor.ExecuteStream(query, cancellationToken: TestContext.Current.CancellationToken).GetAsyncEnumerator(TestContext.Current.CancellationToken);
+            await using var enumerator = queryProcessor.ExecuteStream(query, cancellationToken: TestContext.Current!.Execution.CancellationToken).GetAsyncEnumerator(TestContext.Current!.Execution.CancellationToken);
             var exception = await Should.ThrowAsync<AmbientScopeSourceException>(async () => await enumerator.MoveNextAsync());
 
             // Assert

@@ -25,22 +25,22 @@ using System.Threading.Tasks;
 
 using Microsoft.AspNetCore.Mvc.Testing;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.SampleMinimalApi.Tests;
 
-[Collection("SampleMinimalApi")]
+[ClassDataSource<WebApplicationFactory<Program>>(Shared = SharedType.Keyed, Key = "SampleMinimalApi")]
+[NotInParallel]
 public class PersonNameEndpointTests(WebApplicationFactory<Program> factory)
 {
-    [Fact]
+    [Test]
     public async Task When_getting_a_known_person_should_return_their_name()
     {
         // Arrange
         var client = factory.CreateClient();
 
         // Act
-        var response = await client.GetAsync("/people/1", TestContext.Current.CancellationToken);
-        var name = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        var response = await client.GetAsync("/people/1", TestContext.Current!.Execution.CancellationToken);
+        var name = await response.Content.ReadAsStringAsync(TestContext.Current!.Execution.CancellationToken);
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.OK);

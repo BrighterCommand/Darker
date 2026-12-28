@@ -23,16 +23,16 @@ THE SOFTWARE. */
 #endregion
 
 using System.Linq;
-using Xunit;
 
 using Paramore.Darker.Specifications;
+using System.Threading.Tasks;
 
 namespace Paramore.Darker.Core.Tests.Specifications;
 
 public class AndSpecificationTests
 {
-    [Fact]
-    public void When_both_sides_fail_should_collect_errors_from_both()
+    [Test]
+    public async Task When_both_sides_fail_should_collect_errors_from_both()
     {
         // Arrange — two simple rules that both fail for short strings
         var left = new Specification<string>(
@@ -50,14 +50,14 @@ public class AndSpecificationTests
         var results = combined.Accept(collector).ToList();
 
         // Assert — both sides evaluated, both errors collected
-        Assert.False(satisfied);
-        Assert.Equal(2, results.Count(r => !r.Success));
-        Assert.Contains(results, r => r.Error?.Source == "Left");
-        Assert.Contains(results, r => r.Error?.Source == "Right");
+        await Assert.That(satisfied).IsFalse();
+        await Assert.That(results.Count(r => !r.Success)).IsEqualTo(2);
+        await Assert.That(results).Contains(r => r.Error?.Source == "Left");
+        await Assert.That(results).Contains(r => r.Error?.Source == "Right");
     }
 
-    [Fact]
-    public void When_left_fails_right_passes_should_collect_only_left_error()
+    [Test]
+    public async Task When_left_fails_right_passes_should_collect_only_left_error()
     {
         // Arrange
         var left = new Specification<string>(
@@ -75,14 +75,14 @@ public class AndSpecificationTests
         var results = combined.Accept(collector).ToList();
 
         // Assert
-        Assert.False(satisfied);
+        await Assert.That(satisfied).IsFalse();
         var failures = results.Where(r => !r.Success).ToList();
-        Assert.Single(failures);
-        Assert.Equal("Left", failures[0].Error!.Source);
+        await Assert.That(failures).HasSingleItem();
+        await Assert.That(failures[0].Error!.Source).IsEqualTo("Left");
     }
 
-    [Fact]
-    public void When_both_sides_pass_should_return_true()
+    [Test]
+    public async Task When_both_sides_pass_should_return_true()
     {
         // Arrange
         var left = new Specification<string>(
@@ -100,7 +100,7 @@ public class AndSpecificationTests
         var results = combined.Accept(collector).ToList();
 
         // Assert
-        Assert.True(satisfied);
-        Assert.Empty(results);
+        await Assert.That(satisfied).IsTrue();
+        await Assert.That(results).IsEmpty();
     }
 }

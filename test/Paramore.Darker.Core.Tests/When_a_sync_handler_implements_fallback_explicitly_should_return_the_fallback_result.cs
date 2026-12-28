@@ -2,13 +2,12 @@ using System;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Policies.Handlers;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class ExplicitFallbackSyncTests
     {
-        [Fact]
+        [Test]
         public void When_a_sync_handler_implements_fallback_explicitly_should_return_the_fallback_result()
         {
             // Arrange — Execute throws under [FallbackPolicy]; IQueryHandler<,>.Fallback is implemented explicitly

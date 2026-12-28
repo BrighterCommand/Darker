@@ -5,13 +5,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class HostStartValidationTests
     {
-        [Fact]
+        [Test]
         public async Task When_the_host_starts_should_validate_before_any_hosted_service_starts()
         {
             // Arrange — another hosted service registered BEFORE ValidatePipelines, and a validator recording into the same sequence
@@ -25,12 +24,12 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
             var host = builder.Build();
 
             // Act — start the host
-            await host.StartAsync(TestContext.Current.CancellationToken);
+            await host.StartAsync(TestContext.Current!.Execution.CancellationToken);
 
             // Assert — validation ran in the starting phase, ahead of the other service's StartAsync
             sequence.Entries.ShouldBe(new[] { RecordingValidator.ENTRY, "other service StartAsync" });
 
-            await host.StopAsync(TestContext.Current.CancellationToken);
+            await host.StopAsync(TestContext.Current!.Execution.CancellationToken);
         }
     }
 }

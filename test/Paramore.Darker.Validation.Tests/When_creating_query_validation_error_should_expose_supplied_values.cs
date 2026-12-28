@@ -1,12 +1,11 @@
 using Paramore.Darker.Validation;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Validation.Tests;
 
 public class QueryValidationErrorTests
 {
-    [Fact]
+    [Test]
     public void When_creating_query_validation_error_should_expose_supplied_values()
     {
         // Arrange

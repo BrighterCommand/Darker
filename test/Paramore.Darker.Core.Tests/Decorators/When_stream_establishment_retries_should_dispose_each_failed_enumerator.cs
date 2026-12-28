@@ -19,13 +19,12 @@ using Polly;
 using Polly.Registry;
 using Polly.Retry;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Decorators
 {
     public class StreamEstablishmentRetryDisposalTests
     {
-        [Fact]
+        [Test]
         public async Task When_establishment_retries_N_times_should_dispose_the_enumerator_from_each_failed_attempt()
         {
             // Arrange — retry pipeline with 2 retries (3 total attempts), all of which fail

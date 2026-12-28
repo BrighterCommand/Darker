@@ -4,13 +4,12 @@ using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Polly.Registry;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class When_query_context_has_no_policies_should_set_policies_from_processor
     {
-        [Fact]
+        [Test]
         public void Execute_without_policies_on_context_should_use_processor_registry()
         {
             // Arrange

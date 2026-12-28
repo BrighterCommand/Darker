@@ -6,7 +6,6 @@ using Paramore.Darker.Policies.Handlers;
 using Polly;
 using Polly.Registry;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Decorators
 {
@@ -14,7 +13,7 @@ namespace Paramore.Darker.Core.Tests.Decorators
     {
         private const string PipelineName = "MyPipeline";
 
-        [Fact]
+        [Test]
         public async Task When_resilience_context_supplied_should_pass_it_to_the_pipeline()
         {
             // Arrange — a strategy that reads a property off the executing resilience context
@@ -53,7 +52,7 @@ namespace Paramore.Darker.Core.Tests.Decorators
             ResilienceContextPool.Shared.Return(resilienceContext);
         }
 
-        [Fact]
+        [Test]
         public async Task When_resilience_context_supplied_should_use_its_token_and_not_merge_caller_token()
         {
             // Arrange — the supplied context carries a non-cancelled token

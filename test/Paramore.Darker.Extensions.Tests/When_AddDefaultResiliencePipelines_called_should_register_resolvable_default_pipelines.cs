@@ -6,13 +6,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Policies;
 using Polly.Registry;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
     public class When_AddDefaultResiliencePipelines_called_should_register_resolvable_default_pipelines
     {
-        [Fact]
+        [Test]
         public void AddDefaultResiliencePipelines_should_register_resolvable_executable_pipelines()
         {
             // Arrange

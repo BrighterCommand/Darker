@@ -1,13 +1,12 @@
 using System;
 using Paramore.Darker.Validation;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Validation.Tests;
 
 public class ValidateQueryAttributeAsyncTests
 {
-    [Fact]
+    [Test]
     public void When_validate_query_attribute_async_created_should_return_abstract_async_decorator_type()
     {
         // Arrange — construct with an explicit step number; this is the only configurable param

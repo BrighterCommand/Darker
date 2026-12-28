@@ -1,13 +1,12 @@
 using System.Collections.Generic;
 using Paramore.Darker.Validation.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Validation.Tests;
 
 public class ValidateQueryDecoratorInvalidQueryTests
 {
-    [Fact]
+    [Test]
     public void When_query_is_invalid_should_throw_and_not_call_next()
     {
         // Arrange — two errors to verify the full collection is carried through to the exception

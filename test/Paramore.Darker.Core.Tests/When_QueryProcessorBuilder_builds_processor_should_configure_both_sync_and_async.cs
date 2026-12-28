@@ -3,13 +3,12 @@ using System.Threading.Tasks;
 using Paramore.Darker.Builder;
 using Paramore.Darker.Core.Tests.Exported;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class QueryProcessorBuilderTests
     {
-        [Fact]
+        [Test]
         public void When_builder_builds_processor_should_execute_sync_query()
         {
             // Arrange
@@ -40,7 +39,7 @@ namespace Paramore.Darker.Core.Tests
             result.ShouldBe(id);
         }
 
-        [Fact]
+        [Test]
         public async Task When_builder_builds_processor_should_execute_async_query()
         {
             // Arrange
@@ -71,7 +70,7 @@ namespace Paramore.Darker.Core.Tests
             result.ShouldBe(id);
         }
 
-        [Fact]
+        [Test]
         public void When_builder_registers_default_decorators_should_register_both_sync_and_async_fallback()
         {
             // Arrange

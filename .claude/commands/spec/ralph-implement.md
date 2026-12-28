@@ -70,7 +70,7 @@ Running unattended changes *who reviews when*. It changes nothing else. Every ta
   licence to write the implementation anyway — **except** a `CHARACTERISE` task, whose RED is
   observed through the task's named production mutation instead (see the dispatch table). A
   characterisation test is never `ALREADY_COMPLETE`, never dropped and never rewritten.
-- **Runs the full regression suite** (`dotnet test Darker.Filter.slnf`, or at least the full suite
+- **Runs the full regression suite** (`dotnet test --solution Darker.Filter.slnf`, or at least the full suite
   of every affected test project), not just the new test's own `--filter`.
 - **Produces two commits** — a `feat:`/`test:`/`fix:`/`refactor:` commit for the change, then a
   separate `docs:` commit ticking the task off in `tasks.md`.
@@ -225,7 +225,7 @@ prompt MUST include:
 3. The **verify command(s)** to use. If the task text states its own commands, pass those.
    Otherwise `tasks.md` tasks name a test location and test file(s) but not a filter command —
    derive **one per test file the task names** and state them explicitly:
-   `dotnet test {test project from the task's test location} --filter "FullyQualifiedName~{test method name}"`
+   `dotnet test --project {test project from the task's test location} --treenode-filter "/*/*/*/{test method name}"`
 4. The cycle instructions, code-style rules, and hard constraints below — and, for a
    `CHARACTERISE` task, the **characterisation cycle** below, which takes precedence over the plain
    RED rules where they differ.
@@ -263,7 +263,7 @@ from conversation.
   nullable reference types enabled, Responsibility-Driven Design, avoid primitive obsession.
   XML documentation on new public members; MIT licence header on new files.
 - Run the verify command and confirm the test **PASSES**.
-- Run the **full suite** (`dotnet test Darker.Filter.slnf`, or at minimum the full suite of each
+- Run the **full suite** (`dotnet test --solution Darker.Filter.slnf`, or at minimum the full suite of each
   affected test project) to catch regressions. If a regression appears, fix it before finishing.
 
 🔵 **REFACTOR — Improve the Design**

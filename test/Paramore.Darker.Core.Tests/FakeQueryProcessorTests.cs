@@ -5,13 +5,12 @@ using System.Threading.Tasks;
 using Paramore.Darker.Testing;
 using Paramore.Darker.Core.Tests.Exported;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class FakeQueryProcessorTests
     {
-        [Fact]
+        [Test]
         public void ReturnsExecutedQueries()
         {
             // Arrange
@@ -37,7 +36,7 @@ namespace Paramore.Darker.Core.Tests
             queryProcessor.GetExecutedQueries<TestQueryB>().ElementAt(2).Number.ShouldBe(300);
         }
 
-        [Fact]
+        [Test]
         public async Task ReturnsExecutedQueriesAsync()
         {
             // Arrange
@@ -63,7 +62,7 @@ namespace Paramore.Darker.Core.Tests
             queryProcessor.GetExecutedQueries<TestQueryB>().ElementAt(2).Number.ShouldBe(300);
         }
 
-        [Fact]
+        [Test]
         public void ReturnsDefaultValueOfQueriesWithoutSetup()
         {
             // Arrange
@@ -77,7 +76,7 @@ namespace Paramore.Darker.Core.Tests
             result.ShouldBe(default(Guid));
         }
 
-        [Fact]
+        [Test]
         public void ReturnsValueThatWasSetUpForQuery()
         {
             // Arrange
@@ -91,7 +90,7 @@ namespace Paramore.Darker.Core.Tests
             result.ShouldBe(1234);
         }
 
-        [Fact]
+        [Test]
         public void ReturnsValueThatWasSetUpForQueryWithPredicate()
         {
             // Arrange
@@ -105,7 +104,7 @@ namespace Paramore.Darker.Core.Tests
             result.ShouldBe(1234);
         }
 
-        [Fact]
+        [Test]
         public void ReturnsComputedValueThatWasSetUpForQueryWithPredicate()
         {
             // Arrange
@@ -119,7 +118,7 @@ namespace Paramore.Darker.Core.Tests
             result.ShouldBe(1337);
         }
 
-        [Fact]
+        [Test]
         public void ReturnsDefaultValueIfQueryDoesntMatchPredicate()
         {
             // Arrange
@@ -133,7 +132,7 @@ namespace Paramore.Darker.Core.Tests
             result.ShouldBe(default(int));
         }
 
-        [Fact]
+        [Test]
         public void ThrowsForQueryWithThrowSetup()
         {
             // Arrange
@@ -141,10 +140,10 @@ namespace Paramore.Darker.Core.Tests
             queryProcessor.SetupExceptionFor<TestQueryB>(new AbandonedMutexException());
 
             // Act + Assert
-            Assert.Throws<AbandonedMutexException>(() => queryProcessor.Execute(new TestQueryB(1337)));
+            Assert.ThrowsExactly<AbandonedMutexException>(() => queryProcessor.Execute(new TestQueryB(1337)));
         }
 
-        [Fact]
+        [Test]
         public void ThrowsForQueryWithThrowSetupMatchingPredicate()
         {
             // Arrange
@@ -152,10 +151,10 @@ namespace Paramore.Darker.Core.Tests
             queryProcessor.SetupExceptionFor<TestQueryB>(q => q.Number == 1337, new AbandonedMutexException());
 
             // Act + Assert
-            Assert.Throws<AbandonedMutexException>(() => queryProcessor.Execute(new TestQueryB(1337)));
+            Assert.ThrowsExactly<AbandonedMutexException>(() => queryProcessor.Execute(new TestQueryB(1337)));
         }
 
-        [Fact]
+        [Test]
         public void DoesNotThrowIfQueryDoesntMatchPredicate()
         {
             // Arrange
@@ -169,7 +168,7 @@ namespace Paramore.Darker.Core.Tests
             result.ShouldBe(default(int));
         }
 
-        [Fact]
+        [Test]
         public async Task ReturnsDefaultValueOfQueriesWithoutSetupAsync()
         {
             // Arrange
@@ -183,7 +182,7 @@ namespace Paramore.Darker.Core.Tests
             result.ShouldBe(default(Guid));
         }
 
-        [Fact]
+        [Test]
         public async Task ReturnsValueThatWasSetUpForQueryAsync()
         {
             // Arrange
@@ -197,7 +196,7 @@ namespace Paramore.Darker.Core.Tests
             result.ShouldBe(1234);
         }
 
-        [Fact]
+        [Test]
         public async Task ReturnsValueThatWasSetUpForQueryWithPredicateAsync()
         {
             // Arrange
@@ -211,7 +210,7 @@ namespace Paramore.Darker.Core.Tests
             result.ShouldBe(1234);
         }
 
-        [Fact]
+        [Test]
         public async Task ReturnsComputedValueThatWasSetUpForQueryWithPredicateAsync()
         {
             // Arrange
@@ -225,7 +224,7 @@ namespace Paramore.Darker.Core.Tests
             result.ShouldBe(1337);
         }
 
-        [Fact]
+        [Test]
         public async Task ReturnsDefaultValueIfQueryDoesntMatchPredicateAsync()
         {
             // Arrange
@@ -239,7 +238,7 @@ namespace Paramore.Darker.Core.Tests
             result.ShouldBe(default(int));
         }
 
-        [Fact]
+        [Test]
         public async Task ThrowsForQueryWithThrowSetupAsync()
         {
             // Arrange
@@ -247,10 +246,10 @@ namespace Paramore.Darker.Core.Tests
             queryProcessor.SetupExceptionFor<TestQueryB>(new AbandonedMutexException());
 
             // Act + Assert
-            await Assert.ThrowsAsync<AbandonedMutexException>(async () => await queryProcessor.ExecuteAsync(new TestQueryB(1337)));
+            await Assert.ThrowsExactlyAsync<AbandonedMutexException>(async () => await queryProcessor.ExecuteAsync(new TestQueryB(1337)));
         }
 
-        [Fact]
+        [Test]
         public async Task ThrowsForQueryWithThrowSetupMatchingPredicateAsync()
         {
             // Arrange
@@ -258,10 +257,10 @@ namespace Paramore.Darker.Core.Tests
             queryProcessor.SetupExceptionFor<TestQueryB>(q => q.Number == 1337, new AbandonedMutexException());
 
             // Act + Assert
-            await Assert.ThrowsAsync<AbandonedMutexException>(async () => await queryProcessor.ExecuteAsync(new TestQueryB(1337)));
+            await Assert.ThrowsExactlyAsync<AbandonedMutexException>(async () => await queryProcessor.ExecuteAsync(new TestQueryB(1337)));
         }
 
-        [Fact]
+        [Test]
         public async Task DoesNotThrowIfQueryDoesntMatchPredicateAsync()
         {
             // Arrange

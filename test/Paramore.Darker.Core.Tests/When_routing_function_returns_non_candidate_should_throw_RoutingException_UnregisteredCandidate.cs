@@ -2,13 +2,12 @@ using System;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Exceptions;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class RoutingNonCandidateTests
     {
-        [Fact]
+        [Test]
         public void When_routing_function_returns_non_candidate_should_throw_RoutingException_UnregisteredCandidate()
         {
             // Arrange
@@ -25,7 +24,7 @@ namespace Paramore.Darker.Core.Tests
             var queryProcessor = new QueryProcessor(handlerConfiguration, new InMemoryQueryContextFactory());
 
             // Act
-            var exception = Assert.Throws<RoutingException>(
+            var exception = Assert.ThrowsExactly<RoutingException>(
                 () => queryProcessor.Execute(new DatedQuery(new DateTime(2024, 1, 1))));
 
             // Assert — non-candidate return gives RoutingException.UnregisteredCandidate naming the resolved type

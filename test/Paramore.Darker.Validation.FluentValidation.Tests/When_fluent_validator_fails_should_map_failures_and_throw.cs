@@ -5,13 +5,12 @@ using Paramore.Darker;
 using Paramore.Darker.Validation;
 using Paramore.Darker.Validation.FluentValidation.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Validation.FluentValidation.Tests;
 
 public class FluentValidationQueryValidatorDecoratorInvalidQueryTests
 {
-    [Fact]
+    [Test]
     public void When_fluent_validator_fails_should_map_failures_and_throw()
     {
         // Arrange — a query that violates two distinct rules: Name is empty, Age is negative

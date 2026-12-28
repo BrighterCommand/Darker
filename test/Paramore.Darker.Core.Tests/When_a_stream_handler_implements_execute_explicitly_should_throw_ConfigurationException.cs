@@ -2,13 +2,12 @@ using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Exceptions;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class ExplicitExecuteStreamTests
     {
-        [Fact]
+        [Test]
         public async Task When_a_stream_handler_implements_execute_explicitly_should_throw_ConfigurationException()
         {
             // Arrange — IStreamQueryHandler<,>.ExecuteAsync is implemented explicitly, so the handler has no public ExecuteAsync
@@ -27,7 +26,7 @@ namespace Paramore.Darker.Core.Tests
             // Act
             var exception = await Should.ThrowAsync<ConfigurationException>(async () =>
             {
-                await foreach (var _ in queryProcessor.ExecuteStream(new StreamTestQuery(), cancellationToken: TestContext.Current.CancellationToken)) { }
+                await foreach (var _ in queryProcessor.ExecuteStream(new StreamTestQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken)) { }
             });
 
             // Assert — names the handler and says the interface is implemented only explicitly

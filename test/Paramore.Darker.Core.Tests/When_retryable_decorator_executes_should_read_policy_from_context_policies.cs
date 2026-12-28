@@ -5,13 +5,12 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Polly;
 using Polly.Registry;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class When_retryable_decorator_executes_should_read_policy_from_context_policies
     {
-        [Fact]
+        [Test]
         public void Execute_with_policy_in_context_policies_should_execute_through_retry_policy()
         {
             // Arrange

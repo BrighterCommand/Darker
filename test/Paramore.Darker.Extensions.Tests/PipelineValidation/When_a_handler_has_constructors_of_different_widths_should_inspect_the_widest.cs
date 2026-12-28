@@ -4,13 +4,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class ConstructorWidthTests
     {
-        [Fact]
+        [Test]
         public void When_a_handler_has_constructors_of_different_widths_should_inspect_the_widest()
         {
             // Arrange — a Singleton HandlerLifetime and a handler whose wider constructor (declared second) takes a Scoped dependency

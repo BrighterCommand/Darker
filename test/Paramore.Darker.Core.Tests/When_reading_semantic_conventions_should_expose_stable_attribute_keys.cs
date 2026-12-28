@@ -1,12 +1,11 @@
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class When_reading_semantic_conventions_should_expose_stable_attribute_keys
     {
-        [Fact]
+        [Test]
         public void Should_expose_stable_attribute_keys()
         {
             // Arrange — nothing to arrange; constants are static and stateless

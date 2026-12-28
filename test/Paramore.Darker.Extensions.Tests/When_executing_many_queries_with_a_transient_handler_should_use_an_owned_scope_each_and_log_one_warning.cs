@@ -5,14 +5,13 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.Logging;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
-    [Collection("DarkerHostBootstrap")]
+    [NotInParallel]
     public class JoinAmbientWithTransientHandlerLifetimeTests
     {
-        [Fact]
+        [Test]
         public void When_executing_many_queries_with_a_transient_handler_should_use_an_owned_scope_each_and_log_one_warning()
         {
             // Arrange — JoinAmbient (the default for AddDarkerScopeProvider), but a Transient handler lifetime

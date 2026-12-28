@@ -28,7 +28,6 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Caching.Tests.TestDoubles;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Caching.Tests;
 
@@ -40,7 +39,7 @@ namespace Paramore.Darker.Caching.Tests;
 /// </summary>
 public class UntaggedStorageTests
 {
-    [Fact]
+    [Test]
     public async Task When_bag_tag_absent_or_not_string_should_store_untagged()
     {
         // ─────────────────────────────────────────────────────────────────

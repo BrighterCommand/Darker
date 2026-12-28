@@ -5,10 +5,10 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Core.Tests.Logging;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
+    [ClassDataSource<LoggerCaptureFixture>(Shared = SharedType.PerAssembly)]
     public class StreamEnumerationFaultLoggingTests
     {
         private readonly LoggerCaptureFixture _logs;
@@ -18,7 +18,7 @@ namespace Paramore.Darker.Core.Tests
             _logs = logs;
         }
 
-        [Fact]
+        [Test]
         public async Task When_a_stream_handler_throws_during_enumeration_should_log_the_exception_at_information()
         {
             // Arrange — FaultingStreamHandler yields two items, then throws InvalidOperationException
@@ -35,7 +35,7 @@ namespace Paramore.Darker.Core.Tests
             // Act
             var thrown = await Should.ThrowAsync<InvalidOperationException>(async () =>
             {
-                await foreach (var _ in processor.ExecuteStream(new FaultingStreamQuery(), cancellationToken: TestContext.Current.CancellationToken)) { }
+                await foreach (var _ in processor.ExecuteStream(new FaultingStreamQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken)) { }
             });
 
             // Assert — the processor logs the exception the consumer received once at Information, as sync and async do

@@ -2,13 +2,13 @@ using System;
 using Paramore.Darker.Exceptions;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
+using System.Threading.Tasks;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class DecoratorNotFoundTests
     {
-        [Fact]
+        [Test]
         public void When_sync_decorator_factory_returns_null_should_throw_ConfigurationException()
         {
             // Arrange
@@ -33,7 +33,7 @@ namespace Paramore.Darker.Core.Tests
             exception.Message.ShouldContain("could not be created");
         }
 
-        [Fact]
+        [Test]
         public void When_async_decorator_factory_returns_null_should_throw_ConfigurationException()
         {
             // Arrange

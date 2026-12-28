@@ -3,7 +3,6 @@ using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Exceptions;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
@@ -11,7 +10,7 @@ namespace Paramore.Darker.Core.Tests
     {
         private readonly ScopeSupplyingHandlerFactory _handlerFactory = new ScopeSupplyingHandlerFactory();
 
-        [Fact]
+        [Test]
         public void When_no_sync_handler_is_registered_on_execute_should_surface_the_lookup_exception_and_dispose_the_scope_once()
         {
             // Arrange — the factory supplies a scope, but no handler is registered for the query
@@ -26,7 +25,7 @@ namespace Paramore.Darker.Core.Tests
             scope.DisposeAsyncCount.ShouldBe(0);
         }
 
-        [Fact]
+        [Test]
         public async Task When_no_async_handler_is_registered_on_execute_async_should_surface_the_lookup_exception_and_dispose_the_scope_once()
         {
             // Arrange
@@ -41,7 +40,7 @@ namespace Paramore.Darker.Core.Tests
             scope.DisposeCount.ShouldBe(0);
         }
 
-        [Fact]
+        [Test]
         public async Task When_no_stream_handler_is_registered_on_execute_stream_should_surface_the_lookup_exception_and_dispose_the_scope_once()
         {
             // Arrange

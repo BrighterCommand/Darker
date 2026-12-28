@@ -3,13 +3,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Paramore.Darker;
 using Paramore.Darker.Validation.FluentValidation.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Validation.FluentValidation.Tests;
 
 public class FluentValidationQueryValidatorDecoratorValidQueryTests
 {
-    [Fact]
+    [Test]
     public void When_fluent_validator_passes_should_call_next()
     {
         // Arrange — build a real ServiceProvider with a passing validator for FvTestQuery

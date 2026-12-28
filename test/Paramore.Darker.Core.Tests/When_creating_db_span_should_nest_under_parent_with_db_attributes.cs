@@ -2,14 +2,13 @@ using System.Diagnostics;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
-    [Collection("DarkerActivitySource")]
+    [NotInParallel]
     public class When_creating_db_span_should_nest_under_parent_with_db_attributes
     {
-        [Fact]
+        [Test]
         public void Should_nest_db_span_under_parent_query_span_with_client_kind()
         {
             // Arrange
@@ -42,7 +41,7 @@ namespace Paramore.Darker.Core.Tests
             }
         }
 
-        [Fact]
+        [Test]
         public void Should_set_display_name_with_table_when_table_is_provided()
         {
             // Arrange
@@ -71,7 +70,7 @@ namespace Paramore.Darker.Core.Tests
             }
         }
 
-        [Fact]
+        [Test]
         public void Should_set_display_name_without_table_when_table_is_null()
         {
             // Arrange
@@ -100,7 +99,7 @@ namespace Paramore.Darker.Core.Tests
             }
         }
 
-        [Fact]
+        [Test]
         public void Should_tag_db_attributes_when_database_information_option_is_set()
         {
             // Arrange
@@ -132,7 +131,7 @@ namespace Paramore.Darker.Core.Tests
             }
         }
 
-        [Fact]
+        [Test]
         public void Should_return_null_when_no_listener_is_registered()
         {
             // Arrange — no ActivityListener registered; zero-overhead no-listener path

@@ -4,15 +4,14 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
     public class PipelineFailureDisposalTests
     {
-        [Theory]
-        [InlineData(ServiceLifetime.Transient)]
-        [InlineData(ServiceLifetime.Scoped)]
+        [Test]
+        [Arguments(ServiceLifetime.Transient)]
+        [Arguments(ServiceLifetime.Scoped)]
         public void When_handler_throws_should_still_dispose_the_per_query_dependency(ServiceLifetime lifetime)
         {
             // Arrange — a handler that records its per-query dependency then throws
@@ -29,9 +28,9 @@ namespace Paramore.Darker.Extensions.Tests
             query.HandlerDependency.IsDisposed.ShouldBeTrue();
         }
 
-        [Theory]
-        [InlineData(ServiceLifetime.Transient)]
-        [InlineData(ServiceLifetime.Scoped)]
+        [Test]
+        [Arguments(ServiceLifetime.Transient)]
+        [Arguments(ServiceLifetime.Scoped)]
         public async Task When_async_handler_throws_should_still_dispose_the_per_query_dependency(ServiceLifetime lifetime)
         {
             // Arrange — an async handler that records its per-query dependency then throws
@@ -48,9 +47,9 @@ namespace Paramore.Darker.Extensions.Tests
             query.HandlerDependency.IsDisposed.ShouldBeTrue();
         }
 
-        [Theory]
-        [InlineData(ServiceLifetime.Transient)]
-        [InlineData(ServiceLifetime.Scoped)]
+        [Test]
+        [Arguments(ServiceLifetime.Transient)]
+        [Arguments(ServiceLifetime.Scoped)]
         public async Task When_async_handler_is_cancelled_should_still_dispose_the_per_query_dependency(ServiceLifetime lifetime)
         {
             // Arrange — an async handler that records its per-query dependency then observes cancellation

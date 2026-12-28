@@ -5,14 +5,13 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Logging;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.Logging
 {
-    [Collection("DarkerHostBootstrap")]
+    [NotInParallel]
     public class LoggingProviderThrowsDuringTeardownTests
     {
-        [Fact]
+        [Test]
         public void When_the_logging_provider_throws_while_teardown_logs_a_lifetime_fault_should_still_return_the_result()
         {
             // Arrange — a Scoped service whose Dispose throws, and a logging provider that throws at Error
@@ -41,7 +40,7 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             }
         }
 
-        [Fact]
+        [Test]
         public void When_the_logging_provider_throws_while_teardown_logs_a_release_fault_should_still_return_the_result()
         {
             // Arrange — a handler whose Dispose throws, and a logger factory that throws at Error

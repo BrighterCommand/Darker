@@ -7,14 +7,13 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Logging;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.Logging
 {
-    [Collection("DarkerHostBootstrap")]
+    [NotInParallel]
     public class LoggingProviderThrowsDuringAsyncTeardownTests
     {
-        [Fact]
+        [Test]
         public async Task When_the_logging_provider_throws_while_async_teardown_logs_a_lifetime_fault_on_execute_async_should_still_return_the_result()
         {
             // Arrange — a Scoped service whose DisposeAsync faults, and a logging provider that throws at Error
@@ -38,7 +37,7 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             }
         }
 
-        [Fact]
+        [Test]
         public async Task When_the_logging_provider_throws_while_async_teardown_logs_a_lifetime_fault_on_execute_stream_should_still_yield_every_item()
         {
             // Arrange — a Scoped service whose DisposeAsync faults, and a logging provider that throws at Error
@@ -65,7 +64,7 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             }
         }
 
-        [Fact]
+        [Test]
         public async Task When_the_logging_provider_throws_while_async_teardown_logs_a_release_fault_on_execute_async_should_still_return_the_result()
         {
             // Arrange — a handler whose DisposeAsync faults, and a logger factory that throws at Error
@@ -91,7 +90,7 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             }
         }
 
-        [Fact]
+        [Test]
         public async Task When_the_logging_provider_throws_while_async_teardown_logs_a_release_fault_on_execute_stream_should_still_yield_every_item()
         {
             // Arrange — a handler whose DisposeAsync faults, and a logger factory that throws at Error

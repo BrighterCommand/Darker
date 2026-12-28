@@ -1,6 +1,6 @@
 // End-to-end verification harness for Paramore.Darker (ADR 0027).
 //
-// This is a plain console application (not an xunit host) that references only
+// This is a plain console application (not a test-framework host) that references only
 // the product libraries and Microsoft.Extensions.Hosting - no ASP.NET Core.
 //
 // Contract: scenarios run in order; the process stops at the first scenario that

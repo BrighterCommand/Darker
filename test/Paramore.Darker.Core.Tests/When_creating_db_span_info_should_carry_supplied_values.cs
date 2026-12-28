@@ -1,13 +1,12 @@
 using System.Collections.Generic;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class When_creating_db_span_info_should_carry_supplied_values
     {
-        [Fact]
+        [Test]
         public void Should_expose_required_positional_properties()
         {
             // Arrange
@@ -26,7 +25,7 @@ namespace Paramore.Darker.Core.Tests
             info.DbTable.ShouldBe("order");
         }
 
-        [Fact]
+        [Test]
         public void Should_default_optional_members_to_null()
         {
             // Arrange / Act
@@ -40,7 +39,7 @@ namespace Paramore.Darker.Core.Tests
             info.DbAttributes.ShouldBeNull();
         }
 
-        [Fact]
+        [Test]
         public void Should_allow_optional_members_to_be_set_via_init()
         {
             // Arrange

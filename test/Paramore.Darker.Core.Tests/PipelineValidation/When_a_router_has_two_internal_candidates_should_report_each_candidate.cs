@@ -3,7 +3,6 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -11,7 +10,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
     {
         private static readonly ValidationRuleId HandlerPublic = new("HandlerPublic");
 
-        [Fact]
+        [Test]
         public void When_a_router_has_two_internal_candidates_should_report_each_candidate()
         {
             // Arrange — a router with two internal candidates, A (new) then B (legacy)

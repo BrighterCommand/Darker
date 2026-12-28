@@ -29,7 +29,6 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Caching.Tests.TestDoubles;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Caching.Tests;
 
@@ -41,7 +40,7 @@ namespace Paramore.Darker.Caching.Tests;
 /// </summary>
 public class TagBasedEvictionTests
 {
-    [Fact]
+    [Test]
     public async Task When_tag_supplied_in_bag_should_apply_and_allow_remove_by_tag()
     {
         // Arrange — real ServiceProvider with the full Darker DI pipeline and a named tag.

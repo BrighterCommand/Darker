@@ -2,13 +2,12 @@ using Paramore.Darker.Builder;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Policies;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class When_DefaultResiliencePipelines_called_should_register_resolvable_default_pipelines
     {
-        [Fact]
+        [Test]
         public void Default_pipelines_should_be_resolvable_and_executable_under_their_well_known_keys()
         {
             // Arrange

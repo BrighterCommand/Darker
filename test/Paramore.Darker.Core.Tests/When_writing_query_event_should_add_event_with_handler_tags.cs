@@ -3,14 +3,13 @@ using System.Linq;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
-    [Collection("DarkerActivitySource")]
+    [NotInParallel]
     public class When_writing_query_event_should_add_event_with_handler_tags
     {
-        [Fact]
+        [Test]
         public void Should_add_event_with_async_handler_tags_when_isAsync_is_true_and_isSink_is_true()
         {
             // Arrange
@@ -47,7 +46,7 @@ namespace Paramore.Darker.Core.Tests
             }
         }
 
-        [Fact]
+        [Test]
         public void Should_emit_sync_handlertype_when_isAsync_is_false_and_isSink_is_false()
         {
             // Arrange
@@ -80,7 +79,7 @@ namespace Paramore.Darker.Core.Tests
             }
         }
 
-        [Fact]
+        [Test]
         public void Should_be_no_op_when_span_is_null()
         {
             // Arrange / Act / Assert — null span must not throw

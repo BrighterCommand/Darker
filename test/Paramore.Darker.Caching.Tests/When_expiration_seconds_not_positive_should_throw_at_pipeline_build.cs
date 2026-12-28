@@ -28,7 +28,6 @@ using Paramore.Darker.Caching.Tests.TestDoubles;
 using Paramore.Darker.Exceptions;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Caching.Tests;
 
@@ -42,7 +41,7 @@ namespace Paramore.Darker.Caching.Tests;
 /// </summary>
 public class NonPositiveExpirationSecondsBuildTests
 {
-    [Fact]
+    [Test]
     public async Task When_expiration_seconds_not_positive_should_throw_at_pipeline_build()
     {
         // Arrange — a real QueryProcessor with handlers for both zero and negative expiry values.

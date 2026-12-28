@@ -8,13 +8,12 @@ using Paramore.Darker.Policies;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Polly.Registry;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
     public class When_AddDefaultPolicies_called_should_register_policy_registry
     {
-        [Fact]
+        [Test]
         public void AddDefaultPolicies_should_register_IPolicyRegistry_in_DI()
         {
             // Arrange
@@ -36,7 +35,7 @@ namespace Paramore.Darker.Extensions.Tests
             policyRegistry.ContainsKey(Constants.CircuitBreakerPolicyName).ShouldBeTrue();
         }
 
-        [Fact]
+        [Test]
         public async Task AddDefaultPolicies_should_flow_policies_into_async_query_execution()
         {
             // Arrange

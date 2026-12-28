@@ -25,13 +25,12 @@ using System;
 using System.Linq;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Specifications;
 
 public class PredicateThrowsRuleIdTests
 {
-    [Fact]
+    [Test]
     public void When_predicate_throws_should_report_evaluation_failed_rule_id()
     {
         // Arrange
@@ -53,7 +52,7 @@ public class PredicateThrowsRuleIdTests
         error.Message.ShouldContain("boom");
     }
 
-    [Fact]
+    [Test]
     public void When_error_built_with_positional_members_only_should_have_no_rule_id()
     {
         // Arrange / Act

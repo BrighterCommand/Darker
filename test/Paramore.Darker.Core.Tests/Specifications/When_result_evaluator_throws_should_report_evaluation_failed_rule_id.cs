@@ -26,13 +26,12 @@ using System.Collections.Generic;
 using System.Linq;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Specifications;
 
 public class ResultEvaluatorThrowsRuleIdTests
 {
-    [Fact]
+    [Test]
     public void When_result_evaluator_throws_should_report_evaluation_failed_rule_id()
     {
         // Arrange

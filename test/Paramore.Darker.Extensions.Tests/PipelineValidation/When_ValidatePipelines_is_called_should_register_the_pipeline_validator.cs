@@ -6,13 +6,12 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.PipelineValidation;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class PipelineValidationOptInTests
     {
-        [Fact]
+        [Test]
         public void When_ValidatePipelines_is_called_should_register_the_pipeline_validator()
         {
             // Arrange — the opt-in call on the builder AddDarker returns
@@ -28,7 +27,7 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
             pipelineValidators.Count().ShouldBe(1);
         }
 
-        [Fact]
+        [Test]
         public void When_ValidatePipelines_is_not_called_should_register_no_validator_and_no_hosted_service()
         {
             // Arrange

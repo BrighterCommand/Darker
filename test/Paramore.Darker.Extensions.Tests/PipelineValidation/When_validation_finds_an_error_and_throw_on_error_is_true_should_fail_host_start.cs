@@ -5,13 +5,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class HostStartThrowOnErrorTests
     {
-        [Fact]
+        [Test]
         public async Task When_validation_finds_an_error_and_throw_on_error_is_true_should_fail_host_start()
         {
             // Arrange — an unregistered decorator and a duplicate step, validation left at throwOnError = true
@@ -27,7 +26,7 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
             var host = builder.Build();
 
             // Act — start the host
-            var exception = await Should.ThrowAsync<PipelineValidationException>(() => host.StartAsync(TestContext.Current.CancellationToken));
+            var exception = await Should.ThrowAsync<PipelineValidationException>(() => host.StartAsync(TestContext.Current!.Execution.CancellationToken));
 
             // Assert — the message lists both findings
             exception.Message.ShouldContain("DecoratorResolvable");

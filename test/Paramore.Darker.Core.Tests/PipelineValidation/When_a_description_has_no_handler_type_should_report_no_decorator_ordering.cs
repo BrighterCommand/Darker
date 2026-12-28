@@ -1,9 +1,9 @@
+using System;
 using System.Linq;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -12,7 +12,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
         private static readonly ValidationRuleId DecoratorOrdering = new("DecoratorOrdering");
         private static readonly ValidationRuleId RuleEvaluationFailed = new("RuleEvaluationFailed");
 
-        [Fact]
+        [Test]
         public void When_a_description_has_no_handler_type_should_report_no_decorator_ordering()
         {
             // Arrange — registrations with a null handler type on both the sync and async registries
@@ -27,7 +27,15 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
 
             // Act
             PipelineValidationResult? validation = null;
-            var thrown = Record.Exception(() => validation = pipelineValidator.Validate());
+            Exception? thrown = null;
+            try
+            {
+                validation = pipelineValidator.Validate();
+            }
+            catch (Exception e)
+            {
+                thrown = e;
+            }
 
             // Assert — validation does not throw, and there are no steps to order
             thrown.ShouldBeNull();

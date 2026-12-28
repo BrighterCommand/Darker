@@ -17,11 +17,10 @@ using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
-    [Collection("DarkerActivitySource")]
+    [NotInParallel]
     public class When_stream_consumer_breaks_early_should_release_pipeline_and_end_span_once
     {
         private static ActivityListener CreateListener(List<Activity> completed)
@@ -37,7 +36,7 @@ namespace Paramore.Darker.Core.Tests
             return listener;
         }
 
-        [Fact]
+        [Test]
         public async Task When_stream_consumer_breaks_early_should_release_handler_and_end_span_exactly_once()
         {
             // Arrange — recording factory tracks which handlers were released

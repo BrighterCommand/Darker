@@ -2,7 +2,6 @@ using System;
 using Paramore.Darker.Exceptions;
 using Paramore.Darker.Core.Tests.Exported;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
@@ -10,7 +9,7 @@ namespace Paramore.Darker.Core.Tests
     {
         public class WhenRegisteringUsingTypes
         {
-            [Fact]
+            [Test]
             public void ReturnsRegisteredHandler()
             {
                 // Arrange
@@ -25,7 +24,7 @@ namespace Paramore.Darker.Core.Tests
                 handlerType.ShouldBe(typeof(IQueryHandler<TestQueryA, Guid>));
             }
 
-            [Fact]
+            [Test]
             public void ReturnsNullForNotRegisteredHandler()
             {
                 // Arrange
@@ -39,7 +38,7 @@ namespace Paramore.Darker.Core.Tests
                 handlerType.ShouldBeNull();
             }
 
-            [Fact]
+            [Test]
             public void ThrowsConfigurationExceptionWhenAddingADuplicatedRegistration()
             {
                 // Arrange
@@ -47,7 +46,7 @@ namespace Paramore.Darker.Core.Tests
                 handlerRegistry.Register<TestQueryA, Guid, IQueryHandler<TestQueryA, Guid>>();
 
                 // Act
-                var exception = Assert.Throws<ConfigurationException>(() => handlerRegistry.Register(
+                var exception = Assert.ThrowsExactly<ConfigurationException>(() => handlerRegistry.Register(
                     typeof(TestQueryA), typeof(Guid), typeof(IQueryHandler<TestQueryA, Guid>)));
 
                 // Assert
@@ -58,14 +57,14 @@ namespace Paramore.Darker.Core.Tests
             }
 
 #if !NET452
-            [Fact]
+            [Test]
             public void ThrowsConfigurationExceptionWhenResultTypeDoesnotMatch()
             {
                 // Arrange
                 var handlerRegistry = new QueryHandlerRegistry();
 
                 // Act
-                var exception = Assert.Throws<ConfigurationException>(() => handlerRegistry.Register(
+                var exception = Assert.ThrowsExactly<ConfigurationException>(() => handlerRegistry.Register(
                     typeof(TestQueryA), typeof(string), typeof(IQueryHandler<TestQueryA, Guid>)));
 
                 // Assert
@@ -76,7 +75,7 @@ namespace Paramore.Darker.Core.Tests
 
         public class WhenRegisteringUsingGenerics
         {
-            [Fact]
+            [Test]
             public void ReturnsRegisteredHandler()
             {
                 // Arrange
@@ -90,7 +89,7 @@ namespace Paramore.Darker.Core.Tests
                 handlerType.ShouldBe(typeof(IQueryHandler<TestQueryA, Guid>));
             }
 
-            [Fact]
+            [Test]
             public void ReturnsNullForNotRegisteredHandler()
             {
                 // Arrange
@@ -104,7 +103,7 @@ namespace Paramore.Darker.Core.Tests
                 handlerType.ShouldBeNull();
             }
 
-            [Fact]
+            [Test]
             public void ThrowsConfigurationExceptionWhenAddingADuplicatedRegistration()
             {
                 // Arrange
@@ -112,7 +111,7 @@ namespace Paramore.Darker.Core.Tests
                 handlerRegistry.Register<TestQueryA, Guid, IQueryHandler<TestQueryA, Guid>>();
 
                 // Act
-                var exception = Assert.Throws<ConfigurationException>(() => handlerRegistry.Register<TestQueryA, Guid, IQueryHandler<TestQueryA, Guid>>());
+                var exception = Assert.ThrowsExactly<ConfigurationException>(() => handlerRegistry.Register<TestQueryA, Guid, IQueryHandler<TestQueryA, Guid>>());
 
                 // Assert
                 exception.Message.ShouldBe($"Registry already contains an entry for {typeof(TestQueryA).Name}");
@@ -124,7 +123,7 @@ namespace Paramore.Darker.Core.Tests
 
         public class WhenRegisteringFromAssemblies
         {
-            [Fact]
+            [Test]
             public void FindsAndRegistersAllHandlersInSingleAssembly()
             {
                 // Arrange

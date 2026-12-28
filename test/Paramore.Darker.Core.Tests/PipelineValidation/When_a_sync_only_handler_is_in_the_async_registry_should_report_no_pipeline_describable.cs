@@ -5,7 +5,6 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -14,7 +13,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
         private static readonly ValidationRuleId PipelineDescribable = new("PipelineDescribable");
         private static readonly ValidationRuleId HandlerMatchesPath = new("HandlerMatchesPath");
 
-        [Fact]
+        [Test]
         public void When_a_sync_only_handler_is_in_the_async_registry_should_report_no_pipeline_describable()
         {
             // Arrange — a sync-only handler registered on the async registry: the path method is absent, not unreadable

@@ -4,7 +4,6 @@ using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Policies.Attributes;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -12,7 +11,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
     {
         private static readonly ValidationRuleId DuplicateStep = new("DuplicateStep");
 
-        [Fact]
+        [Test]
         public void When_two_decorator_attributes_share_a_step_should_report_duplicate_step_on_the_sync_path()
         {
             // Arrange — a sync handler with two attributes at Step 2
@@ -32,7 +31,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             finding.Message.ShouldContain(nameof(SecondPassThroughAttribute));
         }
 
-        [Fact]
+        [Test]
         public void When_two_decorator_attributes_share_a_step_should_report_duplicate_step_on_the_async_path()
         {
             // Arrange — an async handler with two attributes at Step 2
@@ -52,7 +51,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             finding.Message.ShouldContain(nameof(FallbackPolicyAttributeAsync));
         }
 
-        [Fact]
+        [Test]
         public void When_two_decorator_attributes_share_a_step_should_report_duplicate_step_on_the_stream_path()
         {
             // Arrange — a stream handler with two attributes at Step 2
@@ -72,7 +71,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             finding.Message.ShouldContain(nameof(StreamStepEventAttribute));
         }
 
-        [Fact]
+        [Test]
         public void When_two_decorator_attributes_share_a_step_should_report_duplicate_step_but_not_for_distinct_steps()
         {
             // Arrange — a sync handler whose attributes sit at Steps 1, 2 and 3

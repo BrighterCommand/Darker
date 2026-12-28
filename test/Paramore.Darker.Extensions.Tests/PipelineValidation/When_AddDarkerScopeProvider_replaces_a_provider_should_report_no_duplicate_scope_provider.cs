@@ -4,13 +4,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class AddDarkerScopeProviderReplacesTests
     {
-        [Fact]
+        [Test]
         public void When_AddDarkerScopeProvider_replaces_a_provider_should_report_no_duplicate_scope_provider()
         {
             // Arrange — a provider registered through the Darker API, then replaced by a different type through the same API

@@ -8,11 +8,11 @@ using Paramore.Darker.Core.Tests.Logging;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
-    [Collection("DarkerActivitySource")]
+    [ClassDataSource<LoggerCaptureFixture>(Shared = SharedType.PerAssembly)]
+    [NotInParallel]
     public class StreamWithCancellationTracingTests
     {
         private readonly LoggerCaptureFixture _logs;
@@ -22,7 +22,7 @@ namespace Paramore.Darker.Core.Tests
             _logs = logs;
         }
 
-        [Fact]
+        [Test]
         public async Task When_a_stream_is_cancelled_only_through_WithCancellation_should_end_the_span_unset_with_a_cancelled_event_and_no_log()
         {
             // Arrange — MultiItemStreamHandler checks ThrowIfCancellationRequested before each item

@@ -5,13 +5,12 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
     public class AmbientScopeAdoptedOnAsyncPathsTests
     {
-        [Fact]
+        [Test]
         public async Task When_executing_an_async_query_should_resolve_the_ambient_instance_and_leave_the_ambient_scope_alone()
         {
             // Arrange
@@ -22,14 +21,14 @@ namespace Paramore.Darker.Extensions.Tests
             using var _ = AsyncLocalScopeProvider.Use(ambient);
 
             // Act
-            var result = await queryProcessor.ExecuteAsync(new TrackedQuery(), cancellationToken: TestContext.Current.CancellationToken);
+            var result = await queryProcessor.ExecuteAsync(new TrackedQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken);
 
             // Assert
             ReferenceEquals(result.HandlerDependency, ambientDependency).ShouldBeTrue();
             AssertAmbientScopeLeftAlone(ambient, ambientDependency);
         }
 
-        [Fact]
+        [Test]
         public async Task When_executing_a_stream_query_should_resolve_the_ambient_instance_and_leave_the_ambient_scope_alone()
         {
             // Arrange
@@ -42,7 +41,7 @@ namespace Paramore.Darker.Extensions.Tests
             query.Release();
 
             // Act
-            await foreach (var __ in queryProcessor.ExecuteStream(query, cancellationToken: TestContext.Current.CancellationToken)) { }
+            await foreach (var __ in queryProcessor.ExecuteStream(query, cancellationToken: TestContext.Current!.Execution.CancellationToken)) { }
 
             // Assert
             ReferenceEquals(query.HandlerDependency, ambientDependency).ShouldBeTrue();

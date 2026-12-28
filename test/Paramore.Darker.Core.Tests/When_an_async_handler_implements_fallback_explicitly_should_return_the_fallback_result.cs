@@ -3,13 +3,12 @@ using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Policies.Handlers;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class ExplicitFallbackAsyncTests
     {
-        [Fact]
+        [Test]
         public async Task When_an_async_handler_implements_fallback_explicitly_should_return_the_fallback_result()
         {
             // Arrange — ExecuteAsync throws under [FallbackPolicyAttributeAsync]; IQueryHandlerAsync<,>.FallbackAsync is implemented explicitly
@@ -26,7 +25,7 @@ namespace Paramore.Darker.Core.Tests
             var queryId = Guid.NewGuid();
 
             // Act
-            var result = await queryProcessor.ExecuteAsync(new AsyncTestQuery(queryId), cancellationToken: TestContext.Current.CancellationToken);
+            var result = await queryProcessor.ExecuteAsync(new AsyncTestQuery(queryId), cancellationToken: TestContext.Current!.Execution.CancellationToken);
 
             // Assert — only the explicit FallbackAsync returns the query's id
             result.Value.ShouldBe(queryId);

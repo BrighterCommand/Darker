@@ -3,13 +3,12 @@ using System.Threading.Tasks;
 using Paramore.Darker.Policies.Handlers;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class AsyncPipelineTests
     {
-        [Fact]
+        [Test]
         public async Task When_async_query_executed_should_resolve_from_async_registry_and_build_async_decorator_chain()
         {
             // Arrange

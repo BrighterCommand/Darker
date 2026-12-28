@@ -4,13 +4,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class EqualWidthConstructorTests
     {
-        [Fact]
+        [Test]
         public void When_a_handler_has_two_equal_width_constructors_should_report_nothing()
         {
             // Arrange/Act — validate each handler (declared in opposite orders) under a Singleton HandlerLifetime

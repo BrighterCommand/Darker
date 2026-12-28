@@ -29,7 +29,6 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Caching.Tests.TestDoubles;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Caching.Tests;
 
@@ -41,7 +40,7 @@ namespace Paramore.Darker.Caching.Tests;
 /// </summary>
 public class NoTagSupportCachingTests
 {
-    [Fact]
+    [Test]
     public async Task When_cache_impl_lacks_tag_support_should_still_cache_query()
     {
         // Arrange — real ServiceProvider with the full Darker DI pipeline and a

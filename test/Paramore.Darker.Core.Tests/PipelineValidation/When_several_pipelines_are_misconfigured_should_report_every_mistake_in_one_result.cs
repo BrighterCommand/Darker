@@ -5,7 +5,6 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -16,7 +15,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
         private static readonly ValidationRuleId DecoratorAttributeKind = new("DecoratorAttributeKind");
         private static readonly ValidationRuleId DuplicateStep = new("DuplicateStep");
 
-        [Fact]
+        [Test]
         public void When_several_pipelines_are_misconfigured_should_report_every_mistake_in_one_result()
         {
             // Arrange — a null handler, a sync-only handler and a wrong-kind attribute on the async registry,

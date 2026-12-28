@@ -1,12 +1,11 @@
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class When_reading_metric_semantic_conventions_should_expose_meter_and_metric_names
     {
-        [Fact]
+        [Test]
         public void Should_expose_meter_and_metric_names()
         {
             // Arrange — nothing to arrange; constants and sets are static and stateless

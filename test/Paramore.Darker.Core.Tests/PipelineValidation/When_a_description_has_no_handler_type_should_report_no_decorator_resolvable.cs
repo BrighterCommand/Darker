@@ -1,9 +1,9 @@
+using System;
 using System.Linq;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -12,7 +12,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
         private static readonly ValidationRuleId DecoratorResolvable = new("DecoratorResolvable");
         private static readonly ValidationRuleId RuleEvaluationFailed = new("RuleEvaluationFailed");
 
-        [Fact]
+        [Test]
         public void When_a_description_has_no_handler_type_should_report_no_decorator_resolvable()
         {
             // Arrange — a registration with a null handler type and a probe that answers false to everything
@@ -23,7 +23,15 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
 
             // Act
             PipelineValidationResult? validation = null;
-            var thrown = Record.Exception(() => validation = pipelineValidator.Validate());
+            Exception? thrown = null;
+            try
+            {
+                validation = pipelineValidator.Validate();
+            }
+            catch (Exception e)
+            {
+                thrown = e;
+            }
 
             // Assert — validation does not throw, and there are no decorator steps to report on
             thrown.ShouldBeNull();

@@ -8,7 +8,6 @@ using Polly;
 using Polly.Registry;
 using Polly.Retry;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
@@ -27,7 +26,7 @@ namespace Paramore.Darker.Extensions.Tests
             return registry;
         }
 
-        [Fact]
+        [Test]
         public void AddResiliencePipelines_with_null_registry_should_throw_ArgumentNullException()
         {
             // Arrange
@@ -40,7 +39,7 @@ namespace Paramore.Darker.Extensions.Tests
             Should.Throw<ArgumentNullException>(() => builder.AddResiliencePipelines(null!));
         }
 
-        [Fact]
+        [Test]
         public void AddResiliencePipelines_should_register_the_registry_as_the_provider_service()
         {
             // Arrange
@@ -61,7 +60,7 @@ namespace Paramore.Darker.Extensions.Tests
             resolved.ShouldBeSameAs(registry);
         }
 
-        [Fact]
+        [Test]
         public void AddResiliencePipelines_should_flow_provider_into_query_execution()
         {
             // Arrange — a decorated handler that fails transiently, plus a retry pipeline

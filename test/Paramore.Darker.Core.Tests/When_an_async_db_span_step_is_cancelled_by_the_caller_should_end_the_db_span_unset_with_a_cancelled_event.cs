@@ -8,14 +8,13 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Observability;
 using Paramore.Darker.Observability.Handlers;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
-    [Collection("DarkerActivitySource")]
+    [NotInParallel]
     public class QueryDbSpanCallerCancellationAsyncTests
     {
-        [Fact]
+        [Test]
         public async Task When_an_async_db_span_step_is_cancelled_by_the_caller_should_end_the_db_span_unset_with_a_cancelled_event()
         {
             // Arrange — the work inside [QueryDbSpanAttributeAsync] observes its token, and the caller's token is already cancelled

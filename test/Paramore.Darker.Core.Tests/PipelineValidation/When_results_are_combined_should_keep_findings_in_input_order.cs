@@ -1,7 +1,6 @@
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -10,7 +9,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
         private static ValidationError Error(string message) => new(ValidationSeverity.Error, "source", message);
         private static ValidationError Warning(string message) => new(ValidationSeverity.Warning, "source", message);
 
-        [Fact]
+        [Test]
         public void When_results_are_combined_should_keep_findings_in_input_order()
         {
             // Arrange
@@ -25,7 +24,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             combined.Warnings.ShouldBe([first.Warnings[0], second.Warnings[0], second.Warnings[1]]);
         }
 
-        [Fact]
+        [Test]
         public void When_any_combined_result_has_an_error_should_not_be_valid()
         {
             // Arrange

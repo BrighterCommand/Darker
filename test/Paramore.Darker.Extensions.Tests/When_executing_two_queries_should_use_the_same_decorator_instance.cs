@@ -5,13 +5,12 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
     public class SingletonHandlerLifetimeDecoratorReuseTests
     {
-        [Fact]
+        [Test]
         public void When_executing_two_queries_should_use_the_same_decorator_instance()
         {
             // Arrange — a Singleton handler lifetime keeps decorators Singleton (a known limit, out of scope for spec 015)

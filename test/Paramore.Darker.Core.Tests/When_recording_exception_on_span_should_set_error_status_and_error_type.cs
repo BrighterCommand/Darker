@@ -4,14 +4,13 @@ using System.Linq;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
-    [Collection("DarkerActivitySource")]
+    [NotInParallel]
     public class When_recording_exception_on_span_should_set_error_status_and_error_type
     {
-        [Fact]
+        [Test]
         public void Should_set_error_status_record_exception_event_and_tag_error_type()
         {
             // Arrange
@@ -50,7 +49,7 @@ namespace Paramore.Darker.Core.Tests
             }
         }
 
-        [Fact]
+        [Test]
         public void Should_be_no_op_when_span_is_null()
         {
             // Arrange

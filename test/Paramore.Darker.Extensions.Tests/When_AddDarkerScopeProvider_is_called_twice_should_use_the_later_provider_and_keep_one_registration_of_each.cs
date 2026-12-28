@@ -5,13 +5,12 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
     public class ScopeProviderRegisteredTwiceTests
     {
-        [Fact]
+        [Test]
         public void When_AddDarkerScopeProvider_is_called_twice_should_use_the_later_provider_and_keep_one_registration_of_each()
         {
             // Arrange — the first provider would throw if it were ever asked; the later one offers the ambient scope

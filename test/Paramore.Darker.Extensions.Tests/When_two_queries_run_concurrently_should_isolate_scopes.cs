@@ -3,7 +3,6 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
@@ -11,7 +10,7 @@ namespace Paramore.Darker.Extensions.Tests
     {
         private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
-        [Fact]
+        [Test]
         public void When_two_queries_run_concurrently_should_use_isolated_scopes_and_not_dispose_each_others_dependencies()
         {
             // Arrange — Scoped handler + Scoped dependency, one shared Singleton processor
@@ -43,7 +42,7 @@ namespace Paramore.Darker.Extensions.Tests
             taskB.Wait(Timeout).ShouldBeTrue();
         }
 
-        [Fact]
+        [Test]
         public async Task When_two_queries_run_concurrently_should_use_isolated_scopes_and_not_dispose_each_others_dependencies_async()
         {
             // Arrange — Scoped handler + Scoped dependency, one shared Singleton processor

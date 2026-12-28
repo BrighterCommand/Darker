@@ -7,13 +7,12 @@ using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class OrderingTableExtensibilityTests
     {
-        [Fact]
+        [Test]
         public void When_a_package_adds_an_ordering_rule_should_accumulate_it_beside_the_default_table()
         {
             // Arrange — a custom rule contributed with AddSingleton, and a handler that violates it and Retry/Fallback

@@ -5,13 +5,12 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
     public class AffinityIsAlwaysNewTests
     {
-        [Fact]
+        [Test]
         public void When_a_throwing_scope_provider_is_registered_should_run_the_query_with_an_owned_scope()
         {
             // Arrange
@@ -29,7 +28,7 @@ namespace Paramore.Darker.Extensions.Tests
             scopeProvider.CallCount.ShouldBe(0);
         }
 
-        [Fact]
+        [Test]
         public async Task When_a_throwing_scope_provider_is_registered_should_run_the_async_query_with_an_owned_scope()
         {
             // Arrange

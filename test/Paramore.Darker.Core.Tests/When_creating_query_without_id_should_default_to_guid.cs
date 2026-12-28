@@ -2,13 +2,12 @@ using System;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class When_creating_query_without_id_should_default_to_guid
     {
-        [Fact]
+        [Test]
         public void Should_have_non_empty_guid_id_when_constructed_with_parameterless_ctor()
         {
             // Arrange
@@ -23,7 +22,7 @@ namespace Paramore.Darker.Core.Tests
             Guid.TryParse(id, out _).ShouldBeTrue();
         }
 
-        [Fact]
+        [Test]
         public void Should_have_unique_id_per_instance()
         {
             // Arrange
@@ -38,7 +37,7 @@ namespace Paramore.Darker.Core.Tests
             id1.ShouldNotBe(id2);
         }
 
-        [Fact]
+        [Test]
         public void Should_be_assignable_to_IQuery()
         {
             // Arrange

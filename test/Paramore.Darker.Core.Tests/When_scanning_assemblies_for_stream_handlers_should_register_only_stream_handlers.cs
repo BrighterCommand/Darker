@@ -1,12 +1,11 @@
 using Paramore.Darker.Core.Tests.Exported;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class When_scanning_assemblies_for_stream_handlers_should_register_only_stream_handlers
     {
-        [Fact]
+        [Test]
         public void When_scanning_assembly_should_register_public_stream_handler_implementations()
         {
             // Arrange
@@ -20,7 +19,7 @@ namespace Paramore.Darker.Core.Tests
             registry.Get(typeof(ExportedStreamQuery), null!, null!).ShouldBe(typeof(ExportedStreamQueryHandler));
         }
 
-        [Fact]
+        [Test]
         public void When_scanning_assembly_should_not_register_async_query_handlers()
         {
             // Arrange
@@ -33,7 +32,7 @@ namespace Paramore.Darker.Core.Tests
             registry.Get(typeof(TestQueryA), null!, null!).ShouldBeNull();
         }
 
-        [Fact]
+        [Test]
         public void When_scanning_assembly_should_not_register_sync_query_handlers()
         {
             // Arrange

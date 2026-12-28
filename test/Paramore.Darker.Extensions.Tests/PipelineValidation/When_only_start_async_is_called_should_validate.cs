@@ -6,13 +6,12 @@ using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class StartAsyncOnlyValidationTests
     {
-        [Fact]
+        [Test]
         public async Task When_only_start_async_is_called_should_validate()
         {
             // Arrange — a counting validator beside ValidatePipelines, and a host that never calls StartingAsync
@@ -26,13 +25,13 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 
             // Act — call only StartAsync, once, on each hosted service
             foreach (var hosted in provider.GetServices<IHostedService>())
-                await hosted.StartAsync(TestContext.Current.CancellationToken);
+                await hosted.StartAsync(TestContext.Current!.Execution.CancellationToken);
 
             // Assert — validation ran exactly once
             counting.Count.ShouldBe(1);
         }
 
-        [Fact]
+        [Test]
         public async Task When_only_start_async_is_called_and_validation_finds_an_error_should_throw()
         {
             // Arrange — throwOnError true and a validator that returns an error
@@ -51,7 +50,7 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
             var exception = await Should.ThrowAsync<PipelineValidationException>(async () =>
             {
                 foreach (var hosted in provider.GetServices<IHostedService>())
-                    await hosted.StartAsync(TestContext.Current.CancellationToken);
+                    await hosted.StartAsync(TestContext.Current!.Execution.CancellationToken);
             });
 
             // Assert — the message lists the finding

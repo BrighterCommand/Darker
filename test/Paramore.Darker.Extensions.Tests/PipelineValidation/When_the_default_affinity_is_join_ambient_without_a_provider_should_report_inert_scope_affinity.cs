@@ -3,13 +3,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class InertScopeAffinityMissingProviderTests
     {
-        [Fact]
+        [Test]
         public void When_the_default_affinity_is_join_ambient_without_a_provider_should_report_inert_scope_affinity()
         {
             // Arrange — JoinAmbient as the option default, Scoped handlers, and no IAmAScopeProvider registered

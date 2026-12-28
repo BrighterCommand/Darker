@@ -4,14 +4,13 @@ using Paramore.Darker.Builder;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Logging;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.Logging
 {
-    [Collection("DarkerHostBootstrap")]
+    [NotInParallel]
     public class DebugLoggingFaultTeardownTests
     {
-        [Fact]
+        [Test]
         public void When_the_logging_provider_throws_on_the_debug_message_that_starts_teardown_should_still_return_the_result()
         {
             // Arrange — Debug is enabled, and the logging provider starts throwing at Debug once the handler has run
@@ -41,7 +40,7 @@ namespace Paramore.Darker.Extensions.Tests.Logging
             }
         }
 
-        [Fact]
+        [Test]
         public async Task When_the_logging_provider_throws_on_the_debug_message_that_starts_async_teardown_should_still_return_the_result()
         {
             // Arrange — Debug is enabled, and the logging provider starts throwing at Debug once the handler has run
@@ -65,7 +64,7 @@ namespace Paramore.Darker.Extensions.Tests.Logging
                 // Assigned by the lambda below; Should.NotThrow has run it before the result is read with !.
                 DebugLogFaultResult<DebugLogFaultAsyncTag>? result = null;
                 await Should.NotThrowAsync(async () =>
-                    result = await queryProcessor.ExecuteAsync(new DebugLogFaultQuery<DebugLogFaultAsyncTag>(), cancellationToken: TestContext.Current.CancellationToken));
+                    result = await queryProcessor.ExecuteAsync(new DebugLogFaultQuery<DebugLogFaultAsyncTag>(), cancellationToken: TestContext.Current!.Execution.CancellationToken));
 
                 // Assert
                 result!.Value.ShouldBe(DebugLogFaultAsyncQueryHandler.RESULT);

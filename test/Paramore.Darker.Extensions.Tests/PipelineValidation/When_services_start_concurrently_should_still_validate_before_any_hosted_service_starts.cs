@@ -6,13 +6,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class ConcurrentHostStartValidationTests
     {
-        [Fact]
+        [Test]
         public async Task When_services_start_concurrently_should_still_validate_before_any_hosted_service_starts()
         {
             // Arrange — concurrent start, and a gated service registered BEFORE ValidatePipelines
@@ -28,10 +27,10 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
             var host = builder.Build();
 
             // Act — start the host without awaiting it, and wait for the gated service to be entered
-            var start = host.StartAsync(TestContext.Current.CancellationToken);
+            var start = host.StartAsync(TestContext.Current!.Execution.CancellationToken);
             try
             {
-                await gated.Entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+                await gated.Entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current!.Execution.CancellationToken);
 
                 // Assert — validation was recorded before the gated service's StartAsync was entered
                 gated.ValidationRecordedBeforeEntry.ShouldBeTrue();
@@ -42,7 +41,7 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
             }
 
             await start;
-            await host.StopAsync(TestContext.Current.CancellationToken);
+            await host.StopAsync(TestContext.Current!.Execution.CancellationToken);
         }
     }
 }

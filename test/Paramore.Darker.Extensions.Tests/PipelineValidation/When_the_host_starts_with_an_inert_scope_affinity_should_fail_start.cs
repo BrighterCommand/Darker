@@ -4,13 +4,12 @@ using Microsoft.Extensions.Hosting;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.PipelineValidation;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class HostStartInertScopeAffinityTests
     {
-        [Fact]
+        [Test]
         public async Task When_the_host_starts_with_an_inert_scope_affinity_should_fail_start()
         {
             // Arrange — a Transient handler lifetime with a JoinAmbient default is inert; throwOnError defaults to true
@@ -25,7 +24,7 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
             var host = builder.Build();
 
             // Act — start the host
-            var exception = await Should.ThrowAsync<PipelineValidationException>(() => host.StartAsync(TestContext.Current.CancellationToken));
+            var exception = await Should.ThrowAsync<PipelineValidationException>(() => host.StartAsync(TestContext.Current!.Execution.CancellationToken));
 
             // Assert — the message lists the InertScopeAffinity finding
             exception.Message.ShouldContain("[InertScopeAffinity]");

@@ -5,13 +5,12 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
     public class BorrowedScopeDisposedAfterProbeTests
     {
-        [Fact]
+        [Test]
         public void When_the_owner_disposes_the_scope_while_the_pipeline_is_built_should_surface_ObjectDisposedException()
         {
             // Arrange — the handler's constructor has the ambient scope disposed, so its decorator cannot be resolved
@@ -20,13 +19,21 @@ namespace Paramore.Darker.Extensions.Tests
             using var _ = MakeAmbient(provider);
 
             // Act
-            var exception = Record.Exception(() => queryProcessor.Execute(new ScopeDisposingQuery()));
+            Exception? exception = null;
+            try
+            {
+                queryProcessor.Execute(new ScopeDisposingQuery());
+            }
+            catch (Exception e)
+            {
+                exception = e;
+            }
 
             // Assert — the container's own exception reaches the caller, not a Darker wrapper
             exception.ShouldBeOfType<ObjectDisposedException>();
         }
 
-        [Fact]
+        [Test]
         public void When_the_owner_disposes_the_scope_during_the_query_should_surface_ObjectDisposedException_from_the_users_service_use()
         {
             // Arrange — the handler has the ambient scope disposed, then resolves from the provider it was given
@@ -35,7 +42,15 @@ namespace Paramore.Darker.Extensions.Tests
             using var _ = MakeAmbient(provider);
 
             // Act
-            var exception = Record.Exception(() => queryProcessor.Execute(new ScopeDisposingResolvingQuery()));
+            Exception? exception = null;
+            try
+            {
+                queryProcessor.Execute(new ScopeDisposingResolvingQuery());
+            }
+            catch (Exception e)
+            {
+                exception = e;
+            }
 
             // Assert
             exception.ShouldBeOfType<ObjectDisposedException>();

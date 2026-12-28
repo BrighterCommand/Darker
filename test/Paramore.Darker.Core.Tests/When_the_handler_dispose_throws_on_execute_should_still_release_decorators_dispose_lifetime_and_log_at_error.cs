@@ -5,10 +5,10 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Core.Tests.Logging;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
+    [ClassDataSource<LoggerCaptureFixture>(Shared = SharedType.PerAssembly)]
     public class HandlerDisposeFaultTeardownTests
     {
         private readonly LoggerCaptureFixture _logs;
@@ -18,7 +18,7 @@ namespace Paramore.Darker.Core.Tests
             _logs = logs;
         }
 
-        [Fact]
+        [Test]
         public void When_the_handler_dispose_throws_on_execute_should_still_release_decorators_dispose_lifetime_and_log_at_error()
         {
             // Arrange

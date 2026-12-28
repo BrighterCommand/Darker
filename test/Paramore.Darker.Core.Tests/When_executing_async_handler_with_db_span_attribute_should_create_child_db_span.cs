@@ -7,7 +7,6 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Observability;
 using Paramore.Darker.Observability.Handlers;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
@@ -16,7 +15,7 @@ namespace Paramore.Darker.Core.Tests
     /// nested under the query span, with the correct <c>db.*</c> tags, and that the handler
     /// executes normally when no tracer is configured (zero-overhead path).
     /// </summary>
-    [Collection("DarkerActivitySource")]
+    [NotInParallel]
     public class QueryDbSpanDecoratorAsyncTests
     {
         private static ActivityListener CreateListener(List<Activity> completed)
@@ -54,7 +53,7 @@ namespace Paramore.Darker.Core.Tests
                 instrumentationOptions: InstrumentationOptions.QueryInformation | InstrumentationOptions.DatabaseInformation);
         }
 
-        [Fact]
+        [Test]
         public async Task When_executing_async_handler_with_db_span_attribute_should_create_child_db_span()
         {
             // Arrange
@@ -88,7 +87,7 @@ namespace Paramore.Darker.Core.Tests
             dbSpan.Kind.ShouldBe(ActivityKind.Client);
         }
 
-        [Fact]
+        [Test]
         public async Task When_no_tracer_configured_async_handler_runs_unchanged_with_no_db_span()
         {
             // Arrange — listener active but no tracer on the processor

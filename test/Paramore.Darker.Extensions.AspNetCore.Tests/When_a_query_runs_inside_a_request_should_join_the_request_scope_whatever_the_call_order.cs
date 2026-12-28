@@ -5,15 +5,14 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Paramore.Darker.Extensions.AspNetCore.Tests.TestDoubles;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.AspNetCore.Tests
 {
     public class RequestScopeRegistrationOrderTests
     {
-        [Theory]
-        [InlineData(true)]
-        [InlineData(false)]
+        [Test]
+        [Arguments(true)]
+        [Arguments(false)]
         public void When_a_query_runs_inside_a_request_should_join_the_request_scope_whatever_the_call_order(bool registerRequestScopeFirst)
         {
             // Arrange — Scoped handlers, the request scope registered before or after AddDarker, and a request in flight

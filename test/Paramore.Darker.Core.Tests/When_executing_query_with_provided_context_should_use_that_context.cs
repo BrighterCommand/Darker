@@ -2,13 +2,12 @@ using System;
 using System.Collections.Generic;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class When_executing_query_with_provided_context_should_use_that_context
     {
-        [Fact]
+        [Test]
         public void Execute_with_provided_context_should_use_that_context()
         {
             // Arrange

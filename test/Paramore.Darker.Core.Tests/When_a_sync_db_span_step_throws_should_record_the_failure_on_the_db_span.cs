@@ -6,14 +6,13 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Observability;
 using Paramore.Darker.Observability.Handlers;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
-    [Collection("DarkerActivitySource")]
+    [NotInParallel]
     public class QueryDbSpanFailureSyncTests
     {
-        [Fact]
+        [Test]
         public void When_a_sync_db_span_step_throws_should_record_the_failure_on_the_db_span()
         {
             // Arrange — the work inside [QueryDbSpan] throws

@@ -28,7 +28,6 @@ using Paramore.Darker.Caching.Tests.TestDoubles;
 using Paramore.Darker.Exceptions;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Caching.Tests;
 
@@ -46,7 +45,7 @@ namespace Paramore.Darker.Caching.Tests;
 /// </remarks>
 public class EmptyRuntimeCacheKeyPipelineTests
 {
-    [Fact]
+    [Test]
     public async Task When_runtime_cache_key_is_empty_should_throw_through_processor()
     {
         // Arrange — real ServiceProvider with AddDarker + AddCaching + HybridCache.

@@ -1,12 +1,11 @@
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class When_reading_cache_semantic_conventions_should_expose_cache_names_and_tags
     {
-        [Fact]
+        [Test]
         public void When_reading_cache_semantic_conventions_should_expose_cache_names_and_tags_fact()
         {
             // Arrange — nothing to arrange; constants and sets are static and stateless

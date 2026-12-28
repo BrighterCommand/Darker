@@ -26,7 +26,6 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Caching.Tests.TestDoubles;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Caching.Tests;
 
@@ -38,7 +37,7 @@ namespace Paramore.Darker.Caching.Tests;
 /// </summary>
 public class SyncCacheValueTaskFastPathTests
 {
-    [Fact]
+    [Test]
     public void When_sync_cache_value_task_completed_should_return_synchronously()
     {
         // Arrange — build a real ServiceProvider with the full Darker DI pipeline (sync path).

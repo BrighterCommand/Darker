@@ -17,7 +17,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
@@ -42,7 +41,7 @@ namespace Paramore.Darker.Core.Tests
             return new QueryProcessor(config, new InMemoryQueryContextFactory());
         }
 
-        [Fact]
+        [Test]
         public async Task When_stream_cancelled_mid_enumeration_should_stop_and_propagate_OperationCanceledException()
         {
             // Arrange — MultiItemStreamHandler yields 3 items and checks ThrowIfCancellationRequested before each

@@ -2,13 +2,12 @@ using System;
 using System.Collections.Generic;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class SyncContextRoutingTests
     {
-        [Fact]
+        [Test]
         public void When_routing_function_reads_context_should_route_by_context()
         {
             // Arrange

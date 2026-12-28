@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
@@ -12,7 +11,7 @@ namespace Paramore.Darker.Core.Tests
         private readonly ScopeSupplyingHandlerFactory _asyncFactory = new ScopeSupplyingHandlerFactory();
         private readonly LifetimeRecordingDecoratorFactory _decoratorFactory = new LifetimeRecordingDecoratorFactory();
 
-        [Fact]
+        [Test]
         public async Task When_there_is_no_async_registry_on_execute_async_should_ask_only_the_sync_factory()
         {
             // Arrange — an async handler factory is configured, but no async registry; the handler is in the sync registry
@@ -21,7 +20,7 @@ namespace Paramore.Darker.Core.Tests
             var processor = BuildProcessor(registry: registry, registryAsync: null, streamRegistry: null, withAsyncFactory: true);
 
             // Act
-            var result = await processor.ExecuteAsync(new PipelineScopeAsyncQuery(), cancellationToken: TestContext.Current.CancellationToken);
+            var result = await processor.ExecuteAsync(new PipelineScopeAsyncQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken);
 
             // Assert
             result.ShouldBe(DualPipelineScopeQueryHandler.RESULT);
@@ -29,7 +28,7 @@ namespace Paramore.Darker.Core.Tests
             _syncFactory.ScopesCreated.Count.ShouldBe(1);
         }
 
-        [Fact]
+        [Test]
         public async Task When_there_is_no_async_factory_on_execute_stream_should_ask_the_sync_factory()
         {
             // Arrange — no async factory at all; the stream handler is created by the sync factory
@@ -40,7 +39,7 @@ namespace Paramore.Darker.Core.Tests
 
             // Act
             var items = new List<string>();
-            await foreach (var item in processor.ExecuteStream(new PipelineScopeStreamQuery(), cancellationToken: TestContext.Current.CancellationToken))
+            await foreach (var item in processor.ExecuteStream(new PipelineScopeStreamQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken))
                 items.Add(item);
 
             // Assert
@@ -48,7 +47,7 @@ namespace Paramore.Darker.Core.Tests
             _syncFactory.ScopesCreated.Count.ShouldBe(1);
         }
 
-        [Fact]
+        [Test]
         public async Task When_both_async_registry_and_factory_are_configured_on_execute_async_should_ask_only_the_async_factory()
         {
             // Arrange
@@ -58,7 +57,7 @@ namespace Paramore.Darker.Core.Tests
                 streamRegistry: null, withAsyncFactory: true);
 
             // Act
-            var result = await processor.ExecuteAsync(new PipelineScopeAsyncQuery(), cancellationToken: TestContext.Current.CancellationToken);
+            var result = await processor.ExecuteAsync(new PipelineScopeAsyncQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken);
 
             // Assert
             result.ShouldBe(PipelineScopeAsyncQueryHandler.RESULT);

@@ -1,14 +1,13 @@
 using System.Threading.Tasks;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
-    [Collection("DarkerHostBootstrap")]
+    [NotInParallel]
     public class OfferedScopeExposesNoServiceProviderTests
     {
-        [Fact]
+        [Test]
         public async Task When_the_offered_scope_is_not_an_IAmAServiceProviderScope_should_use_owned_scopes_and_log_one_warning()
         {
             // Arrange — the ambient scope is only an IAmAScope, so Darker cannot resolve anything from it

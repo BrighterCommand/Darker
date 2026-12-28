@@ -7,14 +7,14 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Observability;
 using Paramore.Darker.Policies.Handlers;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Decorators
 {
-    [Collection("DarkerActivitySource")]
+    [ClassDataSource<LoggerCaptureFixture>(Shared = SharedType.PerAssembly)]
+    [NotInParallel]
     public class AsyncFallbackCancellationTests(LoggerCaptureFixture logs)
     {
-        [Fact]
+        [Test]
         public async Task When_the_caller_cancels_an_async_query_should_skip_fallback()
         {
             // Arrange
@@ -41,11 +41,11 @@ namespace Paramore.Darker.Core.Tests.Decorators
             var callerToken = new CancellationToken(canceled: true);
 
             // Act
-            var exception = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-                processor.ExecuteAsync(new AsyncTestQuery(Guid.NewGuid()), context, callerToken));
+            var exception = await Assert.That(() =>
+                processor.ExecuteAsync(new AsyncTestQuery(Guid.NewGuid()), context, callerToken)).Throws<OperationCanceledException>();
 
             // Assert
-            exception.CancellationToken.ShouldBe(callerToken);
+            exception!.CancellationToken.ShouldBe(callerToken);
             context.Bag.ShouldContainKeyAndValue("executed", true);
             context.Bag.ShouldNotContainKey("fell-back");
             context.Bag.ShouldNotContainKey("Fallback_Exception_Cause");

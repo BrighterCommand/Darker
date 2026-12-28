@@ -2,20 +2,19 @@ using System;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Exceptions;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class StreamRoutingRegistrationValidationTests
     {
-        [Fact]
+        [Test]
         public void When_stream_routing_candidate_does_not_implement_handler_interface_should_throw_ConfigurationException_at_registration()
         {
             // Arrange
             var streamRegistry = new StreamQueryHandlerRegistry();
 
             // Act — MultiItemStreamHandler implements IStreamQueryHandler<MultiItemStreamQuery,string>, not IStreamQueryHandler<DatedStreamQuery,string>
-            var exception = Assert.Throws<ConfigurationException>(() =>
+            var exception = Assert.ThrowsExactly<ConfigurationException>(() =>
                 streamRegistry.Register<DatedStreamQuery, string>(
                     (q, ctx) => typeof(LegacyDatedStreamHandler),
                     typeof(LegacyDatedStreamHandler),
@@ -26,7 +25,7 @@ namespace Paramore.Darker.Core.Tests
             exception.ShouldNotBeAssignableTo<RoutingException>();
         }
 
-        [Fact]
+        [Test]
         public void When_stream_routing_registered_for_already_registered_query_type_should_throw_ConfigurationException()
         {
             // Arrange — type-based registration first
@@ -34,7 +33,7 @@ namespace Paramore.Darker.Core.Tests
             streamRegistry.Register<DatedStreamQuery, string, LegacyDatedStreamHandler>();
 
             // Act — routing Register for the same query type
-            var exception = Assert.Throws<ConfigurationException>(() =>
+            var exception = Assert.ThrowsExactly<ConfigurationException>(() =>
                 streamRegistry.Register<DatedStreamQuery, string>(
                     (q, ctx) => typeof(LegacyDatedStreamHandler),
                     typeof(LegacyDatedStreamHandler), typeof(NewDatedStreamHandler)));
@@ -43,7 +42,7 @@ namespace Paramore.Darker.Core.Tests
             exception.Message.ShouldContain(nameof(DatedStreamQuery));
         }
 
-        [Fact]
+        [Test]
         public void When_stream_type_based_registered_after_stream_routing_registration_should_throw_ConfigurationException()
         {
             // Arrange — routing registration first
@@ -53,7 +52,7 @@ namespace Paramore.Darker.Core.Tests
                 typeof(LegacyDatedStreamHandler), typeof(NewDatedStreamHandler));
 
             // Act — type-based Register for the same query type
-            var exception = Assert.Throws<ConfigurationException>(() =>
+            var exception = Assert.ThrowsExactly<ConfigurationException>(() =>
                 streamRegistry.Register<DatedStreamQuery, string, LegacyDatedStreamHandler>());
 
             // Assert — duplicate key caught at registration time

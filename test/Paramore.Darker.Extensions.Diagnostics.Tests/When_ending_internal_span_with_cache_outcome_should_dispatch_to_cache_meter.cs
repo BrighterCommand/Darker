@@ -32,11 +32,10 @@ using OpenTelemetry.Metrics;
 using Paramore.Darker.Extensions.Diagnostics.Observability;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Diagnostics.Tests;
 
-[Collection("DarkerMeter")]
+[NotInParallel]
 public class CacheMetricsFromTracesProcessorTests : IDisposable
 {
     private readonly List<Metric> _metrics;
@@ -99,7 +98,7 @@ public class CacheMetricsFromTracesProcessorTests : IDisposable
         ActivitySource.AddActivityListener(_activityListener);
     }
 
-    [Fact]
+    [Test]
     public void When_ending_internal_span_with_cache_outcome_should_dispatch_to_cache_meter()
     {
         //Arrange
@@ -118,7 +117,7 @@ public class CacheMetricsFromTracesProcessorTests : IDisposable
         _metrics.ShouldContain(m => m.Name == DarkerSemanticConventions.QueryDurationMetricName);
     }
 
-    [Fact]
+    [Test]
     public void When_no_meter_enabled_should_short_circuit_and_not_throw()
     {
         // Dispose the subscribing provider first so no MeterProvider is listening to paramore.darker.

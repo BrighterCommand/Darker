@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Exceptions;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
@@ -32,7 +31,7 @@ namespace Paramore.Darker.Core.Tests
             async.Released.ShouldBeEmpty();
         }
 
-        [Fact]
+        [Test]
         public void When_the_query_context_cannot_be_created_on_execute_should_surface_that_exception_and_release_nothing()
         {
             // Arrange
@@ -47,7 +46,7 @@ namespace Paramore.Darker.Core.Tests
             ShouldNotHaveReleasedAnything(sync, async);
         }
 
-        [Fact]
+        [Test]
         public async Task When_the_query_context_cannot_be_created_on_execute_async_should_surface_that_exception_and_release_nothing()
         {
             // Arrange
@@ -63,7 +62,7 @@ namespace Paramore.Darker.Core.Tests
             ShouldNotHaveReleasedAnything(sync, async);
         }
 
-        [Fact]
+        [Test]
         public async Task When_the_query_context_cannot_be_created_on_execute_stream_should_surface_that_exception_at_first_move_next_and_release_nothing()
         {
             // Arrange
@@ -83,7 +82,7 @@ namespace Paramore.Darker.Core.Tests
             ShouldNotHaveReleasedAnything(sync, async);
         }
 
-        [Fact]
+        [Test]
         public void When_no_handler_is_registered_on_execute_should_surface_the_configuration_exception_and_release_nothing()
         {
             // Arrange
@@ -94,7 +93,7 @@ namespace Paramore.Darker.Core.Tests
             ShouldNotHaveReleasedAnything(sync, async);
         }
 
-        [Fact]
+        [Test]
         public async Task When_no_handler_is_registered_on_execute_async_should_surface_the_configuration_exception_and_release_nothing()
         {
             // Arrange
@@ -106,7 +105,7 @@ namespace Paramore.Darker.Core.Tests
             ShouldNotHaveReleasedAnything(sync, async);
         }
 
-        [Fact]
+        [Test]
         public async Task When_no_handler_is_registered_on_execute_stream_should_surface_the_configuration_exception_and_release_nothing()
         {
             // Arrange

@@ -5,13 +5,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class ValidatePipelinesLastCallWinsTests
     {
-        [Fact]
+        [Test]
         public async Task When_ValidatePipelines_is_called_twice_should_take_throw_on_error_from_the_last_call()
         {
             // Arrange — an error, validation first told not to throw, then told to throw
@@ -24,13 +23,13 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
             var host = builder.Build();
 
             // Act — start the host
-            var exception = await Should.ThrowAsync<PipelineValidationException>(() => host.StartAsync(TestContext.Current.CancellationToken));
+            var exception = await Should.ThrowAsync<PipelineValidationException>(() => host.StartAsync(TestContext.Current!.Execution.CancellationToken));
 
             // Assert — the last call's throwOnError = true applies
             exception.Message.ShouldContain("DecoratorResolvable");
         }
 
-        [Fact]
+        [Test]
         public async Task When_ValidatePipelines_is_called_twice_in_reverse_order_should_let_host_start_succeed()
         {
             // Arrange — an error, validation first told to throw, then told not to
@@ -43,8 +42,8 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
             var host = builder.Build();
 
             // Act — start and stop the host
-            await host.StartAsync(TestContext.Current.CancellationToken);
-            await host.StopAsync(TestContext.Current.CancellationToken);
+            await host.StartAsync(TestContext.Current!.Execution.CancellationToken);
+            await host.StopAsync(TestContext.Current!.Execution.CancellationToken);
 
             // Assert — start did not throw (reaching here proves it); the host is stopped
             host.Services.ShouldNotBeNull();

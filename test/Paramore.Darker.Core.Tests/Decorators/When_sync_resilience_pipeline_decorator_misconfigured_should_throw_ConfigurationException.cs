@@ -3,13 +3,12 @@ using Paramore.Darker.Exceptions;
 using Paramore.Darker.Policies.Handlers;
 using Polly.Registry;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Decorators
 {
     public class SyncResiliencePipelineDecoratorValidationTests
     {
-        [Fact]
+        [Test]
         public void When_no_provider_on_context_should_throw_ConfigurationException()
         {
             // Arrange — context has no resilience pipeline provider
@@ -26,7 +25,7 @@ namespace Paramore.Darker.Core.Tests.Decorators
             exception.Message.ShouldContain("provider");
         }
 
-        [Fact]
+        [Test]
         public void When_key_not_registered_should_throw_ConfigurationException_naming_the_key()
         {
             // Arrange — provider present, but the requested key is not registered

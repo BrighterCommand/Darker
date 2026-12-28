@@ -5,7 +5,6 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -14,7 +13,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
         private const string ProbeFailureMessage = "the container is unavailable";
         private static readonly ValidationRuleId RuleEvaluationFailed = new("RuleEvaluationFailed");
 
-        [Fact]
+        [Test]
         public void When_the_probe_throws_should_report_rule_evaluation_failed()
         {
             // Arrange — a public handler and a probe that throws

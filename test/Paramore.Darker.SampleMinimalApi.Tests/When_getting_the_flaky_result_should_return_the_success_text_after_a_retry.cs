@@ -25,22 +25,22 @@ using System.Threading.Tasks;
 
 using Microsoft.AspNetCore.Mvc.Testing;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.SampleMinimalApi.Tests;
 
-[Collection("SampleMinimalApi")]
+[ClassDataSource<WebApplicationFactory<Program>>(Shared = SharedType.Keyed, Key = "SampleMinimalApi")]
+[NotInParallel]
 public class FlakyEndpointTests(WebApplicationFactory<Program> factory)
 {
-    [Fact]
+    [Test]
     public async Task When_getting_the_flaky_result_should_return_the_success_text_after_a_retry()
     {
         // Arrange
         var client = factory.CreateClient();
 
         // Act
-        var response = await client.GetAsync("/flaky", TestContext.Current.CancellationToken);
-        var text = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        var response = await client.GetAsync("/flaky", TestContext.Current!.Execution.CancellationToken);
+        var text = await response.Content.ReadAsStringAsync(TestContext.Current!.Execution.CancellationToken);
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.OK);

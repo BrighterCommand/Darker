@@ -29,7 +29,6 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Caching.Tests.TestDoubles;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Caching.Tests;
 
@@ -41,7 +40,7 @@ namespace Paramore.Darker.Caching.Tests;
 /// </summary>
 public class SerializationFailureTests
 {
-    [Fact]
+    [Test]
     public async Task When_result_cannot_be_serialized_should_surface_exception()
     {
         // Arrange — build a real ServiceProvider with the full Darker DI pipeline.

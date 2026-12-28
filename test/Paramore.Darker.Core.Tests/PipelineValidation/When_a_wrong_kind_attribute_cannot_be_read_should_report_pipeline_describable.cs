@@ -1,9 +1,9 @@
+using System;
 using System.Linq;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -11,7 +11,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
     {
         private static readonly ValidationRuleId PipelineDescribable = new("PipelineDescribable");
 
-        [Fact]
+        [Test]
         public void When_a_wrong_kind_attribute_cannot_be_read_should_report_pipeline_describable()
         {
             // Arrange — an async handler whose ExecuteAsync carries a sync attribute whose constructor throws
@@ -21,7 +21,15 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
 
             // Act
             PipelineValidationResult? result = null;
-            var exception = Record.Exception(() => result = pipelineValidator.Validate());
+            Exception? exception = null;
+            try
+            {
+                result = pipelineValidator.Validate();
+            }
+            catch (Exception e)
+            {
+                exception = e;
+            }
 
             // Assert — no exception; the error names the handler and the method and carries the exception message
             exception.ShouldBeNull();

@@ -4,7 +4,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
@@ -16,7 +15,7 @@ namespace Paramore.Darker.Core.Tests
         private RecordingHandlerFactory _handlerFactory = null!;
         private RecordingDecoratorFactory _decoratorFactory = null!;
 
-        [Fact]
+        [Test]
         public void When_a_decorator_throws_during_initialisation_on_execute_should_release_the_handler_and_every_created_decorator()
         {
             // Arrange — the second decorator created throws from InitializeFromAttributeParams
@@ -33,7 +32,7 @@ namespace Paramore.Darker.Core.Tests
             AssertHandlerAndAllCreatedDecoratorsReleased(expectedDecorators: 2);
         }
 
-        [Fact]
+        [Test]
         public async Task When_a_decorator_throws_during_initialisation_on_execute_async_should_release_the_handler_and_every_created_decorator()
         {
             // Arrange
@@ -51,7 +50,7 @@ namespace Paramore.Darker.Core.Tests
             AssertHandlerAndAllCreatedDecoratorsReleased(expectedDecorators: 2);
         }
 
-        [Fact]
+        [Test]
         public async Task When_a_decorator_throws_during_initialisation_on_execute_stream_should_release_the_handler_and_every_created_decorator()
         {
             // Arrange
@@ -73,7 +72,7 @@ namespace Paramore.Darker.Core.Tests
             AssertHandlerAndAllCreatedDecoratorsReleased(expectedDecorators: 2);
         }
 
-        [Fact]
+        [Test]
         public void When_a_decorator_cannot_be_created_on_execute_should_release_the_handler_and_the_decorator_created_before_it()
         {
             // Arrange — the decorator factory itself throws when asked for the second decorator

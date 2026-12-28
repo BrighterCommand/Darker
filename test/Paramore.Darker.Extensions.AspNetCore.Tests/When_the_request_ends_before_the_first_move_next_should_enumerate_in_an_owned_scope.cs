@@ -7,13 +7,12 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Paramore.Darker.Extensions.AspNetCore.Tests.TestDoubles;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.AspNetCore.Tests
 {
     public class StreamEnumeratedAfterRequestEndsTests
     {
-        [Fact]
+        [Test]
         public async Task When_the_request_ends_before_the_first_move_next_should_enumerate_in_an_owned_scope()
         {
             // Arrange
@@ -33,7 +32,7 @@ namespace Paramore.Darker.Extensions.AspNetCore.Tests
 
             // a query inside the request first, so the provider has served this request's scope
             var requestDependency = queryProcessor.Execute(new RequestScopedSyncQuery());
-            var enumerator = queryProcessor.ExecuteStream(new RequestScopedStreamQuery(), cancellationToken: TestContext.Current.CancellationToken).GetAsyncEnumerator(TestContext.Current.CancellationToken);
+            var enumerator = queryProcessor.ExecuteStream(new RequestScopedStreamQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken).GetAsyncEnumerator(TestContext.Current!.Execution.CancellationToken);
 
             // Act
             accessor.HttpContext = null;

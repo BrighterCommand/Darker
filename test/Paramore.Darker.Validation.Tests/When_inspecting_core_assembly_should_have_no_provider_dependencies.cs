@@ -4,13 +4,12 @@ using System.Linq;
 using System.Xml.Linq;
 using Paramore.Darker.Validation;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Validation.Tests;
 
 public class CoreAssemblyDependencyTests
 {
-    [Fact]
+    [Test]
     public void When_inspecting_core_assembly_should_have_no_provider_dependencies()
     {
         // Arrange — locate the core assembly via its published type QueryValidationError.

@@ -1,5 +1,4 @@
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Caching.Tests;
 
@@ -14,7 +13,7 @@ public class DefaultCacheKeyGeneratorTests
 {
     private readonly DefaultCacheKeyGenerator defaultCacheKeyGenerator = new();
 
-    [Fact]
+    [Test]
     public void When_generating_default_key_should_be_deterministic_and_distinct_per_input()
     {
         //Arrange

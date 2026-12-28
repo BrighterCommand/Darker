@@ -28,7 +28,7 @@ namespace Paramore.Darker.Validation.FluentValidation.Tests.TestDoubles;
 /// Register this as a singleton in the <see cref="Microsoft.Extensions.DependencyInjection.IServiceCollection"/>
 /// and inject it into <see cref="FvTestQueryHandlerAsync"/> via constructor injection so that
 /// end-to-end tests can assert on an instance, avoiding fragile static mutable state that can
-/// cause flaky failures under xUnit's parallel test execution.
+/// cause flaky failures under parallel test execution.
 /// </summary>
 public sealed class HandlerExecutionRecorder
 {

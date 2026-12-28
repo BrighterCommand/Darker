@@ -4,13 +4,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class InertScopeAffinityFactoryProviderTests
     {
-        [Fact]
+        [Test]
         public void When_the_scope_provider_in_use_is_a_factory_should_render_it_by_position_in_inert_scope_affinity()
         {
             // Arrange — JoinAmbient registered, then a factory provider added last, with Transient handlers

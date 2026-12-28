@@ -5,13 +5,12 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
     public class DecoratorResolvedFromHandlerScopeTests
     {
-        [Fact]
+        [Test]
         public void When_executing_with_an_adopted_scope_should_give_handler_and_decorator_the_ambient_instance()
         {
             // Arrange
@@ -29,7 +28,7 @@ namespace Paramore.Darker.Extensions.Tests
             ReferenceEquals(result.DecoratorDependency, ambientDependency).ShouldBeTrue();
         }
 
-        [Fact]
+        [Test]
         public async Task When_executing_async_with_an_adopted_scope_should_give_handler_and_decorator_the_ambient_instance()
         {
             // Arrange
@@ -40,14 +39,14 @@ namespace Paramore.Darker.Extensions.Tests
             using var _ = AsyncLocalScopeProvider.Use(ambient);
 
             // Act
-            var result = await queryProcessor.ExecuteAsync(new DecoratedTrackedQuery(), cancellationToken: TestContext.Current.CancellationToken);
+            var result = await queryProcessor.ExecuteAsync(new DecoratedTrackedQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken);
 
             // Assert
             ReferenceEquals(result.HandlerDependency, ambientDependency).ShouldBeTrue();
             ReferenceEquals(result.DecoratorDependency, ambientDependency).ShouldBeTrue();
         }
 
-        [Fact]
+        [Test]
         public async Task When_executing_a_stream_with_an_adopted_scope_should_give_handler_and_decorator_the_ambient_instance()
         {
             // Arrange
@@ -60,7 +59,7 @@ namespace Paramore.Darker.Extensions.Tests
             query.Release();
 
             // Act
-            await foreach (var __ in queryProcessor.ExecuteStream(query, cancellationToken: TestContext.Current.CancellationToken)) { }
+            await foreach (var __ in queryProcessor.ExecuteStream(query, cancellationToken: TestContext.Current!.Execution.CancellationToken)) { }
 
             // Assert
             ReferenceEquals(query.HandlerDependency, ambientDependency).ShouldBeTrue();

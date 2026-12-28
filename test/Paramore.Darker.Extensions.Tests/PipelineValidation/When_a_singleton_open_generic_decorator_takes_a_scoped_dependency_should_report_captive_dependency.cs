@@ -4,13 +4,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class OpenGenericDecoratorCaptiveDependencyTests
     {
-        [Fact]
+        [Test]
         public void When_a_singleton_open_generic_decorator_takes_a_scoped_dependency_should_report_captive_dependency()
         {
             // Arrange — a Singleton HandlerLifetime and an open-generic decorator taking a Scoped dependency

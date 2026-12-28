@@ -4,13 +4,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class DuplicateScopeProviderInstanceTests
     {
-        [Fact]
+        [Test]
         public void When_an_instance_scope_provider_sits_beside_a_type_registration_should_report_duplicate_scope_provider()
         {
             // Arrange — an instance of one type, then a type registration of another

@@ -3,13 +3,12 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class AsyncContextRoutingTests
     {
-        [Fact]
+        [Test]
         public async Task When_async_routing_function_reads_context_should_route_by_context()
         {
             // Arrange

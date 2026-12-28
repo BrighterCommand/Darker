@@ -5,13 +5,12 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.PipelineValidation;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class ValidatePipelinesRegistersLifetimeValidatorTests
     {
-        [Fact]
+        [Test]
         public void When_ValidatePipelines_is_called_should_register_the_lifetime_validator_after_the_pipeline_validator()
         {
             // Arrange — the opt-in call on the builder AddDarker returns

@@ -4,13 +4,12 @@ using Microsoft.Extensions.Hosting;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class LifetimeValidationSideEffectTests
     {
-        [Fact]
+        [Test]
         public async Task When_lifetime_validation_runs_should_create_no_handler_or_scope_provider()
         {
             // Arrange — a Scoped, JoinAmbient configuration with a registered scope provider and a handler, each counting its construction
@@ -30,14 +29,14 @@ namespace Paramore.Darker.Extensions.Tests.PipelineValidation
             var host = builder.Build();
 
             // Act — start the host (which validates) and validate again explicitly
-            await host.StartAsync(TestContext.Current.CancellationToken);
+            await host.StartAsync(TestContext.Current!.Execution.CancellationToken);
             host.Services.ValidateAll();
 
             // Assert — lifetime validation only read registrations: neither handler nor scope provider was constructed
             counter.Handlers.ShouldBe(0);
             counter.ScopeProviders.ShouldBe(0);
 
-            await host.StopAsync(TestContext.Current.CancellationToken);
+            await host.StopAsync(TestContext.Current!.Execution.CancellationToken);
         }
     }
 }

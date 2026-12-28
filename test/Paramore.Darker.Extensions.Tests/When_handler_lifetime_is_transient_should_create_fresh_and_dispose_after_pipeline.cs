@@ -2,13 +2,12 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
     public class TransientHandlerDependencyLifetimeTests
     {
-        [Fact]
+        [Test]
         public void When_handler_lifetime_is_transient_should_create_fresh_dependency_per_query_and_dispose_after_pipeline()
         {
             // Arrange — Transient handler lifetime, with the injected dependency also Transient
@@ -28,7 +27,7 @@ namespace Paramore.Darker.Extensions.Tests
             second.HandlerDependency.IsDisposed.ShouldBeTrue();
         }
 
-        [Fact]
+        [Test]
         public async Task When_handler_lifetime_is_transient_should_create_fresh_dependency_per_query_and_dispose_after_pipeline_async()
         {
             // Arrange — Transient handler lifetime, with the injected dependency also Transient

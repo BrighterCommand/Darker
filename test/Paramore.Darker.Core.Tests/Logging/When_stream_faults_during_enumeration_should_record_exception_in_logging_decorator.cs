@@ -22,11 +22,11 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Logging;
 using Paramore.Darker.Logging.Handlers;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Logging
 {
-    [Collection("QueryLoggingJsonOptions")]
+    [ClassDataSource<LoggerCaptureFixture>(Shared = SharedType.PerAssembly)]
+    [NotInParallel]
     public class When_stream_faults_during_enumeration_should_record_exception_in_logging_decorator
     {
         private readonly LoggerCaptureFixture _logs;
@@ -36,7 +36,7 @@ namespace Paramore.Darker.Core.Tests.Logging
             _logs = logs;
         }
 
-        [Fact]
+        [Test]
         public async Task When_stream_handler_throws_mid_enumeration_should_log_error_and_propagate_exception()
         {
             // Arrange — throwaway options so the serialize-lock never touches the shared default (C5)

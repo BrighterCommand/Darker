@@ -4,13 +4,12 @@ using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Policies.Handlers;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Decorators
 {
     public class AsyncFallbackExceptionFilterTests
     {
-        [Fact]
+        [Test]
         public async Task When_cancellation_is_listed_for_fallback_should_still_propagate_caller_cancellation()
         {
             // Arrange
@@ -28,16 +27,16 @@ namespace Paramore.Darker.Core.Tests.Decorators
             handler.SetCanceled(policy.Token);
 
             // Assert
-            var exception = await Assert.ThrowsAsync<TaskCanceledException>(() => execution);
-            exception.CancellationToken.ShouldBe(policy.Token);
+            var exception = await Assert.ThrowsExactlyAsync<TaskCanceledException>(() => execution);
+            exception!.CancellationToken.ShouldBe(policy.Token);
             context.Bag.ShouldNotContainKey("Fallback_Exception_Cause");
         }
 
-        [Fact]
+        [Test]
         public async Task When_only_the_policy_token_is_cancelled_should_execute_fallback()
         {
             // Arrange
-            var context = new QueryContext { CallerCancellationToken = TestContext.Current.CancellationToken };
+            var context = new QueryContext { CallerCancellationToken = TestContext.Current!.Execution.CancellationToken };
             var decorator = new FallbackPolicyDecoratorAsync<CancellationObservingAsyncQuery, Guid> { Context = context };
             decorator.InitializeFromAttributeParams([]);
             using var policy = CancellationTokenSource.CreateLinkedTokenSource(context.CallerCancellationToken);

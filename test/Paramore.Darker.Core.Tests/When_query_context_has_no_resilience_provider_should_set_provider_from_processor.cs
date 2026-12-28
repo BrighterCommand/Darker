@@ -2,13 +2,12 @@ using System;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Polly.Registry;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
     public class When_query_context_has_no_resilience_provider_should_set_provider_from_processor
     {
-        [Fact]
+        [Test]
         public void Execute_without_resilience_provider_on_context_should_use_processor_provider()
         {
             // Arrange

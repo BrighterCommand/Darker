@@ -5,10 +5,10 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Core.Tests.Logging;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
+    [ClassDataSource<LoggerCaptureFixture>(Shared = SharedType.PerAssembly)]
     public class EveryReleaseFaultLoggingTests
     {
         private readonly LoggerCaptureFixture _logs;
@@ -18,7 +18,7 @@ namespace Paramore.Darker.Core.Tests
             _logs = logs;
         }
 
-        [Fact]
+        [Test]
         public void When_the_handler_and_both_decorators_throw_on_release_should_log_one_error_per_fault_dispose_lifetime_and_return_result()
         {
             // Arrange — the handler and each of two decorators throw a distinct fault from Dispose

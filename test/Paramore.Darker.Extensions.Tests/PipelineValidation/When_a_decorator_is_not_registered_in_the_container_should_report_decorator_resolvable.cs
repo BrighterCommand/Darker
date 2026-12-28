@@ -7,13 +7,12 @@ using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class DecoratorResolvabilityTests
     {
-        [Fact]
+        [Test]
         public void When_a_decorator_is_not_registered_in_the_container_should_report_decorator_resolvable()
         {
             // Arrange — a handler whose attribute names a decorator that nothing registers

@@ -1,14 +1,13 @@
 using System.Text.Json.Serialization;
 using Paramore.Darker.Logging;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Logging
 {
-    [Collection("QueryLoggingJsonOptions")]
+    [NotInParallel]
     public class When_QueryLoggingJsonOptions_accessed_without_configuration_should_expose_default_options_with_ReferenceHandler_IgnoreCycles
     {
-        [Fact]
+        [Test]
         public void Default_options_are_non_null_ignore_cycles_and_are_not_locked()
         {
             // Arrange — save the prior state so this test does not leak its mutation (C5)

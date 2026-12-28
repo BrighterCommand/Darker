@@ -4,7 +4,6 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -12,7 +11,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
     {
         private static readonly ValidationRuleId HandlerPublic = new("HandlerPublic");
 
-        [Fact]
+        [Test]
         public void When_an_internal_handler_is_registered_explicitly_should_report_handler_public()
         {
             // Arrange — an internal handler registered explicitly on the sync registry
@@ -31,7 +30,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             findings[0].Message.ShouldContain("public");
         }
 
-        [Fact]
+        [Test]
         public void When_an_internal_handler_is_registered_explicitly_should_report_handler_public_for_a_public_nested_handler()
         {
             // Arrange — a public handler nested inside an internal type
@@ -48,7 +47,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             findings[0].Message.ShouldContain(nameof(InternalHandlerHost.NestedPublicHandler));
         }
 
-        [Fact]
+        [Test]
         public void When_an_internal_handler_is_registered_explicitly_should_not_report_a_public_handler()
         {
             // Arrange — a public handler from Exported/

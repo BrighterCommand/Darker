@@ -6,10 +6,10 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Core.Tests.Logging;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
+    [ClassDataSource<LoggerCaptureFixture>(Shared = SharedType.PerAssembly)]
     public class AsyncTeardownReleaseFaultTests
     {
         private readonly LoggerCaptureFixture _logs;
@@ -19,7 +19,7 @@ namespace Paramore.Darker.Core.Tests
             _logs = logs;
         }
 
-        [Fact]
+        [Test]
         public async Task When_the_handler_faults_on_release_in_execute_async_should_release_the_decorators_dispose_the_lifetime_and_log_one_error()
         {
             // Arrange — only the handler's DisposeAsync faults
@@ -29,7 +29,7 @@ namespace Paramore.Darker.Core.Tests
             var processor = AsyncProcessor(handlerFault, new Exception?[] { null, null }, lifetimeItem, created);
 
             // Act
-            var result = await processor.ExecuteAsync(new AsyncReleaseFaultQuery(), cancellationToken: TestContext.Current.CancellationToken);
+            var result = await processor.ExecuteAsync(new AsyncReleaseFaultQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken);
 
             // Assert — the result returns, every component was released, and the lifetime was disposed
             result.Value.ShouldBe(AsyncReleaseFaultHandler.RESULT);
@@ -43,7 +43,7 @@ namespace Paramore.Darker.Core.Tests
             errors[0].RenderedMessage.ShouldContain(nameof(AsyncReleaseFaultHandler));
         }
 
-        [Fact]
+        [Test]
         public async Task When_every_component_faults_on_release_in_execute_async_should_log_one_error_per_component_and_dispose_the_lifetime()
         {
             // Arrange — the handler and both decorators fault in DisposeAsync
@@ -56,7 +56,7 @@ namespace Paramore.Darker.Core.Tests
                 handlerFault, new Exception[] { firstDecoratorFault, secondDecoratorFault }, lifetimeItem, created);
 
             // Act
-            var result = await processor.ExecuteAsync(new AsyncReleaseFaultQuery(), cancellationToken: TestContext.Current.CancellationToken);
+            var result = await processor.ExecuteAsync(new AsyncReleaseFaultQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken);
 
             // Assert — the result returns, every component was released, and the lifetime was disposed
             result.Value.ShouldBe(AsyncReleaseFaultHandler.RESULT);
@@ -78,7 +78,7 @@ namespace Paramore.Darker.Core.Tests
                 .ShouldContain(nameof(FaultOnDisposeAsyncDecorator<IQuery<int>, int>));
         }
 
-        [Fact]
+        [Test]
         public async Task When_the_handler_faults_on_release_in_execute_stream_should_yield_every_item_release_the_decorators_and_dispose_the_lifetime()
         {
             // Arrange — only the handler's DisposeAsync faults
@@ -102,7 +102,7 @@ namespace Paramore.Darker.Core.Tests
             var items = new List<StreamReleaseFaultItem>();
 
             // Act
-            await foreach (var item in processor.ExecuteStream(new StreamReleaseFaultQuery(), cancellationToken: TestContext.Current.CancellationToken))
+            await foreach (var item in processor.ExecuteStream(new StreamReleaseFaultQuery(), cancellationToken: TestContext.Current!.Execution.CancellationToken))
                 items.Add(item);
 
             // Assert — every item was yielded, every component was released, and the lifetime was disposed

@@ -4,7 +4,6 @@ using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Policies.Attributes;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -12,7 +11,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
     {
         private static readonly ValidationRuleId DecoratorAttributeKind = new("DecoratorAttributeKind");
 
-        [Fact]
+        [Test]
         public void When_a_sync_attribute_is_on_execute_async_should_report_decorator_attribute_kind()
         {
             // Arrange — an async handler whose ExecuteAsync carries a sync attribute
@@ -31,7 +30,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             finding.Message.ShouldContain(nameof(QueryHandlerAttributeAsync));
         }
 
-        [Fact]
+        [Test]
         public void When_a_sync_attribute_is_on_execute_async_should_report_decorator_attribute_kind_for_an_async_attribute_on_execute()
         {
             // Arrange — a sync handler whose Execute carries an async attribute
@@ -49,7 +48,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             finding.Message.ShouldContain(nameof(QueryHandlerAttribute));
         }
 
-        [Fact]
+        [Test]
         public void When_a_sync_attribute_is_on_execute_async_should_report_decorator_attribute_kind_for_a_stream_attribute_on_execute()
         {
             // Arrange — a sync handler whose Execute carries a stream attribute
@@ -67,7 +66,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             finding.Message.ShouldContain(nameof(QueryHandlerAttribute));
         }
 
-        [Fact]
+        [Test]
         public void When_a_sync_attribute_is_on_execute_async_should_report_decorator_attribute_kind_for_a_stream_attribute_on_execute_async()
         {
             // Arrange — an async handler whose ExecuteAsync carries a stream attribute
@@ -85,7 +84,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             finding.Message.ShouldContain(nameof(QueryHandlerAttributeAsync));
         }
 
-        [Fact]
+        [Test]
         public void When_a_sync_attribute_is_on_execute_async_should_report_decorator_attribute_kind_for_a_sync_attribute_on_a_stream_handler()
         {
             // Arrange — a stream handler whose ExecuteAsync carries a sync attribute
@@ -103,7 +102,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             finding.Message.ShouldContain(nameof(StreamQueryHandlerAttribute));
         }
 
-        [Fact]
+        [Test]
         public void When_a_sync_attribute_is_on_execute_async_should_report_decorator_attribute_kind_for_an_async_attribute_on_a_stream_handler()
         {
             // Arrange — a stream handler whose ExecuteAsync carries an async attribute

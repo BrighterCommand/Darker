@@ -6,11 +6,10 @@ using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
-    [Collection("DarkerActivitySource")]
+    [NotInParallel]
     public class QueryProcessorAsyncTracingTests
     {
         private static ActivityListener CreateListener(List<Activity> completed)
@@ -44,7 +43,7 @@ namespace Paramore.Darker.Core.Tests
                 instrumentationOptions: InstrumentationOptions.QueryInformation);
         }
 
-        [Fact]
+        [Test]
         public async Task When_executing_async_query_with_tracer_should_create_and_end_query_span()
         {
             //Arrange
@@ -70,7 +69,7 @@ namespace Paramore.Darker.Core.Tests
             handler.CapturedContext.Span.ShouldBeSameAs(span);
         }
 
-        [Fact]
+        [Test]
         public async Task When_throwing_async_handler_should_set_error_status_and_propagate_unwrapped_exception()
         {
             //Arrange
@@ -85,11 +84,10 @@ namespace Paramore.Darker.Core.Tests
             var processor = CreateProcessorWithTracer(tracer, asyncRegistry, new SimpleHandlerFactory(_ => handler));
 
             //Act — exception propagates unwrapped (not TargetInvocationException)
-            var ex = await Assert.ThrowsAsync<InvalidOperationException>(
-                () => processor.ExecuteAsync(new AsyncTestQuery(id)));
+            var ex = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => processor.ExecuteAsync(new AsyncTestQuery(id)));
 
             //Assert — exception propagates with original message
-            ex.Message.ShouldBe("boom");
+            ex!.Message.ShouldBe("boom");
 
             //Assert — span ended with Error status and recorded exception event
             completed.Count.ShouldBe(1);
@@ -98,7 +96,7 @@ namespace Paramore.Darker.Core.Tests
             span.Events.Any(e => e.Name == "exception").ShouldBeTrue();
         }
 
-        [Fact]
+        [Test]
         public async Task When_executing_async_query_should_restore_Activity_Current_after_execution()
         {
             //Arrange

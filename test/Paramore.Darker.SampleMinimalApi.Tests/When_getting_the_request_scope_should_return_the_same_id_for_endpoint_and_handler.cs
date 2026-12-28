@@ -28,22 +28,22 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Paramore.Darker.SampleMinimalApi.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.SampleMinimalApi.Tests;
 
-[Collection("SampleMinimalApi")]
+[ClassDataSource<WebApplicationFactory<Program>>(Shared = SharedType.Keyed, Key = "SampleMinimalApi")]
+[NotInParallel]
 public class RequestScopeEndpointTests(WebApplicationFactory<Program> factory)
 {
-    [Fact]
+    [Test]
     public async Task When_getting_the_request_scope_should_return_the_same_id_for_endpoint_and_handler()
     {
         // Arrange
         var client = factory.CreateClient();
 
         // Act
-        var response = await client.GetAsync("/request-scope", TestContext.Current.CancellationToken);
-        var body = await response.Content.ReadFromJsonAsync<RequestScopeResponse>(TestContext.Current.CancellationToken);
+        var response = await client.GetAsync("/request-scope", TestContext.Current!.Execution.CancellationToken);
+        var body = await response.Content.ReadFromJsonAsync<RequestScopeResponse>(TestContext.Current!.Execution.CancellationToken);
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.OK);

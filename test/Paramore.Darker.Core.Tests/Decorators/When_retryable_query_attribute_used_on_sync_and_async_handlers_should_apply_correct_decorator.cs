@@ -4,14 +4,13 @@ using System.Threading.Tasks;
 using Paramore.Darker.Policies.Attributes;
 using Paramore.Darker.Policies.Handlers;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.Decorators
 {
 #pragma warning disable CS0618 // Exercise legacy retry support retained until V6.
     public class RetryableQueryDecoratorTests
     {
-        [Fact]
+        [Test]
         public void When_sync_retryable_attribute_should_return_sync_decorator_type()
         {
             // Arrange
@@ -24,7 +23,7 @@ namespace Paramore.Darker.Core.Tests.Decorators
             decoratorType.ShouldBe(typeof(RetryableQueryDecorator<,>));
         }
 
-        [Fact]
+        [Test]
         public void When_async_retryable_attribute_should_return_async_decorator_type()
         {
             // Arrange

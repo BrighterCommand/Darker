@@ -5,7 +5,6 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -13,7 +12,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
     {
         private static readonly ValidationRuleId HandlerMatchesPath = new("HandlerMatchesPath");
 
-        [Fact]
+        [Test]
         public void When_a_sync_only_handler_is_in_the_async_registry_should_report_handler_matches_path()
         {
             // Arrange — a sync-only handler registered on the async registry
@@ -32,7 +31,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             finding.Message.ShouldContain("IQueryHandlerAsync<,>");
         }
 
-        [Fact]
+        [Test]
         public void When_a_sync_only_handler_is_in_the_async_registry_should_report_handler_matches_path_for_an_async_handler_in_the_sync_registry()
         {
             // Arrange — an async-only handler registered on the sync registry
@@ -50,7 +49,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             finding.Message.ShouldContain("IQueryHandler<,>");
         }
 
-        [Fact]
+        [Test]
         public void When_a_sync_only_handler_is_in_the_async_registry_should_report_handler_matches_path_for_a_non_stream_handler_in_the_stream_registry()
         {
             // Arrange — a non-stream handler registered on the stream registry

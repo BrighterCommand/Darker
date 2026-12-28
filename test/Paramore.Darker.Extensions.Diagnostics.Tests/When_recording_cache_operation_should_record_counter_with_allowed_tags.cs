@@ -8,11 +8,10 @@ using OpenTelemetry.Metrics;
 using Paramore.Darker.Extensions.Diagnostics.Observability;
 using Paramore.Darker.Observability;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Diagnostics.Tests;
 
-[Collection("DarkerMeter")]
+[NotInParallel]
 public class CacheMeterRecordingTests : IDisposable
 {
     private readonly List<Metric> _metrics;
@@ -70,7 +69,7 @@ public class CacheMeterRecordingTests : IDisposable
         ActivitySource.AddActivityListener(_activityListener);
     }
 
-    [Fact]
+    [Test]
     public void When_recording_cache_operation_should_record_counter_with_allowed_tags()
     {
         //Arrange - activity with CacheOutcome "hit" and querytype; QueryId is high-cardinality and must be excluded
@@ -103,7 +102,7 @@ public class CacheMeterRecordingTests : IDisposable
         tagKeys.ShouldNotContain(DarkerSemanticConventions.QueryId);
     }
 
-    [Fact]
+    [Test]
     public void When_activity_has_no_cache_outcome_tag_should_record_nothing()
     {
         //Arrange - activity WITHOUT the CacheOutcome tag → RecordCacheOperation is a no-op
@@ -120,7 +119,7 @@ public class CacheMeterRecordingTests : IDisposable
         _metrics.ShouldNotContain(m => m.Name == DarkerSemanticConventions.CacheRequestsMetricName);
     }
 
-    [Fact]
+    [Test]
     public void When_no_meter_provider_subscribes_to_paramore_darker_enabled_should_be_false()
     {
         // Dispose the subscribing provider first so no MeterProvider is listening to paramore.darker.

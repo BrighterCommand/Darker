@@ -28,7 +28,6 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Caching.Tests.TestDoubles;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Caching.Tests;
 
@@ -41,7 +40,7 @@ namespace Paramore.Darker.Caching.Tests;
 /// </summary>
 public class NullResultCachingTests
 {
-    [Fact]
+    [Test]
     public async Task When_handler_returns_null_should_cache_null_and_serve_hit()
     {
         // Arrange — build a real ServiceProvider with AddDarker + AddCaching + HybridCache.

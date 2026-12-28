@@ -4,13 +4,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class KeyedBesideUnkeyedScopeProviderTests
     {
-        [Fact]
+        [Test]
         public void When_a_keyed_scope_provider_sits_beside_an_unkeyed_one_should_report_nothing()
         {
             // Arrange — one unkeyed provider and a keyed provider of a different type

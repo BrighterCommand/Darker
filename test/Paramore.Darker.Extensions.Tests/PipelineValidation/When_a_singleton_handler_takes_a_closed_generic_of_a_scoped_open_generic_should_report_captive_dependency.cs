@@ -4,13 +4,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class CaptiveDependencyClosedGenericTests
     {
-        [Fact]
+        [Test]
         public void When_a_singleton_handler_takes_a_closed_generic_of_a_scoped_open_generic_should_report_captive_dependency()
         {
             // Arrange — a Singleton handler taking IRepository<Order>, with only the open generic IRepository<> registered Scoped

@@ -126,13 +126,13 @@ dotnet build Darker.slnx -c Release
 ### Test
 ```bash
 # Run all tests
-dotnet test Darker.Filter.slnf -c Release --no-build
+dotnet test --solution Darker.Filter.slnf -c Release --no-build
 
 # Run tests for a specific project
-dotnet test test/Paramore.Darker.Core.Tests/Paramore.Darker.Core.Tests.csproj
+dotnet test --project test/Paramore.Darker.Core.Tests/Paramore.Darker.Core.Tests.csproj
 
 # Run a single test
-dotnet test test/Paramore.Darker.Core.Tests/Paramore.Darker.Core.Tests.csproj --filter "FullyQualifiedName~QueryProcessorTests.ExecutesQueries"
+dotnet test --project test/Paramore.Darker.Core.Tests/Paramore.Darker.Core.Tests.csproj --treenode-filter "/*/*/QueryProcessorTests/ExecutesQueries"
 ```
 
 ### Package Management
@@ -187,7 +187,7 @@ The two opt-in calls are independent; Brighter's `AmbientScopeSuppression` does 
 ## Testing
 
 Test projects use:
-- **xunit** for test framework
+- **TUnit** for test framework (on Microsoft.Testing.Platform, so `--filter` is not supported; use `--treenode-filter`)
 - **Shouldly** for assertions
 - **Moq** for mocking (last resort — prefer real/Simple/InMemory implementations)
 

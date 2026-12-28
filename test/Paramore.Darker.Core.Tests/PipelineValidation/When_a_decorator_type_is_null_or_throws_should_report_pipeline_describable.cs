@@ -1,9 +1,9 @@
+using System;
 using System.Linq;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -11,7 +11,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
     {
         private static readonly ValidationRuleId PipelineDescribable = new("PipelineDescribable");
 
-        [Fact]
+        [Test]
         public void When_a_decorator_type_is_null_or_throws_should_report_pipeline_describable_for_a_null_type()
         {
             // Arrange — an async handler whose attribute returns a null decorator type
@@ -21,7 +21,15 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
 
             // Act
             PipelineValidationResult? result = null;
-            var exception = Record.Exception(() => result = pipelineValidator.Validate());
+            Exception? exception = null;
+            try
+            {
+                result = pipelineValidator.Validate();
+            }
+            catch (Exception e)
+            {
+                exception = e;
+            }
 
             // Assert — no exception; the error names the attribute
             exception.ShouldBeNull();
@@ -30,7 +38,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             finding.Message.ShouldContain(nameof(NullDecoratorTypeAttribute));
         }
 
-        [Fact]
+        [Test]
         public void When_a_decorator_type_is_null_or_throws_should_report_pipeline_describable_for_a_throwing_type()
         {
             // Arrange — an async handler whose attribute throws from GetDecoratorType
@@ -40,7 +48,15 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
 
             // Act
             PipelineValidationResult? result = null;
-            var exception = Record.Exception(() => result = pipelineValidator.Validate());
+            Exception? exception = null;
+            try
+            {
+                result = pipelineValidator.Validate();
+            }
+            catch (Exception e)
+            {
+                exception = e;
+            }
 
             // Assert — no exception; the error names the attribute and carries the exception message
             exception.ShouldBeNull();

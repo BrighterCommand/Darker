@@ -5,7 +5,6 @@ using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests.PipelineValidation
 {
@@ -13,7 +12,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
     {
         private static readonly ValidationRuleId HandlerRegistered = new("HandlerRegistered");
 
-        [Fact]
+        [Test]
         public void When_validating_the_same_configuration_twice_should_produce_identical_ordered_findings_by_registry_then_registration()
         {
             // Arrange — two registrations with no handler in each of the sync, async and stream registries
@@ -48,7 +47,7 @@ namespace Paramore.Darker.Core.Tests.PipelineValidation
             ]);
         }
 
-        [Fact]
+        [Test]
         public void When_validating_the_same_configuration_twice_should_produce_identical_ordered_findings_from_separate_validators()
         {
             // Arrange — the same registries behind two validators

@@ -1,6 +1,6 @@
 // Native-AOT verification harness for Paramore.Darker query logging.
 //
-// This is a plain console application (not an xunit host) so that it can be
+// This is a plain console application (not a test-framework host) so that it can be
 // published under PublishAot=true while referencing only the product libraries
 // — see ADR 0012's "Implementation-time correction (AOT verification harness)".
 //

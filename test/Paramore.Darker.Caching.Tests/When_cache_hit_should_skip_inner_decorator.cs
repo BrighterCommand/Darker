@@ -28,7 +28,6 @@ using Microsoft.Extensions.Logging;
 using Paramore.Darker.Caching.Tests.TestDoubles;
 using Paramore.Darker.Extensions.DependencyInjection;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Caching.Tests;
 
@@ -46,7 +45,7 @@ namespace Paramore.Darker.Caching.Tests;
 /// </summary>
 public class CacheHitSkipsInnerDecoratorTests
 {
-    [Fact]
+    [Test]
     public async Task When_cache_hit_should_skip_inner_decorator()
     {
         // Arrange — build a real ServiceProvider with AddDarker + AddCaching + HybridCache.

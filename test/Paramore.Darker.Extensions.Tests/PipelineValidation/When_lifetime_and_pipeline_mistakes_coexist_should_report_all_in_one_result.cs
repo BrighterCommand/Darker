@@ -7,13 +7,12 @@ using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.PipelineValidation;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class CombinedPipelineAndLifetimeFindingsTests
     {
-        [Fact]
+        [Test]
         public void When_lifetime_and_pipeline_mistakes_coexist_should_report_all_in_one_result()
         {
             // Arrange — an unregistered decorator, an inert JoinAmbient (Singleton handlers), two different providers and a captive handler

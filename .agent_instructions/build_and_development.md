@@ -20,17 +20,21 @@ dotnet build src/Paramore.Darker/Paramore.Darker.csproj
 
 ```bash
 # Run all tests
-dotnet test Darker.Filter.slnf -c Release --no-build
+dotnet test --solution Darker.Filter.slnf -c Release --no-build
 
 # Run tests for specific project
-dotnet test test/Paramore.Darker.Core.Tests/
+dotnet test --project test/Paramore.Darker.Core.Tests/Paramore.Darker.Core.Tests.csproj
 
 # Run tests matching pattern
-dotnet test test/Paramore.Darker.Core.Tests/ --filter "FullyQualifiedName~QueryProcessorTests"
+dotnet test --project test/Paramore.Darker.Core.Tests/Paramore.Darker.Core.Tests.csproj --treenode-filter "/*/*/QueryProcessor*/*"
 
 # Run a single test
-dotnet test test/Paramore.Darker.Core.Tests/Paramore.Darker.Core.Tests.csproj --filter "FullyQualifiedName~QueryProcessorTests.ExecutesQueries"
+dotnet test --project test/Paramore.Darker.Core.Tests/Paramore.Darker.Core.Tests.csproj --treenode-filter "/*/*/QueryProcessorTests/ExecutesQueries"
 ```
+
+The tests use TUnit on Microsoft.Testing.Platform, which `global.json` selects for `dotnet test`. VSTest's
+`--filter` is not supported. The `--treenode-filter` path is `/<assembly>/<namespace>/<class>/<test>`, and
+`*` is a wildcard within a segment.
 
 ## Running Samples
 

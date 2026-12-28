@@ -17,7 +17,6 @@ using System.Reflection;
 using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
@@ -42,7 +41,7 @@ namespace Paramore.Darker.Core.Tests
             return new QueryProcessor(config, new InMemoryQueryContextFactory());
         }
 
-        [Fact]
+        [Test]
         public async Task When_stream_handler_throws_during_enumeration_should_surface_original_exception_not_wrapped()
         {
             // Arrange — FaultingStreamHandler yields 2 items then throws InvalidOperationException

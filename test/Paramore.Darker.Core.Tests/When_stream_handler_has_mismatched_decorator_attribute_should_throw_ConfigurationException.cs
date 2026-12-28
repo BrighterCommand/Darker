@@ -16,7 +16,6 @@ using System.Threading.Tasks;
 using Paramore.Darker.Core.Tests.TestDoubles;
 using Paramore.Darker.Exceptions;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Core.Tests
 {
@@ -66,7 +65,7 @@ namespace Paramore.Darker.Core.Tests
             return new QueryProcessor(config, new InMemoryQueryContextFactory());
         }
 
-        [Fact]
+        [Test]
         public void When_sync_handler_has_stream_attribute_should_throw_configuration_exception()
         {
             // Arrange — sync handler with [StreamStepEvent] (StreamQueryHandlerAttribute) on Execute
@@ -82,7 +81,7 @@ namespace Paramore.Darker.Core.Tests
             exception.Message.ShouldContain("stream", Case.Insensitive);
         }
 
-        [Fact]
+        [Test]
         public async Task When_async_handler_has_stream_attribute_should_throw_configuration_exception()
         {
             // Arrange — async handler with [StreamStepEvent] (StreamQueryHandlerAttribute) on ExecuteAsync
@@ -98,7 +97,7 @@ namespace Paramore.Darker.Core.Tests
             exception.Message.ShouldContain("stream", Case.Insensitive);
         }
 
-        [Fact]
+        [Test]
         public async Task When_stream_handler_has_sync_attribute_should_throw_configuration_exception()
         {
             // Arrange — stream handler with [FallbackPolicy] (QueryHandlerAttribute) on ExecuteAsync
@@ -130,7 +129,7 @@ namespace Paramore.Darker.Core.Tests
             caughtException.Message.ShouldContain("stream", Case.Insensitive);
         }
 
-        [Fact]
+        [Test]
         public async Task When_stream_handler_has_async_attribute_should_throw_configuration_exception()
         {
             // Arrange — stream handler with [FallbackPolicyAttributeAsync] (QueryHandlerAttributeAsync) on ExecuteAsync

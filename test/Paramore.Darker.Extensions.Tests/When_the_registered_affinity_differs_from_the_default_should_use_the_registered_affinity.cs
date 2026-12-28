@@ -5,20 +5,19 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.Logging;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests
 {
-    [Collection("DarkerHostBootstrap")]
+    [NotInParallel]
     public class ScopeProviderRegisteredWithAffinityTests
     {
         // A Transient handler lifetime makes JoinAmbient log the Scoped-lifetime Warning, so the Warning
         // count shows which affinity is effective: one Warning means JoinAmbient, none means AlwaysNew.
-        [Theory]
-        [InlineData(true, ScopeAffinity.AlwaysNew, ScopeAffinity.JoinAmbient, 1)]
-        [InlineData(false, ScopeAffinity.AlwaysNew, ScopeAffinity.JoinAmbient, 1)]
-        [InlineData(true, ScopeAffinity.JoinAmbient, ScopeAffinity.AlwaysNew, 0)]
-        [InlineData(false, ScopeAffinity.JoinAmbient, ScopeAffinity.AlwaysNew, 0)]
+        [Test]
+        [Arguments(true, ScopeAffinity.AlwaysNew, ScopeAffinity.JoinAmbient, 1)]
+        [Arguments(false, ScopeAffinity.AlwaysNew, ScopeAffinity.JoinAmbient, 1)]
+        [Arguments(true, ScopeAffinity.JoinAmbient, ScopeAffinity.AlwaysNew, 0)]
+        [Arguments(false, ScopeAffinity.JoinAmbient, ScopeAffinity.AlwaysNew, 0)]
         public void When_the_registered_affinity_differs_from_the_default_should_use_the_registered_affinity(
             bool registeredBeforeAddDarker,
             ScopeAffinity defaultAffinity,

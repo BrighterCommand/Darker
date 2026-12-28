@@ -4,13 +4,12 @@ using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Extensions.Tests.TestDoubles;
 using Paramore.Darker.Specifications;
 using Shouldly;
-using Xunit;
 
 namespace Paramore.Darker.Extensions.Tests.PipelineValidation
 {
     public class CaptiveDependencyTests
     {
-        [Fact]
+        [Test]
         public void When_a_singleton_handler_takes_a_scoped_dependency_should_report_captive_dependency()
         {
             // Arrange — a Singleton HandlerLifetime, a handler taking a Scoped dependency, and a plain Singleton service taking one too

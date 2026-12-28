@@ -2,15 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Extensions.Logging;
-using Paramore.Darker.Core.Tests.Logging;
 using Paramore.Darker.Logging;
-using Xunit;
 
 // The Initializer pins ApplicationLogging.LoggerFactory to Initializer.Factory at module load. This
 // fixture attaches one capturing provider to that shared factory; it no longer reads or writes the
-// global. xunit.v3 3.2.2 exposes assembly-wide setup through the AssemblyFixtureAttribute rather than
-// the IAssemblyFixture<T> marker the spec assumed.
-[assembly: AssemblyFixture(typeof(LoggerCaptureFixture))]
+// global. Take it with [ClassDataSource<LoggerCaptureFixture>(Shared = SharedType.PerAssembly)], so that
+// only one provider is ever attached.
 
 namespace Paramore.Darker.Core.Tests.Logging
 {
