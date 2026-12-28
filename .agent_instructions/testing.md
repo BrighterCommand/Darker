@@ -113,7 +113,7 @@ A run in `review-after` that drops any of these is defective — it is not "a di
     - It should be possible to refactor implementation details, without breaking tests.
   - Tests should use the Arrange/Act/Assert structure; make it explicit with comments i.e. //Arrange //Act //Assert
     - The Arrange should set up any pre-conditions for the test.
-    - The Arrange code should be within the constructor of the test class, if shared by multiple tests
+    - Arrange code shared by multiple tests goes in a `[Before(Test)]` method (or the constructor). TUnit runs tests in parallel, so never share mutable state between tests (see Parallelism below)
     - The Arrange code should use the Evident Data pattern.
       - In Evident Data we highlight the state that impacts the test outcome.
       - We may use the Test Data Builder pattern to hide noise, so as to focus on Evident Data.

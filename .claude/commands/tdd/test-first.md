@@ -43,7 +43,7 @@ both gears:
 - **RED first.** Write the test and observe it fail *for the right reason* before any production
   code exists — or, for a characterisation test, under its named mutation (see the RED phase).
   Ungated is not test-after.
-- **The full regression suite**, not just the new test's own `--filter`.
+- **The full regression suite**, not just the new test's own `--treenode-filter`.
 - **The two-commit shape**: a `feat:`/`test:` commit for the behaviour, then a separate `docs:`
   commit for any task-list checkbox.
 - **Every test-authoring convention below**, plus the standing ones in
@@ -63,6 +63,21 @@ both gears:
 5. **Test Exports Only**: Test public methods on public classes only
 6. **Developer Test Style**: Do NOT use mocks for isolation - we test behaviors, not classes
 7. **I/O Substitution**: Use test doubles from Paramore.Darker.Testing or in-memory implementations for I/O
+8. **TUnit Skeleton**: Mark each test `[Test]` (not `[Fact]`/`[Theory]`; parameterised tests use `[Arguments(...)]`). Test methods return `Task` (`async Task` when awaiting) and use Shouldly assertions. Tests run in parallel, so mark a class `[NotInParallel]` if it touches process-global state (see testing.md).
+   ```csharp
+   public class QueryProcessorTests
+   {
+       [Test]
+       public async Task When_executing_a_query_should_return_the_result()
+       {
+           // Arrange
+           // Act
+           var result = await processor.ExecuteAsync(query);
+           // Assert
+           result.ShouldBe(expected);
+       }
+   }
+   ```
 
 **Steps:**
 1. Identify the exact behavior being tested
