@@ -3,7 +3,7 @@
 Query result caching for [Darker](https://github.com/BrighterCommand/Darker), built on Microsoft's
 [`HybridCache`](https://learn.microsoft.com/en-us/aspnet/core/performance/caching/hybrid) abstraction.
 
-Annotate a handler's `ExecuteAsync` method with `[CacheableQueryAsync]` to have Darker check the
+Annotate a handler's `ExecuteAsync` method with `[CacheableQueryAttributeAsync]` to have Darker check the
 cache before running the handler. On a **hit** the cached result is returned immediately; on a
 **miss** the handler runs, its result is stored, and subsequent calls are served from the cache for
 the configured lifetime. Both Microsoft's `HybridCache` and
@@ -25,7 +25,7 @@ services.AddHybridCache();      // or: services.AddFusionCache().AsHybridCache()
 // 3. Annotate the handler
 public class GetProductQueryHandler : QueryHandlerAsync<GetProductQuery, ProductDto>
 {
-    [CacheableQueryAsync(step: 1, expirationSeconds: 300)]
+    [CacheableQueryAttributeAsync(step: 1, expirationSeconds: 300)]
     public override Task<ProductDto> ExecuteAsync(GetProductQuery query,
         CancellationToken ct = default)
         => /* ... your query logic ... */
@@ -65,7 +65,7 @@ Darker executes decorators in **ascending step order**: the decorator with the l
 first (outermost) and the decorator with the highest `step` runs last (innermost, just before the
 handler). On a cache **hit** the caching decorator returns immediately without calling `next`. Every
 decorator ordered **inside** the cache decorator — every decorator whose `step` is **higher** than
-the `[CacheableQueryAsync]` attribute's `step` — is therefore **skipped entirely on a hit**.
+the `[CacheableQueryAttributeAsync]` attribute's `step` — is therefore **skipped entirely on a hit**.
 
 This is a deliberate consequence of how `HybridCache.GetOrCreateAsync` short-circuits: its factory
 (which is "the rest of the pipeline") only runs on a miss. It is also a footgun if you are not
@@ -75,13 +75,13 @@ aware of it.
 
 | Goal | How to order |
 |------|--------------|
-| Logging / retry / fallback runs on **every** request (hit or miss) | Give those decorators a **lower** `step` than `[CacheableQueryAsync]` so they are **outside** it |
+| Logging / retry / fallback runs on **every** request (hit or miss) | Give those decorators a **lower** `step` than `[CacheableQueryAttributeAsync]` so they are **outside** it |
 | Logging / retry / fallback runs **only on a miss** (only when the handler actually executes) | Give those decorators a **higher** `step` so they are **inside** the cache decorator and skipped on a hit |
 
 ### Example — cache outer, logging inner (logging skipped on a hit)
 
 ```csharp
-[CacheableQueryAsync(step: 1, expirationSeconds: 300)]  // outer — runs first; hit returns here
+[CacheableQueryAttributeAsync(step: 1, expirationSeconds: 300)]  // outer — runs first; hit returns here
 [QueryLoggingAsync(step: 2)]                             // inner — only runs on a miss
 public override Task<ProductDto> ExecuteAsync(GetProductQuery query,
     CancellationToken ct = default) { ... }
@@ -93,7 +93,7 @@ When the cache has an entry for the key, execution returns after step 1; step 2 
 
 ```csharp
 [QueryLoggingAsync(step: 1)]                             // outer — always runs (both hit and miss)
-[CacheableQueryAsync(step: 2, expirationSeconds: 300)]  // inner — hit short-circuits here
+[CacheableQueryAttributeAsync(step: 2, expirationSeconds: 300)]  // inner — hit short-circuits here
 public override Task<ProductDto> ExecuteAsync(GetProductQuery query,
     CancellationToken ct = default) { ... }
 ```

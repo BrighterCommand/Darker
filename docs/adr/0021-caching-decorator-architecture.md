@@ -132,7 +132,7 @@ independent of `InstrumentationOptions`. The backing cache implementation (Micro
 ### Architecture Overview
 
 ```
-[CacheableQueryAsync(step: 1, expirationSeconds: 300)]  ─ attribute on handler's ExecuteAsync
+[CacheableQueryAttributeAsync(step: 1, expirationSeconds: 300)]  ─ attribute on handler's ExecuteAsync
         │  GetDecoratorType() → typeof(CacheableQueryDecoratorAsync<,>)   (CONCRETE type)
         │  GetAttributeParams() → new object[] { 300 }   ──► InitializeFromAttributeParams (build-time,
         ▼                                                     validates expiry > 0, maps to Expiration)
@@ -332,7 +332,7 @@ and the Darker core (but **not** on OpenTelemetry / `System.Diagnostics.Metrics`
 9. **End-to-end pipeline tests are mandatory.** Because `TQuery` is `IQuery<TResult>` at runtime, a
    decorator instantiated directly (or resolved over the concrete query type) exercises a resolution
    path the pipeline never uses. Each core behaviour MUST have at least one test that drives a
-   `[CacheableQueryAsync]` handler through a **real `QueryProcessor`** with a registered `HybridCache`.
+   `[CacheableQueryAttributeAsync]` handler through a **real `QueryProcessor`** with a registered `HybridCache`.
 
 ## Consequences
 

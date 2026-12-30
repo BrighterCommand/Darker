@@ -292,7 +292,7 @@ public sealed class GetOrdersStreamHandler : StreamQueryHandler<GetOrdersStream,
 ### Execute with `await foreach`
 
 ```csharp
-await foreach (var order in queryProcessor.ExecuteStream(new GetOrdersStream("C42"), cancellationToken))
+await foreach (var order in queryProcessor.ExecuteStream(new GetOrdersStream("C42"), cancellationToken: cancellationToken))
 {
     // items arrive as the handler produces them — no buffering
     Process(order);
@@ -346,6 +346,16 @@ public sealed class GetOrdersStreamHandler : StreamQueryHandler<GetOrdersStream,
 }
 ```
 
+The attribute's decorator is not registered by default. Register it (and the pipelines) or the first
+`MoveNextAsync` throws a `ConfigurationException`; `ValidatePipelines()` reports the omission at startup:
+
+```csharp
+services.AddDarker()
+    .AddHandlersFromAssemblies(typeof(GetOrdersStreamHandler).Assembly)
+    .RegisterDecorator(typeof(UseResiliencePipelineStreamHandler<,>));  // Paramore.Darker.Policies.Handlers
+    // .RegisterDecorator(typeof(StreamQueryLoggingDecorator<,>))       // likewise for [StreamQueryLogging]
+```
+
 Resilience covers **stream establishment and the first item only**. Once the first item has been
 yielded to the caller, the pipeline has exited and subsequent faults propagate un-retried. A `Timeout`
 strategy therefore bounds *getting the stream started*, not total enumeration time. `Hedging` is not
@@ -356,7 +366,7 @@ supported for streams. These are intentional semantics, not limitations to be wo
 | Behaviour | Detail |
 |---|---|
 | **Laziness** | The framework never buffers the sequence; items are produced on demand. Custom decorators must also avoid buffering (e.g. `ToListAsync`). |
-| **Cancellation** | Pass a `CancellationToken` to `ExecuteStream`; cancelling mid-stream stops enumeration and propagates `OperationCanceledException`. |
+| **Cancellation** | Pass a `CancellationToken` to `ExecuteStream` (as the named `cancellationToken:` argument — the second positional parameter is the `IQueryContext`); cancelling mid-stream stops enumeration and propagates `OperationCanceledException`. |
 | **Exceptions mid-stream** | Faults during enumeration propagate with their original stack trace — no `TargetInvocationException` wrapper. |
 | **Configuration errors** | A missing or mismatched handler surfaces as `ConfigurationException` from the caller's **first `await foreach` iteration**, not from the `ExecuteStream` call itself (deliberate — resolving eagerly would leak the handler if the caller never enumerates). |
 | **Re-enumeration** | Each `await foreach` over the same `IAsyncEnumerable` re-executes the handler with a fresh pipeline. The stream is cold, not cached. To iterate twice over the same data, buffer it yourself (`await ToListAsync()`). |
