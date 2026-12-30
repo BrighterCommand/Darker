@@ -67,7 +67,7 @@ namespace Paramore.Darker.Caching;
 /// <para>
 /// Example — cache outer, logging inner (logging is skipped on a hit):
 /// <code>
-/// [CacheableQueryAsync(step: 1, expirationSeconds: 300)]  // outer — executes first
+/// [CacheableQueryAttributeAsync(step: 1, expirationSeconds: 300)]  // outer — executes first
 /// [QueryLoggingAsync(2)]                                    // inner — skipped on a cache hit
 /// public override Task&lt;MyResult&gt; ExecuteAsync(MyQuery query, CancellationToken ct = default)
 /// </code>
@@ -76,7 +76,7 @@ namespace Paramore.Darker.Caching;
 /// Example — logging outer, cache inner (logging always runs, even on a hit):
 /// <code>
 /// [QueryLoggingAsync(1)]                                    // outer — always runs
-/// [CacheableQueryAsync(step: 2, expirationSeconds: 300)]  // inner — short-circuits on a hit
+/// [CacheableQueryAttributeAsync(step: 2, expirationSeconds: 300)]  // inner — short-circuits on a hit
 /// public override Task&lt;MyResult&gt; ExecuteAsync(MyQuery query, CancellationToken ct = default)
 /// </code>
 /// </para>
