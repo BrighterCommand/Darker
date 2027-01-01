@@ -373,6 +373,86 @@ supported for streams. These are intentional semantics, not limitations to be wo
 | **Caller-supplied context** | A `queryContext` passed to `ExecuteStream` is scoped to a **single enumeration**. Concurrent or repeated enumeration is only safe when the processor creates the context (pass `null`). |
 | **Legacy attributes** | `[RetryableQuery]` and `[FallbackPolicy]` do **not** apply to streams. Use `[UseResiliencePipelineStream]` for stream resilience. Applying a mismatched attribute throws `ConfigurationException`. |
 
+## Migrating from MediatR
+
+Darker is the query side of CQRS: one query, one handler, a result, and a pipeline of decorators around the handler. If you use MediatR for queries, the concepts map directly. If you also use it for commands and notifications, Darker covers only the query half, and [Brighter](https://github.com/BrighterCommand/Paramore.Brighter) is the command-side counterpart.
+
+Darker is MIT licensed. From v13, MediatR is [dual licensed](https://github.com/LuckyPennySoftware/MediatR/discussions/1123) under the RPL-1.5 and a commercial license, with a license key required for commercial use and a free tier for smaller organisations. Check its current terms against your own situation.
+
+### Concepts
+
+| MediatR | Darker |
+|---|---|
+| `IRequest<TResponse>` | `IQuery<TResult>` |
+| `IRequestHandler<TRequest, TResponse>` | `QueryHandlerAsync<TQuery, TResult>` (or `QueryHandler<,>`, or `IQueryHandlerAsync<,>`) |
+| `ISender.Send` / `IMediator.Send` | `IQueryProcessor.ExecuteAsync` (or `Execute`) |
+| `IStreamRequest<TResponse>` and `CreateStream` | `IStreamQuery<TResult>`, `StreamQueryHandler<,>` and `ExecuteStream`; see [Streaming Queries](#streaming-queries) |
+| `IPipelineBehavior<,>` | A decorator, applied with an attribute on the handler's `Execute` or `ExecuteAsync` method |
+| Pre-processors, post-processors and exception handlers | Also decorators; there are no separate concepts |
+| `AddMediatR(cfg => cfg.RegisterServicesFromAssembly(...))` | `AddDarker().AddHandlersFromAssemblies(...)` |
+
+### Before and after
+
+A MediatR query and handler:
+
+```csharp
+public record GetFoo(int Number) : IRequest<string>;
+
+public class GetFooHandler : IRequestHandler<GetFoo, string>
+{
+    public Task<string> Handle(GetFoo request, CancellationToken cancellationToken)
+        => FetchFooForNumber(request.Number, cancellationToken);
+}
+
+services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetFooHandler).Assembly));
+
+var foo = await mediator.Send(new GetFoo(42), cancellationToken);
+```
+
+The same query and handler in Darker:
+
+```csharp
+public sealed record GetFoo(int Number) : IQuery<string>;
+
+public sealed class GetFooHandler : QueryHandlerAsync<GetFoo, string>
+{
+    public override Task<string> ExecuteAsync(GetFoo query, CancellationToken cancellationToken = default)
+        => FetchFooForNumber(query.Number, cancellationToken);
+}
+
+services.AddDarker()
+    .AddHandlersFromAssemblies(typeof(GetFooHandler).Assembly);
+
+var foo = await queryProcessor.ExecuteAsync(new GetFoo(42), cancellationToken: cancellationToken);
+```
+
+Inject `IQueryProcessor` where you injected `ISender` or `IMediator`.
+
+### Differences to plan for
+
+- **The cancellation token is the third parameter of `ExecuteAsync`.** The second is an optional `IQueryContext`. Pass the token by name, as in `cancellationToken: cancellationToken`.
+- **Pipeline behaviours become decorators, declared per handler.** A MediatR `IPipelineBehavior<,>` registered once applies to every request. A Darker decorator is attached by an attribute on each handler's `ExecuteAsync`, with a `step` number; the lowest step is the outermost. To get a behaviour on every query, put the attribute on every handler. The built-in decorators cover the common behaviours:
+
+  | Behaviour | Darker |
+  |---|---|
+  | Logging | `[QueryLoggingAttributeAsync(step)]`, registered with `AddJsonQueryLogging()` |
+  | Retry, circuit breaker and timeout | `[UseResiliencePipelineAttributeAsync(step, pipelineName)]`, with Polly v8 pipelines |
+  | Fallback | `[FallbackPolicyAttributeAsync(step)]` and a `FallbackAsync` override on the handler |
+  | Validation | `Paramore.Darker.Validation`, with `Paramore.Darker.Validation.FluentValidation` or `Paramore.Darker.Validation.DataAnnotations` |
+  | Caching | `Paramore.Darker.Caching` |
+  | Tracing and metrics | `Paramore.Darker.Extensions.Diagnostics` (OpenTelemetry) |
+
+  A custom behaviour is a class that implements `IQueryHandlerDecoratorAsync<,>`, plus an attribute derived from `QueryHandlerAttributeAsync` whose `GetDecoratorType()` returns it. Register the decorator with the container.
+- **There are no notifications.** MediatR's `INotification` and `Publish`, one message to many handlers, have no Darker equivalent. Darker has exactly one handler per query. Publish events with Brighter, or keep MediatR for them.
+- **Commands do not belong here.** A MediatR `IRequest` that changes state is a command. Move it to Brighter, or leave it where it is.
+- **Handlers can read the query context.** A handler has a `Context` property, and a caller can pass an `IQueryContext` to carry values into the pipeline.
+- **Handler lifetime is one setting.** MediatR registers handlers as Transient by default. Darker has `DarkerOptions.HandlerLifetime`, and sharing an EF Core `DbContext` with the request needs Scoped handlers and `AddDarkerRequestScope()`; see [Usage with Microsoft.Extensions.DependencyInjection](#usage-with-microsoftextensionsdependencyinjection).
+- **Check the wiring at startup.** Call `ValidatePipelines()` last in the `AddDarker` chain. Missing handlers, decorators that are not registered, and duplicate steps are then reported when the host starts; see [Validating pipelines at startup](#validating-pipelines-at-startup).
+
+### Testing
+
+Replace a mocked `ISender` with `FakeQueryProcessor` from `Paramore.Darker.Testing`. Use `SetupResultFor<TQuery>(...)` or `SetupExceptionFor<TQuery>(...)` to script what it returns, and `GetExecutedQueries<T>()` to assert what was dispatched.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for our coding guidelines, how to build and test, and how to submit a change.
