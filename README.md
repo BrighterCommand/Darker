@@ -412,12 +412,7 @@ var foo = await mediator.Send(new GetFoo(42), cancellationToken);
 The same query and handler in Darker:
 
 ```csharp
-public sealed class GetFoo : IQuery<string>
-{
-    public int Number { get; }
-
-    public GetFoo(int number) => Number = number;
-}
+public sealed record GetFoo(int Number) : IQuery<string>;
 
 public sealed class GetFooHandler : QueryHandlerAsync<GetFoo, string>
 {
