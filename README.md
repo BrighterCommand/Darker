@@ -59,7 +59,7 @@ public class FooController : ControllerBase
     public async Task<IActionResult> Get(CancellationToken cancellationToken = default(CancellationToken))
     {
         var query = new GetFoo(42);
-        var result = await _queryProcessor.ExecuteAsync(query, cancellationToken);
+        var result = await _queryProcessor.ExecuteAsync(query, cancellationToken: cancellationToken);
         return Ok(result);
     }
 }
