@@ -7,6 +7,23 @@ refreshes those sections.
 
 ## Master
 
+### Caller cancellation is not an error on spans or in logs (#425)
+
+When the caller cancels an async query or a stream (for example ASP.NET Core's `RequestAborted` on a client disconnect), the query span and the async DB span no longer get `Status = Error`, an `exception` event or an `error.type` tag. They stay `Unset` and carry a `paramore.darker.cancelled` event instead, and the processor no longer logs the cancellation at Information with a stack trace. The query-duration metric therefore stops counting routine cancellations as failures, so error-rate dashboards stop firing on them. The rule applies only when the exception is an `OperationCanceledException` and the caller's token is cancelled. Any other cancellation, such as a timeout inside a handler, is still an error, and sync `Execute` is unchanged because it has no token.
+
+#### Breaking changes
+
+- `IAmADarkerTracer` gains `AddCancellationToSpan(span)`, and `IQueryContext` gains `CallerCancellationToken`. *(source and binary)* A custom implementation of either interface must add the member.
+- A span that carries the cancelled event is no longer promoted to `Ok` by `EndSpan`. *(behavioural)* Alerts or queries that counted cancelled queries as errors, or as `Ok`, should look for the `paramore.darker.cancelled` event instead.
+
+### Darker no longer fails on a missing or disposed logger factory (#430, #441)
+
+`AddDarker()` on a container with no `AddLogging()` used to fail the first query with a `TypeInitializationException` wrapping `ArgumentNullException ("factory")`. Darker now falls back to a `NullLoggerFactory`, so the query runs and logs nothing. Separately, disposing one host could make the first use of a not-yet-initialised pipeline type in another live host throw an `ObjectDisposedException` wrapped in a `TypeInitializationException`, which the runtime then cached for the rest of the process. Darker now returns a `NullLogger` when the process-wide logger factory has been disposed, so the other host keeps working. Types bound to a disposed factory log nothing, and log routing across hosts in one process is unchanged. No signature changed.
+
+### SampleMinimalApi shows Darker traces and metrics
+
+`samples/SampleMinimalApi` now wires OpenTelemetry with `AddDarkerInstrumentation()` and exports to the console, so running it shows Darker's query span, its database span and the query and database duration metrics. This changes the sample only, not the packages.
+
 ### Async query fallback respects caller cancellation (#427)
 
 When the caller cancels an async query and the handler throws `OperationCanceledException` (including `TaskCanceledException`), `[FallbackPolicyAttributeAsync]` now propagates the cancellation even when the exception type is explicitly listed. Code that relied on receiving a fallback result after cancelling should handle cancellation at the call site. A timeout inside a policy or handler still follows the configured fallback rules while the caller's token is active.
